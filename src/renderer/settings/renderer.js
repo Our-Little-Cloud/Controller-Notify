@@ -461,13 +461,16 @@ if (addChannelForm) {
     try {
       const res = await window.api.addChannel(input);
       if (res.success) {
+        // The new channel is the one not in the list we had before adding.
+        const added = (res.channels || []).find(c => !allChannels.some(p => p.id === c.id));
+        const name = added ? (added.title || added.handle || added.id) : input;
         newChannelInput.value = '';
-        addChannelResult.textContent = `✅ Channel added!`;
+        addChannelResult.textContent = `✅ ${name} added`;
         addChannelResult.className = 'test-result success';
         addChannelResult.style.display = 'block';
         setTimeout(() => { addChannelResult.style.display = 'none'; }, 3000);
+        // Stay on the Add tab so several channels can be added in a row.
         await loadChannels();
-        switchToMonitoredSubTab();
       } else {
         addChannelResult.textContent = `❌ ${res.error || 'Failed to add channel'}`;
         addChannelResult.className = 'test-result error';
@@ -968,7 +971,7 @@ function renderHistory(items) {
       const videoId = el.dataset.videoId;
       await window.api.markHistoryClicked(videoId);
       el.classList.add('clicked');
-      window.api.sendClickStream();
+      window.api.sendClickStream(videoId);
     });
   });
 
