@@ -3,6 +3,7 @@
 
 use crate::commands;
 use crate::fullscreen;
+use crate::media::{Music, Song};
 use crate::placement::{choose_monitor, must_close, slide_coords, Corner, Decision, Monitor, Rect, Slide};
 use crate::store::{lock, Settings, SharedStore};
 use serde_json::{json, Value};
@@ -10,7 +11,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 use tauri::window::Color;
-use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
 const WIDTH: f64 = 320.0;
 const HEIGHT: f64 = 140.0;
@@ -24,6 +25,8 @@ const GUARD_EVERY: Duration = Duration::from_millis(250);
 pub struct PopupState {
     next_id: AtomicU64,
     active: Mutex<Option<Active>>,
+    /// The latest song that arrived while a stream or football popup was up.
+    pending_music: Mutex<Option<(Song, Value)>>,
 }
 
 #[derive(Clone)]
@@ -50,6 +53,68 @@ impl PopupState {
         if guard.as_ref().is_some_and(|a| a.label == label) {
             *guard = None;
         }
+    }
+}
+
+/// Where a song popup goes, given the open popup's payload.
+#[derive(Debug, PartialEq)]
+enum Route {
+    Show,
+    /// A song popup is up: update it in place.
+    Update,
+    /// A stream or football popup is up: wait for it to close.
+    Wait,
+}
+
+fn route(active: Option<&Value>) -> Route {
+    match active {
+        None => Route::Show,
+        Some(p) if p["type"] == "music" => Route::Update,
+        Some(_) => Route::Wait,
+    }
+}
+
+/// The waiting song, only if it is still playing.
+fn still_playing(pending: Option<(Song, Value)>, is_playing: impl Fn(&Song) -> bool) -> Option<(Song, Value)> {
+    pending.filter(|(song, _)| is_playing(song))
+}
+
+/// Shows a song popup, unless a stream or football popup is up: then it waits, replacing an
+/// older waiting song. A song popup already up shows the new song and restarts its timer.
+pub async fn show_music(app: AppHandle, song: Song, payload: Value) {
+    let payload = with_settings(&lock(app.state::<SharedStore>().inner()).settings, payload);
+    let state = app.state::<PopupState>();
+    let update = {
+        let mut active = lock(&state.active);
+        match route(active.as_ref().map(|a| &a.payload)) {
+            Route::Wait => {
+                *lock(&state.pending_music) = Some((song, payload));
+                return;
+            }
+            Route::Update => active.as_mut().map(|a| {
+                a.payload = payload.clone();
+                a.label.clone()
+            }),
+            Route::Show => None,
+        }
+    };
+    *lock(&state.pending_music) = None;
+    match update {
+        Some(label) => {
+            if let Err(e) = app.emit_to(label.as_str(), "popup-update", payload) {
+                eprintln!("[popup] failed to update {label}: {e:?}");
+            }
+        }
+        None => show(app, payload).await,
+    }
+}
+
+/// After a popup closes, shows the waiting song if it is still playing.
+fn show_pending(app: &AppHandle) {
+    let pending = lock(&app.state::<PopupState>().pending_music).take();
+    let music = app.state::<Music>();
+    if let Some((song, payload)) = still_playing(pending, |s| music.is_playing(s)) {
+        tauri::async_runtime::spawn(show_music(app.clone(), song, payload));
     }
 }
 
@@ -171,6 +236,7 @@ async fn guard(app: AppHandle, label: String, monitor: Rect) {
         if must_close(monitor, fs) {
             eprintln!("[guard] {label} closed: {fs:?}");
             destroy(&app, &label);
+            show_pending(&app);
             return;
         }
     }
@@ -225,6 +291,7 @@ async fn slide_out_and_destroy(app: AppHandle, window: WebviewWindow) {
     };
     animate(&app, &window, a.slide.x, from, a.slide.start_y, SLIDE_OUT, ease_in_cubic).await;
     destroy(&app, &label);
+    show_pending(&app);
 }
 
 /// Called by the popup page once loaded. Returns its data and starts the slide-in.
@@ -253,12 +320,14 @@ pub async fn close_popup(app: AppHandle, window: WebviewWindow) {
     slide_out_and_destroy(app, window).await;
 }
 
-/// Football popups open the Football tab; stream popups open the stream. Settings' History
+/// Football and song popups open their Settings tab; stream popups open the stream. Settings' History
 /// calls it too, with a video id: only the active popup slides out, so its window is untouched.
 #[tauri::command]
 pub async fn click_popup(app: AppHandle, window: WebviewWindow, video_id: Option<String>, kind: Option<String>) {
     if kind.as_deref() == Some("football") || video_id.as_deref() == Some("football") {
         commands::open_settings(&app, Some("football"));
+    } else if kind.as_deref() == Some("music") {
+        commands::open_settings(&app, Some("music"));
     } else if let Some(id) = video_id.as_deref().filter(|id| !id.is_empty() && *id != "live") {
         if let Err(e) = commands::open_stream(&app, id) {
             eprintln!("[popup] failed to open stream {id}: {e}");
@@ -272,6 +341,37 @@ pub async fn click_popup(app: AppHandle, window: WebviewWindow, video_id: Option
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn song(title: &str) -> Song {
+        Song { app_id: "Spotify.exe".into(), title: title.into(), artist: "A".into() }
+    }
+
+    #[test]
+    fn a_song_never_replaces_a_stream_or_football_popup() {
+        assert_eq!(route(None), Route::Show);
+        assert_eq!(route(Some(&json!({ "type": "music" }))), Route::Update);
+        assert_eq!(route(Some(&json!({ "type": "football" }))), Route::Wait);
+        assert_eq!(route(Some(&json!({ "videoId": "abc" }))), Route::Wait);
+    }
+
+    #[test]
+    fn the_waiting_song_shows_only_while_it_plays() {
+        let playing = [song("Two")];
+        let is_playing = |s: &Song| playing.contains(s);
+        let kept = still_playing(Some((song("Two"), json!(2))), is_playing);
+        assert_eq!(kept.map(|(_, p)| p), Some(json!(2)));
+        assert_eq!(still_playing(Some((song("One"), json!(1))), is_playing), None, "stale");
+        assert_eq!(still_playing(None, is_playing), None);
+    }
+
+    #[test]
+    fn only_the_latest_waiting_song_is_kept() {
+        let state = PopupState::default();
+        for title in ["One", "Two"] {
+            *lock(&state.pending_music) = Some((song(title), json!(title)));
+        }
+        assert_eq!(lock(&state.pending_music).take().map(|(s, _)| s.title), Some("Two".into()));
+    }
 
     #[test]
     fn with_settings_fills_only_absent_keys() {

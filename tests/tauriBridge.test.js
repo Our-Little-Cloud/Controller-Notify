@@ -36,6 +36,8 @@ const REQUESTS = [
   ['setFootballEnabled', 'set_football_enabled', 'enabled'],
   ['checkFootballNow', 'check_football_now'],
   ['testFootballNotification', 'test_football_notification'],
+  ['musicNow', 'music_now'],
+  ['musicControl', 'music_control', 'action'],
 ];
 
 // [method, arguments passed in, expected invoke arguments]
@@ -56,7 +58,12 @@ const LISTENERS = [
   ['onLiveStatusUpdated', 'live-status-updated'],
   ['onFootballStatusUpdated', 'football-status-updated'],
   ['onSelectTab', 'select-tab'],
+  ['onMusicTrack', 'music-track'],
 ];
+
+// Electron gets no new features, so its preloads lack these.
+const TAURI_ONLY = ['musicNow', 'musicControl', 'onMusicTrack'];
+const withoutTauriOnly = (keys) => keys.filter((k) => !TAURI_ONLY.includes(k)).sort();
 
 function load({ invoke, listen, window = {}, tauri = true } = {}) {
   const calls = [];
@@ -96,9 +103,9 @@ function preloadKeys(file) {
 describe('tauri-bridge', () => {
   it('exposes the same methods as the Electron preloads', () => {
     const { window } = load();
-    assert.equal(Object.keys(window.api).length, 38);
-    assert.deepEqual(Object.keys(window.api).sort(), preloadKeys('src/main/preload.js'));
-    assert.deepEqual(Object.keys(window.popupApi).sort(), preloadKeys('src/main/preload-popup.js'));
+    assert.equal(Object.keys(window.api).length, 41);
+    assert.deepEqual(withoutTauriOnly(Object.keys(window.api)), preloadKeys('src/main/preload.js'));
+    assert.deepEqual(withoutTauriOnly(Object.keys(window.popupApi)), preloadKeys('src/main/preload-popup.js'));
   });
 
   it('covers every window.api method in the tables below', () => {
@@ -160,6 +167,18 @@ describe('tauri-bridge', () => {
     await settle();
     assert.deepEqual(calls, [['popup_ready']]);
     assert.equal(received, data);
+  });
+
+  it('popupApi.onStreamData takes in-place updates and musicControl sends music_control', async () => {
+    const { window, calls, listeners } = load();
+    const received = [];
+    window.popupApi.onStreamData((value) => received.push(value));
+    window.popupApi.musicControl('next');
+    await settle();
+    assert.deepEqual(listeners.map((l) => l.event), ['popup-update']);
+    listeners[0].handler({ payload: { title: 'Next song' } });
+    assert.deepEqual(calls, [['popup_ready'], ['music_control', { action: 'next' }]]);
+    assert.deepEqual(received.map((v) => v && v.title), [undefined, 'Next song']);
   });
 
   it('popupApi sends click_popup and close_popup and logs rejections', async () => {

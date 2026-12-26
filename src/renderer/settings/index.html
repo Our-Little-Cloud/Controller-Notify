@@ -27,6 +27,8 @@
         <button class="tab-btn" role="tab" data-tab="channels" aria-selected="false">👥 Channels</button>
         <button class="tab-btn" role="tab" data-tab="live" aria-selected="false">🔴 Live Now</button>
         <button class="tab-btn" role="tab" data-tab="football" aria-selected="false">⚽ Football</button>
+        <!-- Shown by renderer.js under Tauri only: Electron has no music features. -->
+        <button class="tab-btn" role="tab" data-tab="music" aria-selected="false" style="display: none">🎵 Music</button>
         <button class="tab-btn" role="tab" data-tab="history" aria-selected="false">📜 History</button>
         <button class="tab-btn" role="tab" data-tab="guide" aria-selected="false">📖 Guide</button>
       </div>
@@ -35,23 +37,35 @@
     <div class="tab-panel active" id="tab-general" role="tabpanel">
       <form id="settingsForm" class="settings-form">
         <div class="section">
-          <h2 class="section-title">🔑 YouTube API (Optional)</h2>
-          <div class="form-group">
-            <label for="apiKey">API Key (Optional)</label>
-            <input type="password" id="apiKey" placeholder="Leave empty for free 0-quota monitoring" autocomplete="off">
-            <span class="help-text">Optional. Free live monitoring works automatically without an API key!</span>
+          <h2 class="section-title">⚙️ Behavior</h2>
+          <div class="form-group checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="showNotifications">
+              <span class="checkmark"></span>
+              Show popup notification when stream goes live
+            </label>
           </div>
-          <div class="form-group">
-            <label for="channelUrl">Default Channel URL or @Handle</label>
-            <input type="text" id="channelUrl" placeholder="https://youtube.com/@VanTung or @VanTung" autocomplete="off">
-            <span class="help-text">Supports channel URL, @handle, or channel ID</span>
+          <div class="form-group checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="openInBrowser">
+              <span class="checkmark"></span>
+              Open stream in browser (uncheck to open in app)
+            </label>
           </div>
-          <div class="form-group">
-            <label for="channelId">Channel ID (auto-filled)</label>
-            <input type="text" id="channelId" readonly placeholder="Will be resolved from URL">
+          <div class="form-group checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="launchAtStartup">
+              <span class="checkmark"></span>
+              Launch at Windows startup
+            </label>
           </div>
-          <button type="button" class="btn btn-secondary" id="testApiBtn">🧪 Test Connection</button>
-          <div id="testResult" class="test-result" style="display: none;"></div>
+          <div class="form-group checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="footballEnabled">
+              <span class="checkmark"></span>
+              Show Football features (match notifications &amp; schedule)
+            </label>
+          </div>
         </div>
 
         <div class="section">
@@ -91,35 +105,23 @@
         </div>
 
         <div class="section">
-          <h2 class="section-title">⚙️ Behavior</h2>
-          <div class="form-group checkbox-group">
-            <label class="checkbox-label">
-              <input type="checkbox" id="showNotifications">
-              <span class="checkmark"></span>
-              Show popup notification when stream goes live
-            </label>
+          <h2 class="section-title">🔑 YouTube API (Optional)</h2>
+          <div class="form-group">
+            <label for="apiKey">API Key (Optional)</label>
+            <input type="password" id="apiKey" placeholder="Leave empty for free 0-quota monitoring" autocomplete="off">
+            <span class="help-text">Optional. Free live monitoring works automatically without an API key!</span>
           </div>
-          <div class="form-group checkbox-group">
-            <label class="checkbox-label">
-              <input type="checkbox" id="openInBrowser">
-              <span class="checkmark"></span>
-              Open stream in browser (uncheck to open in app)
-            </label>
+          <div class="form-group">
+            <label for="channelUrl">Default Channel URL or @Handle</label>
+            <input type="text" id="channelUrl" placeholder="https://youtube.com/@VanTung or @VanTung" autocomplete="off">
+            <span class="help-text">Supports channel URL, @handle, or channel ID</span>
           </div>
-          <div class="form-group checkbox-group">
-            <label class="checkbox-label">
-              <input type="checkbox" id="launchAtStartup">
-              <span class="checkmark"></span>
-              Launch at Windows startup
-            </label>
+          <div class="form-group">
+            <label for="channelId">Channel ID (auto-filled)</label>
+            <input type="text" id="channelId" readonly placeholder="Will be resolved from URL">
           </div>
-          <div class="form-group checkbox-group">
-            <label class="checkbox-label">
-              <input type="checkbox" id="footballEnabled">
-              <span class="checkmark"></span>
-              Show Football features (match notifications &amp; schedule)
-            </label>
-          </div>
+          <button type="button" class="btn btn-secondary" id="testApiBtn">🧪 Test Connection</button>
+          <div id="testResult" class="test-result" style="display: none;"></div>
         </div>
 
         <div class="form-actions">
@@ -309,6 +311,53 @@
               Live Boost — faster live score updates via ESPN (no key needed)
             </label>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-music" role="tabpanel" aria-hidden="true">
+      <div class="section">
+        <h2 class="section-title">🎵 Now Playing</h2>
+        <div class="music-card">
+          <div class="music-art" id="musicArt"></div>
+          <div class="music-info">
+            <div class="music-title" id="musicTitle">Nothing playing</div>
+            <div class="music-artist" id="musicArtist"></div>
+            <div class="music-player" id="musicPlayer"></div>
+          </div>
+        </div>
+        <div class="music-buttons">
+          <button type="button" class="btn btn-secondary music-ctl" data-action="prev" title="Previous" aria-label="Previous" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14L8 12z"/><rect x="5.5" y="5" width="2.5" height="14"/></svg></button>
+          <button type="button" class="btn btn-primary music-ctl" data-action="toggle" id="musicToggleBtn" title="Play" aria-label="Play" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+          <button type="button" class="btn btn-secondary music-ctl" data-action="next" title="Next" aria-label="Next" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14l10-7z"/><rect x="16" y="5" width="2.5" height="14"/></svg></button>
+        </div>
+      </div>
+      <div class="section">
+        <h2 class="section-title">🔔 Song Popups</h2>
+        <div class="form-group checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="musicPopups">
+            <span class="checkmark"></span>
+            Show a popup when the song changes
+          </label>
+        </div>
+        <div class="form-group">
+          <label for="musicPopupDuration">Popup length (seconds)</label>
+          <input type="number" id="musicPopupDuration" min="2" max="60" step="1">
+        </div>
+        <div class="form-group checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="musicChrome">
+            <span class="checkmark"></span>
+            Chrome
+          </label>
+        </div>
+        <div class="form-group checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="musicSpotify">
+            <span class="checkmark"></span>
+            Spotify
+          </label>
         </div>
       </div>
     </div>

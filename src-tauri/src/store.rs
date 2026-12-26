@@ -35,6 +35,11 @@ pub struct Settings {
     pub match_reminder_minutes: u64,
     pub match_event_log: Map<String, Value>,
     pub match_history: Vec<Value>,
+    /// Tauri only, like the two below: song popups.
+    pub music_popups: bool,
+    /// Seconds. Untrusted: read it through `music_popup_ms()`.
+    pub music_popup_duration: u64,
+    pub music_players: MusicPlayers,
     /// Not an Electron default: readers fall back to "pink".
     #[serde(skip_serializing_if = "Option::is_none")]
     pub theme: Option<String>,
@@ -66,13 +71,35 @@ impl Default for Settings {
             match_reminder_minutes: 15,
             match_event_log: Map::new(),
             match_history: Vec::new(),
+            music_popups: true,
+            music_popup_duration: 5,
+            music_players: MusicPlayers::default(),
             theme: None,
             extra: Map::new(),
         }
     }
 }
 
+/// The players whose song changes show a popup.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(default)]
+pub struct MusicPlayers {
+    pub chrome: bool,
+    pub spotify: bool,
+}
+
+impl Default for MusicPlayers {
+    fn default() -> Self {
+        MusicPlayers { chrome: true, spotify: true }
+    }
+}
+
 impl Settings {
+    /// `musicPopupDuration` in milliseconds, kept between 2 and 60 seconds.
+    pub fn music_popup_ms(&self) -> u64 {
+        self.music_popup_duration.clamp(2, 60) * 1000
+    }
+
     pub fn theme(&self) -> &str {
         self.theme.as_deref().unwrap_or("pink")
     }
@@ -321,6 +348,19 @@ mod tests {
         let s = Settings { match_reminder_minutes: u64::MAX, ..Settings::default() };
         assert_eq!(s.reminder_minutes(), 1440);
         assert_eq!(s.theme(), "pink");
+    }
+
+    #[test]
+    fn music_settings_default_on_and_duration_is_clamped() {
+        let s = Store::load(&temp_dir("music"), &[]).settings;
+        assert!(s.music_popups && s.music_players.chrome && s.music_players.spotify);
+        assert_eq!(s.music_popup_ms(), 5000);
+        let mut s = Settings::default();
+        s.merge(json!({"musicPlayers": {"chrome": false}, "musicPopupDuration": 0}).as_object().unwrap().clone());
+        assert_eq!(s.music_players, MusicPlayers { chrome: false, spotify: true });
+        assert_eq!(s.music_popup_ms(), 2000);
+        s.music_popup_duration = u64::MAX;
+        assert_eq!(s.music_popup_ms(), 60_000);
     }
 
     #[test]

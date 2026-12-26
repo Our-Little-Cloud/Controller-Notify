@@ -35,6 +35,8 @@ fn main() {
         "set_football_enabled",
         "check_football_now",
         "test_football_notification",
+        "music_now",
+        "music_control",
     ]);
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(manifest)).expect("tauri build script failed");
 }

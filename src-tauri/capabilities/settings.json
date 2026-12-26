@@ -35,6 +35,8 @@
     "allow-set-football-leagues",
     "allow-set-football-enabled",
     "allow-check-football-now",
-    "allow-test-football-notification"
+    "allow-test-football-notification",
+    "allow-music-now",
+    "allow-music-control"
   ]
 }

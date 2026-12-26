@@ -2,6 +2,28 @@
 
 All notable changes to Controller Notify are documented here.
 
+## [2.0.0] — Rust & Tauri Rewrite, Music Popups
+
+### Changed
+- 🦀 **Rebuilt in Rust and Tauri v2.** About 5 MB of RAM idle (was about 60 MB), a 2 MB installer, and WebView2 windows that exist only while a popup or Settings is open.
+- Installer is per-user NSIS with no admin prompt; it downloads WebView2 if it is missing. Settings from 1.x are imported on first start, and the 1.x "start with Windows" entry is replaced.
+- New app icon (GameSir G7 Pro). The tray icon is unchanged.
+- General tab order: Behavior, then Popup Appearance, then YouTube API.
+- Adding a channel shows "<name> added" and stays on the Add tab.
+
+### Added
+- 🎵 **Music popups:** a song change in Spotify or Chrome shows the title, artist and album art with Play/Pause and Next buttons. Quiet while the player is in front, never over a fullscreen game, and it waits behind live and goal popups.
+- 🎵 **Music tab:** current song with Previous, Play/Pause and Next, the popup switch, popup length and player ticks.
+- ⚽ Goal popups, and stream reminders for scheduled YouTube premieres.
+
+### Fixed
+- Channels added during a check are no longer lost, and muted channels keep their live status up to date.
+- Popup length and custom controller image now follow your settings.
+- Clicking a History item opens that stream.
+- A football reminder set above 30 minutes now fires on time.
+- Live-score matching across dates, team-schedule competitions and statuses, and far fewer ESPN requests.
+- The app icon no longer has a white background.
+
 ## [1.0.6] — International Football & UEFA Nations League Tracking
 
 ### Added

@@ -5,6 +5,7 @@ mod football;
 mod fullscreen;
 mod http;
 mod live_monitor;
+mod media;
 mod placement;
 mod popup;
 mod store;
@@ -68,6 +69,11 @@ fn emitter(app: AppHandle) -> Emit {
                 tauri::async_runtime::spawn(popup::show(app.clone(), payload));
                 return;
             }
+            Event::MusicPopup(song, payload) => {
+                tauri::async_runtime::spawn(popup::show_music(app.clone(), song, payload));
+                return;
+            }
+            Event::MusicTrack(track) => return commands::emit_to_settings(&app, "music-track", track),
             Event::LiveStatus(s) => ("live-status-updated", s),
             Event::FootballStatus(s) => ("football-status-updated", s),
         };
@@ -277,6 +283,8 @@ pub fn run() {
             commands::set_football_enabled,
             commands::check_football_now,
             commands::test_football_notification,
+            commands::music_now,
+            commands::music_control,
         ])
         .setup(|app| {
             let dir = app.path().app_config_dir()?;
@@ -284,7 +292,10 @@ pub fn run() {
             app.manage(store.clone());
             let emit = emitter(app.handle().clone());
             app.manage::<Live>(Arc::new(LiveMonitor::new(store.clone(), YouTube, emit.clone())));
-            app.manage::<Football>(Arc::new(FootballMonitor::new(Espn, store.clone(), emit)));
+            app.manage::<Football>(Arc::new(FootballMonitor::new(Espn, store.clone(), emit.clone())));
+            let music = media::Music::default();
+            app.manage(music.clone());
+            media::start(store.clone(), music, emit);
             build_tray(app.handle())?;
             start_background(app.handle(), store);
             eprintln!("[app] tray ready");
@@ -333,8 +344,8 @@ mod tests {
     }
 
     /// The player window loads YouTube: no capability may grant it commands. Every registered
-    /// command is in build.rs's manifest (or it is rejected at runtime). Popups get their three
-    /// commands, Settings every other one plus click_popup.
+    /// command is in build.rs's manifest (or it is rejected at runtime). Popups get their four
+    /// commands, Settings every other one plus click_popup and music_control.
     #[test]
     fn capabilities_cover_only_settings_and_popups() {
         let settings: Value = serde_json::from_str(include_str!("../capabilities/settings.json")).expect("valid JSON");
@@ -354,9 +365,10 @@ mod tests {
             between(include_str!("../build.rs"), ".commands(&[", ']').split('"').skip(1).step_by(2).map(String::from).collect();
         assert_eq!(handler, manifest, "generate_handler! and build.rs must list the same commands");
 
-        // Settings' History opens streams through click_popup too.
+        // Settings' History opens streams through click_popup too, and both control music.
         let popup_only: BTreeSet<String> = ["popup_ready", "close_popup"].map(String::from).into();
-        assert_eq!(allowed(&popup), &popup_only | &BTreeSet::from(["click_popup".to_string()]));
+        let shared: BTreeSet<String> = ["click_popup", "music_control"].map(String::from).into();
+        assert_eq!(allowed(&popup), &popup_only | &shared);
         assert_eq!(allowed(&settings), &handler - &popup_only);
     }
 

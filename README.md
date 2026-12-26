@@ -24,6 +24,11 @@ A charming, ultra-lightweight Windows desktop companion that quietly sits in you
 
 ## Key Features
 
+### 🎵 Music Popups & Controls
+- When the song changes in Spotify or Chrome, a corner popup shows the title, artist and album art, with Play/Pause and Next buttons.
+- The **Music** tab shows the current song with Previous, Play/Pause and Next, and lets you pick which players pop up and for how long.
+- Popups stay quiet while the player is the window in front, and never interrupt a live or goal popup.
+
 ### ⚡ 0-Quota Free Monitoring
 - Watch **unlimited channels** without creating Google Cloud developer projects or pasting API keys.
 - Intelligent background checking with zero impact on network pacing or quota limits.
@@ -50,7 +55,7 @@ A charming, ultra-lightweight Windows desktop companion that quietly sits in you
 - Instant search filter by channel name, handle, or ID, plus one-click status filters (`All`, `🔴 Live`, `💤 Offline`, `🔔 Enabled`, `🔕 Muted`).
 
 ### 🪶 Ultra-Lightweight & Battery Friendly
-- Runs silently in your system tray using only **~35MB–45MB RAM** and **0% GPU background load**, keeping your games smooth and battery intact.
+- Rebuilt in Rust and Tauri for 2.0: about **5 MB of RAM** idle in the tray, a **2 MB installer**, and **0% GPU background load**, keeping your games smooth and battery intact.
 
 ---
 
@@ -74,7 +79,9 @@ Getting started with Controller Notify takes under 2 minutes!
 
 ### Step 1: Download & Install
 1. Go to the [**GitHub Releases**](../../releases) page.
-2. Download the latest `Controller-Notify-Setup-1.0.0.exe` installer.
+2. Download the latest `Controller Notify_<version>_x64-setup.exe` installer.
+   - It installs for your user only, with no admin prompt. If WebView2 is missing, the installer downloads it.
+   - The installer isn't code-signed yet, so Windows SmartScreen may warn you. Choose **More info → Run anyway**.
 3. Double-click to install — Controller Notify will launch automatically in your Windows system tray near the clock! 🎮
 
 ---
@@ -152,7 +159,10 @@ All preferences and watchlists are stored locally on your PC in encrypted system
 For open-source contributors and developers interested in running or building Controller Notify locally:
 
 ### Prerequisites
-- Node.js 18+ on Windows.
+- Windows 10 or 11 with WebView2.
+- Node.js 20+ and the Rust stable toolchain (MSVC).
+
+The app lives in `src-tauri/` (Rust) and `src/renderer/` (the Settings and popup pages).
 
 ### Quick Commands
 ```bash
@@ -163,14 +173,15 @@ cd controller-notify
 # Install dependencies
 npm install
 
-# Run app in development mode
-npm start
+# Run the app in development mode (rebuilds on change)
+npm run start:tauri
 
-# Run unit tests (60 passing tests)
+# Run the tests
 npm test
+cd src-tauri && cargo test && cd ..
 
-# Build production Windows executable (.exe)
-npm run build
+# Build the Windows installer (src-tauri/target/release/bundle/nsis/)
+npm run tauri build
 ```
 
 ---

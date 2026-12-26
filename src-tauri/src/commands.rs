@@ -7,6 +7,7 @@ use crate::football::manager::{self, BigClub};
 use crate::football::monitor::{self as football_monitor, FootballMonitor};
 use crate::football::truthy;
 use crate::live_monitor::{LiveMonitor, YouTube};
+use crate::media::{Music, Track};
 use crate::popup;
 use crate::store::{lock, Settings, SharedStore, Store};
 use crate::youtube::{self, LiveStatus, YoutubeError};
@@ -505,6 +506,20 @@ pub fn test_payload(params: Option<Value>) -> Value {
 pub async fn test_notification(app: AppHandle, params: Option<Value>) -> Value {
     popup::show(app, test_payload(params)).await;
     json!({ "success": true })
+}
+
+// --- Music -------------------------------------------------------------------
+
+/// Windows' current song, the one the media keys control, whichever player it is.
+#[tauri::command]
+pub fn music_now(music: tauri::State<'_, Music>) -> Option<Track> {
+    music.current()
+}
+
+/// `toggle`, `next` or `prev` on the current session.
+#[tauri::command]
+pub async fn music_control(music: tauri::State<'_, Music>, action: String) -> Result<(), String> {
+    music.control(&action).await.inspect_err(|e| eprintln!("[music] {e}"))
 }
 
 // --- Football ----------------------------------------------------------------

@@ -6,6 +6,7 @@
   --popup-text: #1a1a2e;
   --popup-subtext: #880e4f;
   --popup-bar: #e91e63;
+  --music-btn-bg: #ffffff;
 }
 
 :root[data-theme="dark"] {
@@ -15,6 +16,7 @@
   --popup-text: #f0f5ff;
   --popup-subtext: #00f0ff;
   --popup-bar: #00f0ff;
+  --music-btn-bg: #2d354d;
 }
 
 :root[data-theme="turquoise"] {
@@ -24,6 +26,7 @@
   --popup-text: #003830;
   --popup-subtext: #004d40;
   --popup-bar: #00897b;
+  --music-btn-bg: #ffffff;
 }
 
 :root[data-theme="gameboy"] {
@@ -33,6 +36,7 @@
   --popup-text: #222420;
   --popup-subtext: #8b1d42;
   --popup-bar: #8b1d42;
+  --music-btn-bg: #ffffff;
 }
 
 :root[data-theme="atomic-purple"] {
@@ -42,6 +46,7 @@
   --popup-text: #f8f0fc;
   --popup-subtext: #e1bee7;
   --popup-bar: #d05ce3;
+  --music-btn-bg: #17102b;
 }
 
 * {
@@ -245,4 +250,39 @@ body {
 .football-popup-meta {
   font-family: 'Consolas', 'Courier New', monospace;
   letter-spacing: 1px;
+}
+
+/* Song popup controls */
+.music-controls {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.music-controls[hidden] {
+  display: none;
+}
+
+.music-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--popup-bar);
+  background: var(--music-btn-bg);
+  color: var(--popup-bar);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.music-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.music-btn:hover {
+  background: var(--popup-bar);
+  color: var(--music-btn-bg);
 }

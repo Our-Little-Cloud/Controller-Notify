@@ -15,13 +15,22 @@
   const sendClickStream = (videoId, kind) =>
     send('click_popup', { videoId: videoId ?? null, kind: kind ?? null });
   const sendClosePopup = () => send('close_popup');
+  const subscribe = (event, handler) => {
+    listen(event, handler).catch(report(`listen ${event}`));
+  };
 
   if (!window.popupApi) {
     window.popupApi = {
       // The popup pulls its data once loaded, so it can't miss an early event.
-      onStreamData: (callback) => invoke('popup_ready').then(callback).catch(report('popup_ready')),
+      onStreamData: (callback) => {
+        invoke('popup_ready').then(callback).catch(report('popup_ready'));
+        // A newer song for an open song popup arrives in place.
+        subscribe('popup-update', (e) => callback(e.payload));
+      },
       sendClickStream,
       sendClosePopup,
+      // Tauri only, like the music methods of window.api.
+      musicControl: (action) => send('music_control', { action }),
     };
   }
 
@@ -30,9 +39,6 @@
   // Each returns the invoke promise as is, so rejections reach the caller.
   const request = (command) => () => invoke(command);
   const requestWith = (command, argName) => (value) => invoke(command, { [argName]: value });
-  const subscribe = (event, handler) => {
-    listen(event, handler).catch(report(`listen ${event}`));
-  };
   const on = (event) => (callback) => subscribe(event, (e) => callback(e.payload));
 
   window.api = {
@@ -68,6 +74,9 @@
     setFootballEnabled: requestWith('set_football_enabled', 'enabled'),
     checkFootballNow: request('check_football_now'),
     testFootballNotification: request('test_football_notification'),
+    musicNow: request('music_now'),
+    musicControl: requestWith('music_control', 'action'),
+    onMusicTrack: on('music-track'),
     onStreamData: on('stream-data'),
     onClosePopup: (callback) => subscribe('close-popup', () => callback()),
     onNotificationSettingChanged: on('notification-setting-changed'),

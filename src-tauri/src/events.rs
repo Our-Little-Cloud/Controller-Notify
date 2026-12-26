@@ -1,6 +1,7 @@
 //! What the monitors report. `lib.rs` turns these into popups and window events, so monitors
 //! never touch windows and tests can collect them in a `Vec`.
 
+use crate::media::Song;
 use serde_json::Value;
 use std::sync::Arc;
 
@@ -12,6 +13,10 @@ pub enum Event {
     LiveStatus(Value),
     /// Sent to Settings as `football-status-updated`.
     FootballStatus(Value),
+    /// The current track, or null. Sent to Settings as `music-track`.
+    MusicTrack(Value),
+    /// A song popup payload. It waits behind a stream or football popup.
+    MusicPopup(Song, Value),
 }
 
 pub type Emit = Arc<dyn Fn(Event) + Send + Sync>;

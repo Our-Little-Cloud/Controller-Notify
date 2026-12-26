@@ -873,6 +873,8 @@ tabBtns.forEach(btn => {
       loadChannels();
     } else if (tab === 'football') {
       loadFootballTab();
+    } else if (tab === 'music') {
+      loadMusicTab();
     }
   });
 });
@@ -1770,6 +1772,80 @@ document.addEventListener('keydown', (e) => {
     changeDateOffset(1);
   }
 });
+
+// Music tab: Tauri only, since Electron's preload has no musicNow.
+const PLAYER_NAMES = { chrome: 'Chrome', spotify: 'Spotify' };
+const musicPopupsCheckbox = document.getElementById('musicPopups');
+const musicPopupDurationInput = document.getElementById('musicPopupDuration');
+const musicChromeCheckbox = document.getElementById('musicChrome');
+const musicSpotifyCheckbox = document.getElementById('musicSpotify');
+
+function renderMusicTrack(track) {
+  const art = document.getElementById('musicArt');
+  document.getElementById('musicTitle').textContent = track ? track.title || 'Unknown song' : 'Nothing playing';
+  document.getElementById('musicArtist').textContent = track ? track.artist : '';
+  document.getElementById('musicPlayer').textContent = track ? PLAYER_NAMES[track.player] || track.appId : '';
+  if (track && track.thumbnail) {
+    const img = document.createElement('img');
+    img.src = track.thumbnail;
+    img.alt = 'Album art';
+    art.replaceChildren(img);
+  } else {
+    art.replaceChildren();
+  }
+  document.querySelectorAll('.music-ctl').forEach((b) => { b.disabled = !track; });
+  // Icon only: the label carries the action for screen readers.
+  const toggle = document.getElementById('musicToggleBtn');
+  const label = track && track.playing ? 'Pause' : 'Play';
+  if (toggle.getAttribute('aria-label') !== label) {
+    toggle.innerHTML = label === 'Pause' ? MUSIC_PAUSE_ICON : MUSIC_PLAY_ICON;
+    toggle.setAttribute('aria-label', label);
+    toggle.title = label;
+  }
+}
+
+const MUSIC_PLAY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+const MUSIC_PAUSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>';
+
+async function loadMusicTab() {
+  try {
+    const [track, settings] = await Promise.all([window.api.musicNow(), window.api.getSettings()]);
+    renderMusicTrack(track);
+    musicPopupsCheckbox.checked = settings.musicPopups !== false;
+    musicPopupDurationInput.value = settings.musicPopupDuration || 5;
+    musicChromeCheckbox.checked = settings.musicPlayers?.chrome !== false;
+    musicSpotifyCheckbox.checked = settings.musicPlayers?.spotify !== false;
+  } catch (error) {
+    console.error('Failed to load the Music tab:', error);
+  }
+}
+
+async function saveMusicSettings() {
+  const seconds = Math.min(60, Math.max(2, parseInt(musicPopupDurationInput.value, 10) || 5));
+  musicPopupDurationInput.value = seconds;
+  try {
+    await window.api.saveSettings({
+      musicPopups: musicPopupsCheckbox.checked,
+      musicPopupDuration: seconds,
+      musicPlayers: { chrome: musicChromeCheckbox.checked, spotify: musicSpotifyCheckbox.checked },
+    });
+  } catch (error) {
+    console.error('Failed to save music settings:', error);
+  }
+}
+
+if (window.api && typeof window.api.musicNow === 'function') {
+  document.querySelector('.tab-btn[data-tab="music"]').style.display = '';
+  document.querySelectorAll('.music-ctl').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      window.api.musicControl(btn.dataset.action).catch((error) => console.error(`Music ${btn.dataset.action} failed:`, error));
+    });
+  });
+  [musicPopupsCheckbox, musicPopupDurationInput, musicChromeCheckbox, musicSpotifyCheckbox].forEach((input) => {
+    input.addEventListener('change', saveMusicSettings);
+  });
+  window.api.onMusicTrack(renderMusicTrack);
+}
 
 if (window.api && typeof window.api.onSelectTab === 'function') {
   window.api.onSelectTab((tabName) => {
