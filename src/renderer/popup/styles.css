@@ -49,6 +49,16 @@
   --music-btn-bg: #17102b;
 }
 
+:root[data-theme="wuchang"] {
+  --popup-bg: linear-gradient(135deg, #16303d 0%, #0c161f 100%);
+  --popup-border: #2d829c;
+  --popup-badge-bg: linear-gradient(135deg, #2d829c 0%, #21738c 100%);
+  --popup-text: #eef4f2;
+  --popup-subtext: #f1d87f;
+  --popup-bar: #1ec7ea;
+  --music-btn-bg: #12202f;
+}
+
 * {
   margin: 0;
   padding: 0;

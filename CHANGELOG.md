@@ -2,6 +2,11 @@
 
 All notable changes to Controller Notify are documented here.
 
+## [2.0.1] — G7 Pro Wuchang Theme
+
+### Added
+- 🪶 **G7 Pro Wuchang theme** (Blue & Gold): ink-navy background, sky-cyan accents, gold buttons and olive-bronze details, sampled from the GameSir G7 Pro Wuchang: Fallen Feathers controller. Applies to Settings, popups and the music buttons.
+
 ## [2.0.0] — Rust & Tauri Rewrite, Music Popups
 
 ### Changed

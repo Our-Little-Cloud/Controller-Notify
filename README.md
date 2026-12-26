@@ -33,8 +33,8 @@ A charming, ultra-lightweight Windows desktop companion that quietly sits in you
 - Watch **unlimited channels** without creating Google Cloud developer projects or pasting API keys.
 - Intelligent background checking with zero impact on network pacing or quota limits.
 
-### 🎨 5 Retro Color Themes
-- Personalize your experience with custom retro themes: **Pastel Pink**, **Midnight Dark**, **Turquoise 8BitDo**, **Game Boy Classic**, and **Atomic Purple**!
+### 🎨 6 Color Themes
+- Personalize your experience with custom retro themes: **Pastel Pink**, **Midnight Dark**, **Turquoise 8BitDo**, **Game Boy Classic**, **Atomic Purple**, and **G7 Pro Wuchang**!
 
 ### 📥 1-Click Subscription CSV Import
 - Import your entire YouTube subscription list in seconds! Simply drag & drop your Google Takeout `subscriptions.csv` file into the app.
@@ -59,7 +59,7 @@ A charming, ultra-lightweight Windows desktop companion that quietly sits in you
 
 ---
 
-## 5 Retro Color Themes
+## 6 Color Themes
 
 Customize the app UI and notifications to match your gaming desk setup:
 
@@ -70,6 +70,7 @@ Customize the app UI and notifications to match your gaming desk setup:
 | 🩵 **Turquoise 8BitDo** | Retro 90s handheld gamepad vibes with cool teal & orange | Mint Teal `#e0f2f1` • Dark Turquoise `#00897b` |
 | 📟 **Game Boy Classic** | Iconic 8-bit LCD dot-matrix greens & dark olive retro accents | Matrix Green `#9bbc0f` • LCD Olive `#306230` |
 | 💜 **Atomic Purple** | 90s translucent clear purple console nostalgia | Translucent Grape `#f3e5f5` • Deep Purple `#8e24aa` |
+| 🪶 **G7 Pro Wuchang** | Blue & gold from the GameSir G7 Pro Wuchang: Fallen Feathers controller | Ink Navy `#0c161f` • Sky Cyan `#1ec7ea` • Gold `#f1d87f` |
 
 ---
 

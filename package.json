@@ -1,6 +1,6 @@
 {
   "name": "controller-notify",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "A cute Windows tray companion that notifies you when your favorite YouTube streamer goes live, your football match kicks off, or your song changes",
   "scripts": {
     "start": "tauri dev",
