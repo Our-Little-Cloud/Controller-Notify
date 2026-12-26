@@ -308,7 +308,7 @@ pub struct BigClub {
 
 /// The bundled list for favoriting without a provider.
 pub fn load_big_clubs() -> Result<Vec<BigClub>, String> {
-    serde_json::from_str(include_str!("../../../src/main/data/big-clubs.json"))
+    serde_json::from_str(include_str!("../../data/big-clubs.json"))
         .map_err(|e| format!("[football] bundled big-clubs.json is invalid: {e}"))
 }
 

@@ -25,9 +25,6 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 
-# Electron
-*.asar
-
 docs/
 CLAUDE.md
 GEMINI.md

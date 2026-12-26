@@ -1,6 +1,5 @@
 // Tauri bridge: defines window.api and window.popupApi on top of Tauri's invoke
-// and events. Under Electron the preload has already defined them, and without
-// window.__TAURI__ this file does nothing.
+// and events. Without window.__TAURI__ (a page opened outside the app) it does nothing.
 (function () {
   const tauri = window.__TAURI__;
   if (!tauri) return;

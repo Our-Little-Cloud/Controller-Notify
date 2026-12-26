@@ -5,7 +5,7 @@ All notable changes to Controller Notify are documented here.
 ## [2.0.0] — Rust & Tauri Rewrite, Music Popups
 
 ### Changed
-- 🦀 **Rebuilt in Rust and Tauri v2.** About 5 MB of RAM idle (was about 60 MB), a 2 MB installer, and WebView2 windows that exist only while a popup or Settings is open.
+- 🦀 **Rebuilt in Rust and Tauri v2; the Electron app is removed.** About 5 MB of RAM idle (was about 60 MB), a 2 MB installer, and WebView2 windows that exist only while a popup or Settings is open.
 - Installer is per-user NSIS with no admin prompt; it downloads WebView2 if it is missing. Settings from 1.x are imported on first start, and the 1.x "start with Windows" entry is replaced.
 - New app icon (GameSir G7 Pro). The tray icon is unchanged.
 - General tab order: Behavior, then Popup Appearance, then YouTube API.

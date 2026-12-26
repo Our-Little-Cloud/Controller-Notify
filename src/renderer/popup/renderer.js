@@ -37,8 +37,8 @@ window.popupApi.onStreamData((data) => {
   if (data.title) streamTitle.textContent = data.title;
   if (data.channelTitle) channelName.textContent = data.channelTitle;
   
-  // Tauri sends the stored image (possibly empty); Electron payloads lack the key.
-  const customImage = 'controllerImage' in data ? data.controllerImage : localStorage.getItem('controllerImage');
+  // The app fills in the stored image (possibly empty); music popups send it empty so the art shows.
+  const customImage = data.controllerImage;
   setPopupImage(customImage || data.thumbnail, customImage ? 'Custom controller' : 'Stream thumbnail');
   
   startProgressAnimation(data.autoHideDuration);
@@ -96,7 +96,6 @@ function renderFootballPopup(data) {
 }
 
 function startProgressAnimation(autoHideDuration) {
-  // Electron payloads carry no duration, so Electron keeps its old 10 s.
   const duration = autoHideDuration > 0 ? autoHideDuration : 10000;
   progressFill.style.animation = 'none';
   progressFill.offsetHeight;

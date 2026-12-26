@@ -1,59 +1,25 @@
 {
   "name": "controller-notify",
   "version": "2.0.0",
-  "description": "A cute desktop companion that notifies you when your favorite YouTube streamer goes live",
-  "main": "src/main/main.js",
+  "description": "A cute Windows tray companion that notifies you when your favorite YouTube streamer goes live, your football match kicks off, or your song changes",
   "scripts": {
-    "start": "electron .",
-    "dev": "electron . --dev",
-    "build": "electron-builder",
-    "lint": "eslint src/",
+    "start": "tauri dev",
+    "build": "tauri build",
     "test": "node --test",
-    "tauri": "tauri",
-    "start:tauri": "tauri dev"
+    "tauri": "tauri"
   },
   "keywords": [
-    "electron",
+    "tauri",
     "youtube",
     "live",
     "notifier",
-    "tray"
+    "tray",
+    "football",
+    "music"
   ],
   "author": "",
   "license": "MIT",
   "devDependencies": {
-    "@tauri-apps/cli": "^2.13.1",
-    "canvas": "^3.2.3",
-    "electron": "^28.0.0",
-    "electron-builder": "^24.9.1",
-    "eslint": "^8.56.0",
-    "sharp": "^0.35.3"
-  },
-  "dependencies": {
-    "axios": "^1.6.2",
-    "dotenv": "^17.4.2",
-    "electron-store": "^8.1.0"
-  },
-  "build": {
-    "appId": "com.controllernotify.app",
-    "productName": "Controller Notify",
-    "directories": {
-      "output": "dist"
-    },
-    "files": [
-      "src/**/*",
-      "assets/**/*",
-      "package.json"
-    ],
-    "win": {
-      "target": "nsis",
-      "icon": "assets/icon.ico"
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
-    }
+    "@tauri-apps/cli": "^2.13.1"
   }
 }

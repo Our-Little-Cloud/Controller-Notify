@@ -174,14 +174,14 @@ cd controller-notify
 npm install
 
 # Run the app in development mode (rebuilds on change)
-npm run start:tauri
+npm start
 
 # Run the tests
 npm test
 cd src-tauri && cargo test && cd ..
 
 # Build the Windows installer (src-tauri/target/release/bundle/nsis/)
-npm run tauri build
+npm run build
 ```
 
 ---

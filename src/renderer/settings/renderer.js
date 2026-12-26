@@ -1773,7 +1773,7 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// Music tab: Tauri only, since Electron's preload has no musicNow.
+// Music tab.
 const PLAYER_NAMES = { chrome: 'Chrome', spotify: 'Spotify' };
 const musicPopupsCheckbox = document.getElementById('musicPopups');
 const musicPopupDurationInput = document.getElementById('musicPopupDuration');
@@ -1834,8 +1834,7 @@ async function saveMusicSettings() {
   }
 }
 
-if (window.api && typeof window.api.musicNow === 'function') {
-  document.querySelector('.tab-btn[data-tab="music"]').style.display = '';
+if (window.api) {
   document.querySelectorAll('.music-ctl').forEach((btn) => {
     btn.addEventListener('click', () => {
       window.api.musicControl(btn.dataset.action).catch((error) => console.error(`Music ${btn.dataset.action} failed:`, error));

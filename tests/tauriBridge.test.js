@@ -61,10 +61,6 @@ const LISTENERS = [
   ['onMusicTrack', 'music-track'],
 ];
 
-// Electron gets no new features, so its preloads lack these.
-const TAURI_ONLY = ['musicNow', 'musicControl', 'onMusicTrack'];
-const withoutTauriOnly = (keys) => keys.filter((k) => !TAURI_ONLY.includes(k)).sort();
-
 function load({ invoke, listen, window = {}, tauri = true } = {}) {
   const calls = [];
   const listeners = [];
@@ -90,22 +86,9 @@ function load({ invoke, listen, window = {}, tauri = true } = {}) {
   return { window, calls, listeners, errors };
 }
 
-function preloadKeys(file) {
-  let keys;
-  const electron = {
-    contextBridge: { exposeInMainWorld: (_name, api) => { keys = Object.keys(api); } },
-    ipcRenderer: {},
-  };
-  vm.runInNewContext(read(file), { require: () => electron });
-  return keys.sort();
-}
-
 describe('tauri-bridge', () => {
-  it('exposes the same methods as the Electron preloads', () => {
-    const { window } = load();
-    assert.equal(Object.keys(window.api).length, 41);
-    assert.deepEqual(withoutTauriOnly(Object.keys(window.api)), preloadKeys('src/main/preload.js'));
-    assert.deepEqual(withoutTauriOnly(Object.keys(window.popupApi)), preloadKeys('src/main/preload-popup.js'));
+  it('exposes 41 settings methods', () => {
+    assert.equal(Object.keys(load().window.api).length, 41);
   });
 
   it('covers every window.api method in the tables below', () => {
