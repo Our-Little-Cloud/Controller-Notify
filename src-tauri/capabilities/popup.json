@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "popup",
+  "description": "Popup windows only. Phase 7 restricts app commands to these labels and settings.",
+  "windows": ["popup-*"],
+  "permissions": ["core:default"]
+}
