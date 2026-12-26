@@ -30,12 +30,14 @@ window.popupApi.onStreamData((data) => {
   if (data.channelTitle) channelName.textContent = data.channelTitle;
   
   const customImage = localStorage.getItem('controllerImage');
-  if (customImage) {
+  const imgSrc = customImage || data.thumbnail;
+  if (imgSrc) {
+    // Set src as a property: thumbnails come from scraped pages, so never interpolate into HTML.
+    const img = document.createElement('img');
+    img.src = imgSrc;
+    img.alt = customImage ? 'Custom controller' : 'Stream thumbnail';
     controllerImage.classList.add('has-img');
-    controllerImage.innerHTML = `<img src="${customImage}" alt="Custom controller">`;
-  } else if (data.thumbnail) {
-    controllerImage.classList.add('has-img');
-    controllerImage.innerHTML = `<img src="${data.thumbnail}" alt="Stream thumbnail">`;
+    controllerImage.replaceChildren(img);
   } else {
     controllerImage.classList.remove('has-img');
     controllerImage.innerHTML = '';

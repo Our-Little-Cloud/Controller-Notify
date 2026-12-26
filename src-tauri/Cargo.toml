@@ -14,6 +14,7 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2.13.1", features = ["tray-icon", "image-png"] }
+serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio = { version = "1", features = ["time"] }
 # Same major as tauri's own, so it isn't compiled twice.
@@ -23,6 +24,10 @@ windows = { version = "0.62", features = [
   "Win32_UI_Shell",
   "Win32_UI_WindowsAndMessaging",
 ] }
+# native-tls uses Windows' own TLS (SChannel): smaller exe, no cmake or aws-lc build.
+reqwest = { version = "0.13.5", default-features = false, features = ["native-tls", "charset", "http2", "system-proxy", "gzip", "brotli", "json"] }
+chrono = "0.4.46"
+unicode-normalization = "0.1.26"
 
 [profile.release]
 codegen-units = 1

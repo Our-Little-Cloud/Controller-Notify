@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <!-- CSP: https:/data: for remote thumbnails; http:/file: so a custom controller image keeps loading as in Electron; ipc hosts for Tauri IPC. No inline styles (element.style in JS is not restricted). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https: http: data: file:; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Controller Notify - Live Notification</title>
   <link rel="stylesheet" href="styles.css">

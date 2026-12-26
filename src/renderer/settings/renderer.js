@@ -565,9 +565,10 @@ async function loadLiveStatus(forceRefresh = false) {
         <div class="offline-icon">⚠️</div>
         <div class="offline-title">Error Loading Status</div>
         <div class="offline-subtitle">${escapeHtml(error.message)}</div>
-        <button type="button" class="btn btn-secondary" onclick="loadLiveStatus(true)">Retry</button>
+        <button type="button" class="btn btn-secondary" id="retryLiveStatusBtn">Retry</button>
       </div>
     `;
+    document.getElementById('retryLiveStatusBtn').addEventListener('click', () => loadLiveStatus(true));
   } finally {
     if (forceRefresh) {
       refreshLiveBtn.disabled = false;
@@ -617,7 +618,7 @@ function renderLiveStatus(data) {
               
               ${stream.thumbnail ? `
                 <div class="live-thumbnail-wrapper" data-video-id="${escapeHtml(stream.videoId)}">
-                  <img src="${stream.thumbnail}" alt="${escapeHtml(stream.title)}">
+                  <img src="${escapeHtml(stream.thumbnail)}" alt="${escapeHtml(stream.title)}">
                   <div class="live-play-overlay">
                     <div class="live-play-icon">▶</div>
                   </div>
@@ -946,8 +947,8 @@ function renderHistory(items) {
       </div>`;
     }
     return `
-    <div class="history-item ${item.clicked ? 'clicked' : ''}" data-index="${index}" data-video-id="${item.videoId}">
-      ${item.thumbnail ? `<img src="${item.thumbnail}" alt="" class="history-thumbnail">` : '<div class="history-thumbnail" style="display:flex;align-items:center;justify-content:center;font-size:18px;">🎮</div>'}
+    <div class="history-item ${item.clicked ? 'clicked' : ''}" data-index="${index}" data-video-id="${escapeHtml(item.videoId)}">
+      ${item.thumbnail ? `<img src="${escapeHtml(item.thumbnail)}" alt="" class="history-thumbnail">` : '<div class="history-thumbnail" style="display:flex;align-items:center;justify-content:center;font-size:18px;">🎮</div>'}
       <div class="history-info">
         <div class="history-title">${escapeHtml(item.title)}</div>
         <div class="history-meta">
