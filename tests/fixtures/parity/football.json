@@ -1,0 +1,5949 @@
+[
+  {
+    "name": "normalizeFixture: status \"SCHEDULED\"",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "SCHEDULED",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        }
+      }
+    ],
+    "expected": {
+      "id": "452312",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "scheduled",
+      "minute": null,
+      "homeTeam": {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "https://crests.example/57.png"
+      },
+      "awayTeam": {
+        "id": "47",
+        "name": "Spurs",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: status \"TIMED\"",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "TIMED",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        }
+      }
+    ],
+    "expected": {
+      "id": "452312",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "scheduled",
+      "minute": null,
+      "homeTeam": {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "https://crests.example/57.png"
+      },
+      "awayTeam": {
+        "id": "47",
+        "name": "Spurs",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: status \"IN_PLAY\"",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "IN_PLAY",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        }
+      }
+    ],
+    "expected": {
+      "id": "452312",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "live",
+      "minute": null,
+      "homeTeam": {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "https://crests.example/57.png"
+      },
+      "awayTeam": {
+        "id": "47",
+        "name": "Spurs",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: status \"LIVE\"",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "LIVE",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        }
+      }
+    ],
+    "expected": {
+      "id": "452312",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "live",
+      "minute": null,
+      "homeTeam": {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "https://crests.example/57.png"
+      },
+      "awayTeam": {
+        "id": "47",
+        "name": "Spurs",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: status \"PAUSED\"",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "PAUSED",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        }
+      }
+    ],
+    "expected": {
+      "id": "452312",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "live",
+      "minute": null,
+      "homeTeam": {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "https://crests.example/57.png"
+      },
+      "awayTeam": {
+        "id": "47",
+        "name": "Spurs",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: status \"EXTRA_TIME\"",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "EXTRA_TIME",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        }
+      }
+    ],
+    "expected": {
+      "id": "452312",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "live",
+      "minute": null,
+      "homeTeam": {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "https://crests.example/57.png"
+      },
+      "awayTeam": {
+        "id": "47",
+        "name": "Spurs",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: status \"PENALTY_SHOOTOUT\"",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "PENALTY_SHOOTOUT",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        }
+      }
+    ],
+    "expected": {
+      "id": "452312",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "live",
+      "minute": null,
+      "homeTeam": {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "https://crests.example/57.png"
+      },
+      "awayTeam": {
+        "id": "47",
+        "name": "Spurs",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: status \"FINISHED\"",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "FINISHED",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        }
+      }
+    ],
+    "expected": {
+      "id": "452312",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "finished",
+      "minute": null,
+      "homeTeam": {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "https://crests.example/57.png"
+      },
+      "awayTeam": {
+        "id": "47",
+        "name": "Spurs",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: status \"AWARDED\"",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "AWARDED",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        }
+      }
+    ],
+    "expected": {
+      "id": "452312",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "finished",
+      "minute": null,
+      "homeTeam": {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "https://crests.example/57.png"
+      },
+      "awayTeam": {
+        "id": "47",
+        "name": "Spurs",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: status \"POSTPONED\"",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "POSTPONED",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        }
+      }
+    ],
+    "expected": {
+      "id": "452312",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "scheduled",
+      "minute": null,
+      "homeTeam": {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "https://crests.example/57.png"
+      },
+      "awayTeam": {
+        "id": "47",
+        "name": "Spurs",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: status \"SUSPENDED\"",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "SUSPENDED",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        }
+      }
+    ],
+    "expected": {
+      "id": "452312",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "live",
+      "minute": null,
+      "homeTeam": {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "https://crests.example/57.png"
+      },
+      "awayTeam": {
+        "id": "47",
+        "name": "Spurs",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: status \"CANCELLED\"",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "CANCELLED",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        }
+      }
+    ],
+    "expected": null
+  },
+  {
+    "name": "normalizeFixture: status \"scheduled\"",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        }
+      }
+    ],
+    "expected": {
+      "id": "452312",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "scheduled",
+      "minute": null,
+      "homeTeam": {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "https://crests.example/57.png"
+      },
+      "awayTeam": {
+        "id": "47",
+        "name": "Spurs",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: status \"live\"",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "live",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        }
+      }
+    ],
+    "expected": {
+      "id": "452312",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "live",
+      "minute": null,
+      "homeTeam": {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "https://crests.example/57.png"
+      },
+      "awayTeam": {
+        "id": "47",
+        "name": "Spurs",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: status \"finished\"",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "finished",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        }
+      }
+    ],
+    "expected": {
+      "id": "452312",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "finished",
+      "minute": null,
+      "homeTeam": {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "https://crests.example/57.png"
+      },
+      "awayTeam": {
+        "id": "47",
+        "name": "Spurs",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: status \"WEIRD\"",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "WEIRD",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        }
+      }
+    ],
+    "expected": {
+      "id": "452312",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "scheduled",
+      "minute": null,
+      "homeTeam": {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "https://crests.example/57.png"
+      },
+      "awayTeam": {
+        "id": "47",
+        "name": "Spurs",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: status \"\"",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        }
+      }
+    ],
+    "expected": {
+      "id": "452312",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "scheduled",
+      "minute": null,
+      "homeTeam": {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "https://crests.example/57.png"
+      },
+      "awayTeam": {
+        "id": "47",
+        "name": "Spurs",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: missing status",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        }
+      }
+    ],
+    "expected": {
+      "id": "452312",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "scheduled",
+      "minute": null,
+      "homeTeam": {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "https://crests.example/57.png"
+      },
+      "awayTeam": {
+        "id": "47",
+        "name": "Spurs",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: null",
+    "fn": "normalizeFixture",
+    "args": [
+      null
+    ],
+    "expected": null
+  },
+  {
+    "name": "normalizeFixture: empty object",
+    "fn": "normalizeFixture",
+    "args": [
+      {}
+    ],
+    "expected": null
+  },
+  {
+    "name": "normalizeFixture: no id",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "utcDate": "2026-01-01T00:00:00Z"
+      }
+    ],
+    "expected": null
+  },
+  {
+    "name": "normalizeFixture: id null",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": null,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "TIMED",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        }
+      }
+    ],
+    "expected": null
+  },
+  {
+    "name": "normalizeFixture: id zero",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 0,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "TIMED",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        }
+      }
+    ],
+    "expected": {
+      "id": "0",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "scheduled",
+      "minute": null,
+      "homeTeam": {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "https://crests.example/57.png"
+      },
+      "awayTeam": {
+        "id": "47",
+        "name": "Spurs",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: a string",
+    "fn": "normalizeFixture",
+    "args": [
+      "nonsense"
+    ],
+    "expected": null
+  },
+  {
+    "name": "normalizeFixture: bare id",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": "x"
+      }
+    ],
+    "expected": {
+      "id": "x",
+      "kickoffUtc": null,
+      "status": "scheduled",
+      "minute": null,
+      "homeTeam": {
+        "id": "",
+        "name": "Unknown",
+        "crest": ""
+      },
+      "awayTeam": {
+        "id": "",
+        "name": "Unknown",
+        "crest": ""
+      },
+      "competition": {
+        "code": "",
+        "name": ""
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: already normalized keeps kickoff, status, score",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": "espn:12345",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "live",
+        "minute": "45",
+        "homeTeam": {
+          "id": "",
+          "name": "Arsenal",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Chelsea",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": 2,
+          "away": 1
+        }
+      }
+    ],
+    "expected": {
+      "id": "espn:12345",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "live",
+      "minute": "45",
+      "homeTeam": {
+        "id": "",
+        "name": "Arsenal",
+        "crest": ""
+      },
+      "awayTeam": {
+        "id": "",
+        "name": "Chelsea",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": 2,
+        "away": 1
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: extra keys dropped",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": "espn:1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "A",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "B",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        },
+        "bigMatch": true,
+        "watched": true
+      }
+    ],
+    "expected": {
+      "id": "espn:1",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "scheduled",
+      "minute": null,
+      "homeTeam": {
+        "id": "",
+        "name": "A",
+        "crest": ""
+      },
+      "awayTeam": {
+        "id": "",
+        "name": "B",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: kickoffUtc wins over utcDate",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "TIMED",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        },
+        "kickoffUtc": "2027-01-01T10:00Z"
+      }
+    ],
+    "expected": {
+      "id": "452312",
+      "kickoffUtc": "2027-01-01T10:00Z",
+      "status": "scheduled",
+      "minute": null,
+      "homeTeam": {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "https://crests.example/57.png"
+      },
+      "awayTeam": {
+        "id": "47",
+        "name": "Spurs",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: empty kickoffUtc falls back to utcDate",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "TIMED",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        },
+        "kickoffUtc": ""
+      }
+    ],
+    "expected": {
+      "id": "452312",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "scheduled",
+      "minute": null,
+      "homeTeam": {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "https://crests.example/57.png"
+      },
+      "awayTeam": {
+        "id": "47",
+        "name": "Spurs",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: no kickoff at all",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "status": "TIMED",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        }
+      }
+    ],
+    "expected": {
+      "id": "452312",
+      "kickoffUtc": null,
+      "status": "scheduled",
+      "minute": null,
+      "homeTeam": {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "https://crests.example/57.png"
+      },
+      "awayTeam": {
+        "id": "47",
+        "name": "Spurs",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: numeric minute",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "TIMED",
+        "minute": 63,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        }
+      }
+    ],
+    "expected": {
+      "id": "452312",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "scheduled",
+      "minute": "63",
+      "homeTeam": {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "https://crests.example/57.png"
+      },
+      "awayTeam": {
+        "id": "47",
+        "name": "Spurs",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: minute zero",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "TIMED",
+        "minute": 0,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        }
+      }
+    ],
+    "expected": {
+      "id": "452312",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "scheduled",
+      "minute": "0",
+      "homeTeam": {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "https://crests.example/57.png"
+      },
+      "awayTeam": {
+        "id": "47",
+        "name": "Spurs",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: full time score",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "TIMED",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": 3,
+            "away": 0
+          }
+        }
+      }
+    ],
+    "expected": {
+      "id": "452312",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "scheduled",
+      "minute": null,
+      "homeTeam": {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "https://crests.example/57.png"
+      },
+      "awayTeam": {
+        "id": "47",
+        "name": "Spurs",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": 3,
+        "away": 0
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: direct score wins",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "TIMED",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "home": 0,
+          "away": 2,
+          "fullTime": {
+            "home": 9,
+            "away": 9
+          }
+        }
+      }
+    ],
+    "expected": {
+      "id": "452312",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "scheduled",
+      "minute": null,
+      "homeTeam": {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "https://crests.example/57.png"
+      },
+      "awayTeam": {
+        "id": "47",
+        "name": "Spurs",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": 0,
+        "away": 2
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: score null",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "TIMED",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": null
+      }
+    ],
+    "expected": {
+      "id": "452312",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "scheduled",
+      "minute": null,
+      "homeTeam": {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "https://crests.example/57.png"
+      },
+      "awayTeam": {
+        "id": "47",
+        "name": "Spurs",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: score empty",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "TIMED",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {}
+      }
+    ],
+    "expected": {
+      "id": "452312",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "scheduled",
+      "minute": null,
+      "homeTeam": {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "https://crests.example/57.png"
+      },
+      "awayTeam": {
+        "id": "47",
+        "name": "Spurs",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: no teams, no competition",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 5
+      }
+    ],
+    "expected": {
+      "id": "5",
+      "kickoffUtc": null,
+      "status": "scheduled",
+      "minute": null,
+      "homeTeam": {
+        "id": "",
+        "name": "Unknown",
+        "crest": ""
+      },
+      "awayTeam": {
+        "id": "",
+        "name": "Unknown",
+        "crest": ""
+      },
+      "competition": {
+        "code": "",
+        "name": ""
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: team with empty name and crest",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "TIMED",
+        "minute": null,
+        "homeTeam": {
+          "name": "",
+          "shortName": ""
+        },
+        "awayTeam": {},
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        }
+      }
+    ],
+    "expected": {
+      "id": "452312",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "scheduled",
+      "minute": null,
+      "homeTeam": {
+        "id": "",
+        "name": "Unknown",
+        "crest": ""
+      },
+      "awayTeam": {
+        "id": "",
+        "name": "Unknown",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "normalizeFixture: accented team names",
+    "fn": "normalizeFixture",
+    "args": [
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "TIMED",
+        "minute": null,
+        "homeTeam": {
+          "name": "Atlético Madrid"
+        },
+        "awayTeam": {
+          "name": "1. FC Köln"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        }
+      }
+    ],
+    "expected": {
+      "id": "452312",
+      "kickoffUtc": "2026-08-22T16:30:00Z",
+      "status": "scheduled",
+      "minute": null,
+      "homeTeam": {
+        "id": "",
+        "name": "Atlético Madrid",
+        "crest": ""
+      },
+      "awayTeam": {
+        "id": "",
+        "name": "1. FC Köln",
+        "crest": ""
+      },
+      "competition": {
+        "code": "PL",
+        "name": "Premier League"
+      },
+      "score": {
+        "home": null,
+        "away": null
+      }
+    }
+  },
+  {
+    "name": "foldName: \"Arsenal\"",
+    "fn": "foldName",
+    "args": [
+      "Arsenal"
+    ],
+    "expected": "arsenal"
+  },
+  {
+    "name": "foldName: \"  Arsenal  FC \"",
+    "fn": "foldName",
+    "args": [
+      "  Arsenal  FC "
+    ],
+    "expected": "arsenal"
+  },
+  {
+    "name": "foldName: \"Chelsea AFC\"",
+    "fn": "foldName",
+    "args": [
+      "Chelsea AFC"
+    ],
+    "expected": "chelsea"
+  },
+  {
+    "name": "foldName: \"Valencia CF\"",
+    "fn": "foldName",
+    "args": [
+      "Valencia CF"
+    ],
+    "expected": "valencia"
+  },
+  {
+    "name": "foldName: \"FC Barcelona\"",
+    "fn": "foldName",
+    "args": [
+      "FC Barcelona"
+    ],
+    "expected": "fc barcelona"
+  },
+  {
+    "name": "foldName: \"AFC Bournemouth\"",
+    "fn": "foldName",
+    "args": [
+      "AFC Bournemouth"
+    ],
+    "expected": "afc bournemouth"
+  },
+  {
+    "name": "foldName: \"FCfc\"",
+    "fn": "foldName",
+    "args": [
+      "FCfc"
+    ],
+    "expected": "fcfc"
+  },
+  {
+    "name": "foldName: \"fc\"",
+    "fn": "foldName",
+    "args": [
+      "fc"
+    ],
+    "expected": "fc"
+  },
+  {
+    "name": "foldName: \" fc\"",
+    "fn": "foldName",
+    "args": [
+      " fc"
+    ],
+    "expected": "fc"
+  },
+  {
+    "name": "foldName: \"Atlético Madrid\"",
+    "fn": "foldName",
+    "args": [
+      "Atlético Madrid"
+    ],
+    "expected": "atletico madrid"
+  },
+  {
+    "name": "foldName: \"ATLÉTICO MADRID\"",
+    "fn": "foldName",
+    "args": [
+      "ATLÉTICO MADRID"
+    ],
+    "expected": "atletico madrid"
+  },
+  {
+    "name": "foldName: \"Bayern München\"",
+    "fn": "foldName",
+    "args": [
+      "Bayern München"
+    ],
+    "expected": "bayern munchen"
+  },
+  {
+    "name": "foldName: \"Bayern München\"",
+    "fn": "foldName",
+    "args": [
+      "Bayern München"
+    ],
+    "expected": "bayern munchen"
+  },
+  {
+    "name": "foldName: \"1. FC Köln\"",
+    "fn": "foldName",
+    "args": [
+      "1. FC Köln"
+    ],
+    "expected": "1 fc koln"
+  },
+  {
+    "name": "foldName: \"Borussia Mönchengladbach\"",
+    "fn": "foldName",
+    "args": [
+      "Borussia Mönchengladbach"
+    ],
+    "expected": "borussia monchengladbach"
+  },
+  {
+    "name": "foldName: \"SpVgg Greuther Fürth\"",
+    "fn": "foldName",
+    "args": [
+      "SpVgg Greuther Fürth"
+    ],
+    "expected": "spvgg greuther furth"
+  },
+  {
+    "name": "foldName: \"Rot-Weiß Essen\"",
+    "fn": "foldName",
+    "args": [
+      "Rot-Weiß Essen"
+    ],
+    "expected": "rot weiss essen"
+  },
+  {
+    "name": "foldName: \"Preußen Münster\"",
+    "fn": "foldName",
+    "args": [
+      "Preußen Münster"
+    ],
+    "expected": "preussen munster"
+  },
+  {
+    "name": "foldName: \"STRAẞE\"",
+    "fn": "foldName",
+    "args": [
+      "STRAẞE"
+    ],
+    "expected": "strasse"
+  },
+  {
+    "name": "foldName: \"Saint-Étienne\"",
+    "fn": "foldName",
+    "args": [
+      "Saint-Étienne"
+    ],
+    "expected": "saint etienne"
+  },
+  {
+    "name": "foldName: \"Paris Saint-Germain\"",
+    "fn": "foldName",
+    "args": [
+      "Paris Saint-Germain"
+    ],
+    "expected": "paris saint germain"
+  },
+  {
+    "name": "foldName: \"Newell's Old Boys\"",
+    "fn": "foldName",
+    "args": [
+      "Newell's Old Boys"
+    ],
+    "expected": "newells old boys"
+  },
+  {
+    "name": "foldName: \"Queen`s Park\"",
+    "fn": "foldName",
+    "args": [
+      "Queen`s Park"
+    ],
+    "expected": "queens park"
+  },
+  {
+    "name": "foldName: \"Queen´s Park\"",
+    "fn": "foldName",
+    "args": [
+      "Queen´s Park"
+    ],
+    "expected": "queens park"
+  },
+  {
+    "name": "foldName: \"Queen’s Park\"",
+    "fn": "foldName",
+    "args": [
+      "Queen’s Park"
+    ],
+    "expected": "queen’s park"
+  },
+  {
+    "name": "foldName: \"St. Pauli\"",
+    "fn": "foldName",
+    "args": [
+      "St. Pauli"
+    ],
+    "expected": "st pauli"
+  },
+  {
+    "name": "foldName: \"A.F.C. Wimbledon\"",
+    "fn": "foldName",
+    "args": [
+      "A.F.C. Wimbledon"
+    ],
+    "expected": "afc wimbledon"
+  },
+  {
+    "name": "foldName: \"Brighton & Hove Albion\"",
+    "fn": "foldName",
+    "args": [
+      "Brighton & Hove Albion"
+    ],
+    "expected": "brighton and hove albion"
+  },
+  {
+    "name": "foldName: \"Brighton and Hove Albion\"",
+    "fn": "foldName",
+    "args": [
+      "Brighton and Hove Albion"
+    ],
+    "expected": "brighton and hove albion"
+  },
+  {
+    "name": "foldName: \"Club   Atlético\\tde  Madrid\"",
+    "fn": "foldName",
+    "args": [
+      "Club   Atlético\tde  Madrid"
+    ],
+    "expected": "club atletico de madrid"
+  },
+  {
+    "name": "foldName: \"Real Madrid CF\"",
+    "fn": "foldName",
+    "args": [
+      "Real Madrid CF"
+    ],
+    "expected": "real madrid"
+  },
+  {
+    "name": "foldName: \"Bodø/Glimt\"",
+    "fn": "foldName",
+    "args": [
+      "Bodø/Glimt"
+    ],
+    "expected": "bodø/glimt"
+  },
+  {
+    "name": "foldName: \"Fenerbahçe\"",
+    "fn": "foldName",
+    "args": [
+      "Fenerbahçe"
+    ],
+    "expected": "fenerbahce"
+  },
+  {
+    "name": "foldName: \"İstanbul Başakşehir\"",
+    "fn": "foldName",
+    "args": [
+      "İstanbul Başakşehir"
+    ],
+    "expected": "istanbul basaksehir"
+  },
+  {
+    "name": "foldName: \"Malmö FF\"",
+    "fn": "foldName",
+    "args": [
+      "Malmö FF"
+    ],
+    "expected": "malmo ff"
+  },
+  {
+    "name": "foldName: \"ΟΛΥΜΠΙΑΚΟΣ\"",
+    "fn": "foldName",
+    "args": [
+      "ΟΛΥΜΠΙΑΚΟΣ"
+    ],
+    "expected": "ολυμπιακος"
+  },
+  {
+    "name": "foldName: \".FC\"",
+    "fn": "foldName",
+    "args": [
+      ".FC"
+    ],
+    "expected": "fc"
+  },
+  {
+    "name": "foldName: \"-\"",
+    "fn": "foldName",
+    "args": [
+      "-"
+    ],
+    "expected": ""
+  },
+  {
+    "name": "foldName: \"'.`\"",
+    "fn": "foldName",
+    "args": [
+      "'.`"
+    ],
+    "expected": ""
+  },
+  {
+    "name": "foldName: \"\"",
+    "fn": "foldName",
+    "args": [
+      ""
+    ],
+    "expected": ""
+  },
+  {
+    "name": "foldName: null",
+    "fn": "foldName",
+    "args": [
+      null
+    ],
+    "expected": ""
+  },
+  {
+    "name": "foldName: number",
+    "fn": "foldName",
+    "args": [
+      1860
+    ],
+    "expected": "1860"
+  },
+  {
+    "name": "normalizeClubName: \"Arsenal FC\"",
+    "fn": "normalizeClubName",
+    "args": [
+      "Arsenal FC"
+    ],
+    "expected": "arsenal"
+  },
+  {
+    "name": "normalizeClubName: \"Chelsea AFC\"",
+    "fn": "normalizeClubName",
+    "args": [
+      "Chelsea AFC"
+    ],
+    "expected": "chelsea"
+  },
+  {
+    "name": "normalizeClubName: \"Valencia CF\"",
+    "fn": "normalizeClubName",
+    "args": [
+      "Valencia CF"
+    ],
+    "expected": "valencia"
+  },
+  {
+    "name": "normalizeClubName: \"FC Barcelona\"",
+    "fn": "normalizeClubName",
+    "args": [
+      "FC Barcelona"
+    ],
+    "expected": "fc barcelona"
+  },
+  {
+    "name": "normalizeClubName: \" Arsenal FC \"",
+    "fn": "normalizeClubName",
+    "args": [
+      " Arsenal FC "
+    ],
+    "expected": "arsenal fc"
+  },
+  {
+    "name": "normalizeClubName: \"Atlético Madrid\"",
+    "fn": "normalizeClubName",
+    "args": [
+      "Atlético Madrid"
+    ],
+    "expected": "atlético madrid"
+  },
+  {
+    "name": "normalizeClubName: \"fc\"",
+    "fn": "normalizeClubName",
+    "args": [
+      "fc"
+    ],
+    "expected": "fc"
+  },
+  {
+    "name": "normalizeClubName: \"\"",
+    "fn": "normalizeClubName",
+    "args": [
+      ""
+    ],
+    "expected": ""
+  },
+  {
+    "name": "normalizeClubName: null",
+    "fn": "normalizeClubName",
+    "args": [
+      null
+    ],
+    "expected": ""
+  },
+  {
+    "name": "namesMatch: FC Bayern München / Bayern Munich",
+    "fn": "namesMatch",
+    "args": [
+      "FC Bayern München",
+      "Bayern Munich"
+    ],
+    "expected": true
+  },
+  {
+    "name": "namesMatch: Bayern München / Bayern Munich",
+    "fn": "namesMatch",
+    "args": [
+      "Bayern München",
+      "Bayern Munich"
+    ],
+    "expected": true
+  },
+  {
+    "name": "namesMatch: Bayern / FC Bayern",
+    "fn": "namesMatch",
+    "args": [
+      "Bayern",
+      "FC Bayern"
+    ],
+    "expected": true
+  },
+  {
+    "name": "namesMatch: Real Madrid CF / Real Madrid",
+    "fn": "namesMatch",
+    "args": [
+      "Real Madrid CF",
+      "Real Madrid"
+    ],
+    "expected": true
+  },
+  {
+    "name": "namesMatch: RCD Espanyol de Barcelona / Espanyol",
+    "fn": "namesMatch",
+    "args": [
+      "RCD Espanyol de Barcelona",
+      "Espanyol"
+    ],
+    "expected": true
+  },
+  {
+    "name": "namesMatch: Athletic Club / Athletic Bilbao",
+    "fn": "namesMatch",
+    "args": [
+      "Athletic Club",
+      "Athletic Bilbao"
+    ],
+    "expected": true
+  },
+  {
+    "name": "namesMatch: Wolverhampton Wanderers / Wolves",
+    "fn": "namesMatch",
+    "args": [
+      "Wolverhampton Wanderers",
+      "Wolves"
+    ],
+    "expected": true
+  },
+  {
+    "name": "namesMatch: Internazionale / Inter Milan",
+    "fn": "namesMatch",
+    "args": [
+      "Internazionale",
+      "Inter Milan"
+    ],
+    "expected": true
+  },
+  {
+    "name": "namesMatch: Inter / Internazionale",
+    "fn": "namesMatch",
+    "args": [
+      "Inter",
+      "Internazionale"
+    ],
+    "expected": true
+  },
+  {
+    "name": "namesMatch: Paris Saint-Germain / PSG",
+    "fn": "namesMatch",
+    "args": [
+      "Paris Saint-Germain",
+      "PSG"
+    ],
+    "expected": true
+  },
+  {
+    "name": "namesMatch: Bayer 04 Leverkusen / Bayer Leverkusen",
+    "fn": "namesMatch",
+    "args": [
+      "Bayer 04 Leverkusen",
+      "Bayer Leverkusen"
+    ],
+    "expected": true
+  },
+  {
+    "name": "namesMatch: Atlético Madrid / Club Atlético de Madrid",
+    "fn": "namesMatch",
+    "args": [
+      "Atlético Madrid",
+      "Club Atlético de Madrid"
+    ],
+    "expected": true
+  },
+  {
+    "name": "namesMatch: Brighton & Hove Albion / Brighton",
+    "fn": "namesMatch",
+    "args": [
+      "Brighton & Hove Albion",
+      "Brighton"
+    ],
+    "expected": true
+  },
+  {
+    "name": "namesMatch: Man Utd / Manchester United",
+    "fn": "namesMatch",
+    "args": [
+      "Man Utd",
+      "Manchester United"
+    ],
+    "expected": true
+  },
+  {
+    "name": "namesMatch: Leeds / Leeds United",
+    "fn": "namesMatch",
+    "args": [
+      "Leeds",
+      "Leeds United"
+    ],
+    "expected": true
+  },
+  {
+    "name": "namesMatch: Deportivo Alavés / Alaves",
+    "fn": "namesMatch",
+    "args": [
+      "Deportivo Alavés",
+      "Alaves"
+    ],
+    "expected": true
+  },
+  {
+    "name": "namesMatch: 1. FC Köln / 1 FC Koln",
+    "fn": "namesMatch",
+    "args": [
+      "1. FC Köln",
+      "1 FC Koln"
+    ],
+    "expected": true
+  },
+  {
+    "name": "namesMatch: St. Pauli / St Pauli",
+    "fn": "namesMatch",
+    "args": [
+      "St. Pauli",
+      "St Pauli"
+    ],
+    "expected": true
+  },
+  {
+    "name": "namesMatch: Rot-Weiß Essen / Rot Weiss Essen",
+    "fn": "namesMatch",
+    "args": [
+      "Rot-Weiß Essen",
+      "Rot Weiss Essen"
+    ],
+    "expected": true
+  },
+  {
+    "name": "namesMatch: FC Barcelona / RCD Espanyol de Barcelona",
+    "fn": "namesMatch",
+    "args": [
+      "FC Barcelona",
+      "RCD Espanyol de Barcelona"
+    ],
+    "expected": false
+  },
+  {
+    "name": "namesMatch: FC Barcelona / Barcelona",
+    "fn": "namesMatch",
+    "args": [
+      "FC Barcelona",
+      "Barcelona"
+    ],
+    "expected": false
+  },
+  {
+    "name": "namesMatch: Real Madrid / Atlético Madrid",
+    "fn": "namesMatch",
+    "args": [
+      "Real Madrid",
+      "Atlético Madrid"
+    ],
+    "expected": false
+  },
+  {
+    "name": "namesMatch: Arsenal / Chelsea",
+    "fn": "namesMatch",
+    "args": [
+      "Arsenal",
+      "Chelsea"
+    ],
+    "expected": false
+  },
+  {
+    "name": "namesMatch: AC Milan / Inter Milan",
+    "fn": "namesMatch",
+    "args": [
+      "AC Milan",
+      "Inter Milan"
+    ],
+    "expected": false
+  },
+  {
+    "name": "namesMatch: Manchester United / Manchester City",
+    "fn": "namesMatch",
+    "args": [
+      "Manchester United",
+      "Manchester City"
+    ],
+    "expected": false
+  },
+  {
+    "name": "namesMatch: Espanyol / RCD Espanyol de Barcelona",
+    "fn": "namesMatch",
+    "args": [
+      "Espanyol",
+      "RCD Espanyol de Barcelona"
+    ],
+    "expected": true
+  },
+  {
+    "name": "namesMatch: Arsenal / Arsenal",
+    "fn": "namesMatch",
+    "args": [
+      "Arsenal",
+      "Arsenal"
+    ],
+    "expected": true
+  },
+  {
+    "name": "namesMatch:  / ",
+    "fn": "namesMatch",
+    "args": [
+      "",
+      ""
+    ],
+    "expected": false
+  },
+  {
+    "name": "namesMatch: null / Bayern Munich",
+    "fn": "namesMatch",
+    "args": [
+      null,
+      "Bayern Munich"
+    ],
+    "expected": false
+  },
+  {
+    "name": "namesMatch: Arsenal / null",
+    "fn": "namesMatch",
+    "args": [
+      "Arsenal",
+      null
+    ],
+    "expected": false
+  },
+  {
+    "name": "namesMatch: ... / ---",
+    "fn": "namesMatch",
+    "args": [
+      "...",
+      "---"
+    ],
+    "expected": false
+  },
+  {
+    "name": "namesMatch: FC / FC",
+    "fn": "namesMatch",
+    "args": [
+      "FC",
+      "FC"
+    ],
+    "expected": true
+  },
+  {
+    "name": "addFavoriteTeam: to empty list with numeric id",
+    "fn": "addFavoriteTeam",
+    "args": [
+      [],
+      {
+        "id": 57,
+        "name": "Arsenal",
+        "crest": "c",
+        "competitionCode": "PL"
+      }
+    ],
+    "expected": [
+      {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "c",
+        "competitionCode": "PL"
+      }
+    ]
+  },
+  {
+    "name": "addFavoriteTeam: name only",
+    "fn": "addFavoriteTeam",
+    "args": [
+      [],
+      {
+        "name": "Arsenal"
+      }
+    ],
+    "expected": [
+      {
+        "id": "",
+        "name": "Arsenal",
+        "crest": "",
+        "competitionCode": ""
+      }
+    ]
+  },
+  {
+    "name": "addFavoriteTeam: id only",
+    "fn": "addFavoriteTeam",
+    "args": [
+      [],
+      {
+        "id": 0
+      }
+    ],
+    "expected": [
+      {
+        "id": "0",
+        "name": "Unknown",
+        "crest": "",
+        "competitionCode": ""
+      }
+    ]
+  },
+  {
+    "name": "addFavoriteTeam: extra keys dropped",
+    "fn": "addFavoriteTeam",
+    "args": [
+      [],
+      {
+        "id": "1",
+        "name": "A",
+        "espnSlug": "eng.1"
+      }
+    ],
+    "expected": [
+      {
+        "id": "1",
+        "name": "A",
+        "crest": "",
+        "competitionCode": ""
+      }
+    ]
+  },
+  {
+    "name": "addFavoriteTeam: dedupe by id",
+    "fn": "addFavoriteTeam",
+    "args": [
+      [
+        {
+          "id": "57",
+          "name": "Arsenal",
+          "crest": "",
+          "competitionCode": "PL"
+        }
+      ],
+      {
+        "id": "57",
+        "name": "Arsenal FC",
+        "crest": "",
+        "competitionCode": "PL"
+      }
+    ],
+    "expected": [
+      {
+        "id": "57",
+        "name": "Arsenal FC",
+        "crest": "",
+        "competitionCode": "PL"
+      }
+    ]
+  },
+  {
+    "name": "addFavoriteTeam: keyless dedupe ignores case and suffix",
+    "fn": "addFavoriteTeam",
+    "args": [
+      [
+        {
+          "id": "",
+          "name": "Arsenal",
+          "crest": "",
+          "competitionCode": "PL"
+        },
+        {
+          "id": "",
+          "name": "Chelsea FC",
+          "crest": "",
+          "competitionCode": "PL"
+        }
+      ],
+      {
+        "id": "",
+        "name": "chelsea"
+      }
+    ],
+    "expected": [
+      {
+        "id": "",
+        "name": "Arsenal",
+        "crest": "",
+        "competitionCode": "PL"
+      },
+      {
+        "id": "",
+        "name": "chelsea",
+        "crest": "",
+        "competitionCode": ""
+      }
+    ]
+  },
+  {
+    "name": "addFavoriteTeam: keyless replaces entry that has espn identity",
+    "fn": "addFavoriteTeam",
+    "args": [
+      [
+        {
+          "id": "",
+          "name": "Arsenal",
+          "crest": "",
+          "competitionCode": "PL",
+          "espnSlug": "eng.1",
+          "espnTeamId": "359"
+        }
+      ],
+      {
+        "name": "arsenal fc"
+      }
+    ],
+    "expected": [
+      {
+        "id": "",
+        "name": "arsenal fc",
+        "crest": "",
+        "competitionCode": ""
+      }
+    ]
+  },
+  {
+    "name": "addFavoriteTeam: keyless append keeps other entries intact",
+    "fn": "addFavoriteTeam",
+    "args": [
+      [
+        {
+          "id": "",
+          "name": "Arsenal",
+          "crest": "",
+          "competitionCode": "PL",
+          "espnSlug": "eng.1",
+          "espnTeamId": "359"
+        }
+      ],
+      {
+        "name": "Liverpool"
+      }
+    ],
+    "expected": [
+      {
+        "id": "",
+        "name": "Arsenal",
+        "crest": "",
+        "competitionCode": "PL",
+        "espnSlug": "eng.1",
+        "espnTeamId": "359"
+      },
+      {
+        "id": "",
+        "name": "Liverpool",
+        "crest": "",
+        "competitionCode": ""
+      }
+    ]
+  },
+  {
+    "name": "addFavoriteTeam: keyless dedupe does not fold accents",
+    "fn": "addFavoriteTeam",
+    "args": [
+      [
+        {
+          "id": "",
+          "name": "Atlético Madrid",
+          "crest": "",
+          "competitionCode": "PL"
+        }
+      ],
+      {
+        "name": "Atletico Madrid"
+      }
+    ],
+    "expected": [
+      {
+        "id": "",
+        "name": "Atlético Madrid",
+        "crest": "",
+        "competitionCode": "PL"
+      },
+      {
+        "id": "",
+        "name": "Atletico Madrid",
+        "crest": "",
+        "competitionCode": ""
+      }
+    ]
+  },
+  {
+    "name": "addFavoriteTeam: id team does not dedupe by name",
+    "fn": "addFavoriteTeam",
+    "args": [
+      [
+        {
+          "id": "",
+          "name": "Arsenal",
+          "crest": "",
+          "competitionCode": "PL"
+        },
+        {
+          "id": "",
+          "name": "Chelsea FC",
+          "crest": "",
+          "competitionCode": "PL"
+        }
+      ],
+      {
+        "id": "57",
+        "name": "Arsenal"
+      }
+    ],
+    "expected": [
+      {
+        "id": "",
+        "name": "Arsenal",
+        "crest": "",
+        "competitionCode": "PL"
+      },
+      {
+        "id": "",
+        "name": "Chelsea FC",
+        "crest": "",
+        "competitionCode": "PL"
+      },
+      {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "",
+        "competitionCode": ""
+      }
+    ]
+  },
+  {
+    "name": "addFavoriteTeam: list is null",
+    "fn": "addFavoriteTeam",
+    "args": [
+      null,
+      {
+        "name": "Arsenal"
+      }
+    ],
+    "expected": [
+      {
+        "id": "",
+        "name": "Arsenal",
+        "crest": "",
+        "competitionCode": ""
+      }
+    ]
+  },
+  {
+    "name": "addFavoriteTeam: empty team throws",
+    "fn": "addFavoriteTeam",
+    "args": [
+      [],
+      {}
+    ],
+    "throws": "Invalid favorite team data: id or name required"
+  },
+  {
+    "name": "addFavoriteTeam: empty name throws",
+    "fn": "addFavoriteTeam",
+    "args": [
+      [],
+      {
+        "name": ""
+      }
+    ],
+    "throws": "Invalid favorite team data: id or name required"
+  },
+  {
+    "name": "addFavoriteTeam: null team throws",
+    "fn": "addFavoriteTeam",
+    "args": [
+      [],
+      null
+    ],
+    "throws": "Invalid favorite team data: id or name required"
+  },
+  {
+    "name": "removeFavoriteTeam: by id",
+    "fn": "removeFavoriteTeam",
+    "args": [
+      [
+        {
+          "id": "57",
+          "name": "Arsenal",
+          "crest": "",
+          "competitionCode": "PL"
+        },
+        {
+          "id": "61",
+          "name": "Chelsea",
+          "crest": "",
+          "competitionCode": "PL"
+        }
+      ],
+      "57"
+    ],
+    "expected": [
+      {
+        "id": "61",
+        "name": "Chelsea",
+        "crest": "",
+        "competitionCode": "PL"
+      }
+    ]
+  },
+  {
+    "name": "removeFavoriteTeam: unknown id",
+    "fn": "removeFavoriteTeam",
+    "args": [
+      [
+        {
+          "id": "57",
+          "name": "Arsenal",
+          "crest": "",
+          "competitionCode": "PL"
+        }
+      ],
+      "999"
+    ],
+    "expected": [
+      {
+        "id": "57",
+        "name": "Arsenal",
+        "crest": "",
+        "competitionCode": "PL"
+      }
+    ]
+  },
+  {
+    "name": "removeFavoriteTeam: by name, case and suffix",
+    "fn": "removeFavoriteTeam",
+    "args": [
+      [
+        {
+          "id": "",
+          "name": "Arsenal",
+          "crest": "",
+          "competitionCode": "PL"
+        },
+        {
+          "id": "",
+          "name": "Chelsea FC",
+          "crest": "",
+          "competitionCode": "PL"
+        }
+      ],
+      "CHELSEA"
+    ],
+    "expected": [
+      {
+        "id": "",
+        "name": "Arsenal",
+        "crest": "",
+        "competitionCode": "PL"
+      }
+    ]
+  },
+  {
+    "name": "removeFavoriteTeam: by name with suffix",
+    "fn": "removeFavoriteTeam",
+    "args": [
+      [
+        {
+          "id": "",
+          "name": "Arsenal",
+          "crest": "",
+          "competitionCode": "PL"
+        },
+        {
+          "id": "",
+          "name": "Chelsea FC",
+          "crest": "",
+          "competitionCode": "PL"
+        }
+      ],
+      "Arsenal AFC"
+    ],
+    "expected": [
+      {
+        "id": "",
+        "name": "Chelsea FC",
+        "crest": "",
+        "competitionCode": "PL"
+      }
+    ]
+  },
+  {
+    "name": "removeFavoriteTeam: keeps espn identity on survivors",
+    "fn": "removeFavoriteTeam",
+    "args": [
+      [
+        {
+          "id": "",
+          "name": "Arsenal",
+          "crest": "",
+          "competitionCode": "PL",
+          "espnSlug": "eng.1",
+          "espnTeamId": "359"
+        },
+        {
+          "id": "",
+          "name": "Chelsea",
+          "crest": "",
+          "competitionCode": "PL"
+        }
+      ],
+      "Chelsea"
+    ],
+    "expected": [
+      {
+        "id": "",
+        "name": "Arsenal",
+        "crest": "",
+        "competitionCode": "PL",
+        "espnSlug": "eng.1",
+        "espnTeamId": "359"
+      }
+    ]
+  },
+  {
+    "name": "removeFavoriteTeam: empty identifier",
+    "fn": "removeFavoriteTeam",
+    "args": [
+      [
+        {
+          "id": "",
+          "name": "Arsenal",
+          "crest": "",
+          "competitionCode": "PL"
+        },
+        {
+          "id": "",
+          "name": "Chelsea FC",
+          "crest": "",
+          "competitionCode": "PL"
+        }
+      ],
+      ""
+    ],
+    "expected": [
+      {
+        "id": "",
+        "name": "Arsenal",
+        "crest": "",
+        "competitionCode": "PL"
+      },
+      {
+        "id": "",
+        "name": "Chelsea FC",
+        "crest": "",
+        "competitionCode": "PL"
+      }
+    ]
+  },
+  {
+    "name": "removeFavoriteTeam: null identifier",
+    "fn": "removeFavoriteTeam",
+    "args": [
+      [
+        {
+          "id": "",
+          "name": "Arsenal",
+          "crest": "",
+          "competitionCode": "PL"
+        },
+        {
+          "id": "",
+          "name": "Chelsea FC",
+          "crest": "",
+          "competitionCode": "PL"
+        }
+      ],
+      null
+    ],
+    "expected": [
+      {
+        "id": "",
+        "name": "Arsenal",
+        "crest": "",
+        "competitionCode": "PL"
+      },
+      {
+        "id": "",
+        "name": "Chelsea FC",
+        "crest": "",
+        "competitionCode": "PL"
+      }
+    ]
+  },
+  {
+    "name": "removeFavoriteTeam: list is null",
+    "fn": "removeFavoriteTeam",
+    "args": [
+      null,
+      "x"
+    ],
+    "expected": []
+  },
+  {
+    "name": "togglePinnedFixture: pin",
+    "fn": "togglePinnedFixture",
+    "args": [
+      [],
+      {
+        "id": "espn:1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "Arsenal",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Chelsea",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ],
+    "expected": [
+      {
+        "id": "espn:1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "Arsenal",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Chelsea",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ]
+  },
+  {
+    "name": "togglePinnedFixture: unpin",
+    "fn": "togglePinnedFixture",
+    "args": [
+      [
+        {
+          "id": "espn:1",
+          "kickoffUtc": "2026-08-22T16:30:00Z",
+          "status": "scheduled",
+          "minute": null,
+          "homeTeam": {
+            "id": "",
+            "name": "Arsenal",
+            "crest": ""
+          },
+          "awayTeam": {
+            "id": "",
+            "name": "Chelsea",
+            "crest": ""
+          },
+          "competition": {
+            "code": "PL",
+            "name": "Premier League"
+          },
+          "score": {
+            "home": null,
+            "away": null
+          }
+        }
+      ],
+      {
+        "id": "espn:1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "Arsenal",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Chelsea",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ],
+    "expected": []
+  },
+  {
+    "name": "togglePinnedFixture: pin second keeps first",
+    "fn": "togglePinnedFixture",
+    "args": [
+      [
+        {
+          "id": "espn:1",
+          "kickoffUtc": "2026-08-22T16:30:00Z",
+          "status": "scheduled",
+          "minute": null,
+          "homeTeam": {
+            "id": "",
+            "name": "Arsenal",
+            "crest": ""
+          },
+          "awayTeam": {
+            "id": "",
+            "name": "Chelsea",
+            "crest": ""
+          },
+          "competition": {
+            "code": "PL",
+            "name": "Premier League"
+          },
+          "score": {
+            "home": null,
+            "away": null
+          }
+        }
+      ],
+      {
+        "id": "espn:2",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "Liverpool",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Everton",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ],
+    "expected": [
+      {
+        "id": "espn:1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "Arsenal",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Chelsea",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": "espn:2",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "Liverpool",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Everton",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ]
+  },
+  {
+    "name": "togglePinnedFixture: numeric id normalizes to string",
+    "fn": "togglePinnedFixture",
+    "args": [
+      [],
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "TIMED",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        }
+      }
+    ],
+    "expected": [
+      {
+        "id": "452312",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "57",
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": "47",
+          "name": "Spurs",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ]
+  },
+  {
+    "name": "togglePinnedFixture: numeric id unpins the string pin",
+    "fn": "togglePinnedFixture",
+    "args": [
+      [
+        {
+          "id": "452312",
+          "kickoffUtc": "2026-08-22T16:30:00Z",
+          "status": "scheduled",
+          "minute": null,
+          "homeTeam": {
+            "id": "",
+            "name": "Arsenal",
+            "crest": ""
+          },
+          "awayTeam": {
+            "id": "",
+            "name": "Spurs",
+            "crest": ""
+          },
+          "competition": {
+            "code": "PL",
+            "name": "Premier League"
+          },
+          "score": {
+            "home": null,
+            "away": null
+          }
+        }
+      ],
+      {
+        "id": 452312,
+        "utcDate": "2026-08-22T16:30:00Z",
+        "status": "TIMED",
+        "minute": null,
+        "homeTeam": {
+          "id": 57,
+          "name": "Arsenal",
+          "crest": "https://crests.example/57.png"
+        },
+        "awayTeam": {
+          "id": 47,
+          "shortName": "Spurs"
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League",
+          "emblem": "x"
+        },
+        "score": {
+          "fullTime": {
+            "home": null,
+            "away": null
+          }
+        }
+      }
+    ],
+    "expected": []
+  },
+  {
+    "name": "togglePinnedFixture: extra keys stripped on pin",
+    "fn": "togglePinnedFixture",
+    "args": [
+      [],
+      {
+        "id": "espn:1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "Arsenal",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Chelsea",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        },
+        "bigMatch": true
+      }
+    ],
+    "expected": [
+      {
+        "id": "espn:1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "Arsenal",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Chelsea",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ]
+  },
+  {
+    "name": "togglePinnedFixture: cancelled fixture pinned raw",
+    "fn": "togglePinnedFixture",
+    "args": [
+      [],
+      {
+        "id": "c1",
+        "status": "CANCELLED",
+        "note": "keep"
+      }
+    ],
+    "expected": [
+      {
+        "id": "c1",
+        "status": "CANCELLED",
+        "note": "keep"
+      }
+    ]
+  },
+  {
+    "name": "togglePinnedFixture: list is null",
+    "fn": "togglePinnedFixture",
+    "args": [
+      null,
+      {
+        "id": "espn:1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "Arsenal",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Chelsea",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ],
+    "expected": [
+      {
+        "id": "espn:1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "Arsenal",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Chelsea",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ]
+  },
+  {
+    "name": "togglePinnedFixture: null throws",
+    "fn": "togglePinnedFixture",
+    "args": [
+      [],
+      null
+    ],
+    "throws": "Invalid fixture data for pinning"
+  },
+  {
+    "name": "togglePinnedFixture: no id throws",
+    "fn": "togglePinnedFixture",
+    "args": [
+      [],
+      {
+        "utcDate": "x"
+      }
+    ],
+    "throws": "Invalid fixture data for pinning"
+  },
+  {
+    "name": "togglePinnedFixture: empty id throws",
+    "fn": "togglePinnedFixture",
+    "args": [
+      [],
+      {
+        "id": ""
+      }
+    ],
+    "throws": "Invalid fixture data for pinning"
+  },
+  {
+    "name": "repairPinnedFixtures: match by id updates status and score, keeps kickoff",
+    "fn": "repairPinnedFixtures",
+    "args": [
+      [
+        {
+          "id": "espn:1",
+          "kickoffUtc": "2026-08-22T16:30:00Z",
+          "status": "scheduled",
+          "minute": null,
+          "homeTeam": {
+            "id": "",
+            "name": "Arsenal",
+            "crest": ""
+          },
+          "awayTeam": {
+            "id": "",
+            "name": "Chelsea",
+            "crest": ""
+          },
+          "competition": {
+            "code": "PL",
+            "name": "Premier League"
+          },
+          "score": {
+            "home": null,
+            "away": null
+          }
+        }
+      ],
+      [
+        {
+          "id": "espn:1",
+          "kickoffUtc": "2026-08-22T17:00Z",
+          "status": "live",
+          "minute": "12'",
+          "homeTeam": {
+            "id": "",
+            "name": "Arsenal",
+            "crest": ""
+          },
+          "awayTeam": {
+            "id": "",
+            "name": "Chelsea",
+            "crest": ""
+          },
+          "competition": {
+            "code": "PL",
+            "name": "Premier League"
+          },
+          "score": {
+            "home": 1,
+            "away": 0
+          }
+        }
+      ]
+    ],
+    "expected": [
+      {
+        "id": "espn:1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "live",
+        "minute": "12'",
+        "homeTeam": {
+          "id": "",
+          "name": "Arsenal",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Chelsea",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": 1,
+          "away": 0
+        }
+      }
+    ]
+  },
+  {
+    "name": "repairPinnedFixtures: match by names fills missing kickoff and keeps extra keys",
+    "fn": "repairPinnedFixtures",
+    "args": [
+      [
+        {
+          "id": "old",
+          "kickoffUtc": null,
+          "homeTeam": {
+            "id": "",
+            "name": "FC Bayern München",
+            "crest": ""
+          },
+          "awayTeam": {
+            "id": "",
+            "name": "BVB",
+            "crest": ""
+          },
+          "viaFavorite": "x"
+        }
+      ],
+      [
+        {
+          "id": "espn:9",
+          "kickoffUtc": "2026-08-22T16:30:00Z",
+          "status": "finished",
+          "minute": null,
+          "homeTeam": {
+            "id": "",
+            "name": "Bayern Munich",
+            "crest": ""
+          },
+          "awayTeam": {
+            "id": "",
+            "name": "BVB",
+            "crest": ""
+          },
+          "competition": {
+            "code": "PL",
+            "name": "Premier League"
+          },
+          "score": {
+            "home": 2,
+            "away": 2
+          }
+        }
+      ]
+    ],
+    "expected": [
+      {
+        "id": "old",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "homeTeam": {
+          "id": "",
+          "name": "FC Bayern München",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "BVB",
+          "crest": ""
+        },
+        "viaFavorite": "x",
+        "status": "finished",
+        "score": {
+          "home": 2,
+          "away": 2
+        }
+      }
+    ]
+  },
+  {
+    "name": "repairPinnedFixtures: swapped sides do not match",
+    "fn": "repairPinnedFixtures",
+    "args": [
+      [
+        {
+          "id": "old",
+          "kickoffUtc": null,
+          "homeTeam": {
+            "id": "",
+            "name": "FC Bayern München",
+            "crest": ""
+          },
+          "awayTeam": {
+            "id": "",
+            "name": "BVB",
+            "crest": ""
+          },
+          "viaFavorite": "x"
+        }
+      ],
+      [
+        {
+          "id": "espn:9",
+          "kickoffUtc": "2026-08-22T16:30:00Z",
+          "status": "scheduled",
+          "minute": null,
+          "homeTeam": {
+            "id": "",
+            "name": "BVB",
+            "crest": ""
+          },
+          "awayTeam": {
+            "id": "",
+            "name": "Bayern Munich",
+            "crest": ""
+          },
+          "competition": {
+            "code": "PL",
+            "name": "Premier League"
+          },
+          "score": {
+            "home": null,
+            "away": null
+          }
+        }
+      ]
+    ],
+    "expected": [
+      {
+        "id": "old",
+        "kickoffUtc": null,
+        "homeTeam": {
+          "id": "",
+          "name": "FC Bayern München",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "BVB",
+          "crest": ""
+        },
+        "viaFavorite": "x"
+      }
+    ]
+  },
+  {
+    "name": "repairPinnedFixtures: no match",
+    "fn": "repairPinnedFixtures",
+    "args": [
+      [
+        {
+          "id": "espn:1",
+          "kickoffUtc": "2026-08-22T16:30:00Z",
+          "status": "scheduled",
+          "minute": null,
+          "homeTeam": {
+            "id": "",
+            "name": "Arsenal",
+            "crest": ""
+          },
+          "awayTeam": {
+            "id": "",
+            "name": "Chelsea",
+            "crest": ""
+          },
+          "competition": {
+            "code": "PL",
+            "name": "Premier League"
+          },
+          "score": {
+            "home": null,
+            "away": null
+          }
+        }
+      ],
+      [
+        {
+          "id": "espn:2",
+          "kickoffUtc": "2026-08-22T16:30:00Z",
+          "status": "scheduled",
+          "minute": null,
+          "homeTeam": {
+            "id": "",
+            "name": "Liverpool",
+            "crest": ""
+          },
+          "awayTeam": {
+            "id": "",
+            "name": "Everton",
+            "crest": ""
+          },
+          "competition": {
+            "code": "PL",
+            "name": "Premier League"
+          },
+          "score": {
+            "home": null,
+            "away": null
+          }
+        }
+      ]
+    ],
+    "expected": [
+      {
+        "id": "espn:1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "Arsenal",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Chelsea",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ]
+  },
+  {
+    "name": "repairPinnedFixtures: null score and minute keep the pin values",
+    "fn": "repairPinnedFixtures",
+    "args": [
+      [
+        {
+          "id": "espn:1",
+          "kickoffUtc": "2026-08-22T16:30:00Z",
+          "status": "live",
+          "minute": "70'",
+          "homeTeam": {
+            "id": "",
+            "name": "Arsenal",
+            "crest": ""
+          },
+          "awayTeam": {
+            "id": "",
+            "name": "Chelsea",
+            "crest": ""
+          },
+          "competition": {
+            "code": "PL",
+            "name": "Premier League"
+          },
+          "score": {
+            "home": 3,
+            "away": 3
+          }
+        }
+      ],
+      [
+        {
+          "id": "espn:1",
+          "kickoffUtc": "2026-08-22T16:30:00Z",
+          "status": "scheduled",
+          "minute": null,
+          "homeTeam": {
+            "id": "",
+            "name": "Arsenal",
+            "crest": ""
+          },
+          "awayTeam": {
+            "id": "",
+            "name": "Chelsea",
+            "crest": ""
+          },
+          "competition": {
+            "code": "PL",
+            "name": "Premier League"
+          },
+          "score": {
+            "home": null,
+            "away": null
+          }
+        }
+      ]
+    ],
+    "expected": [
+      {
+        "id": "espn:1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": "70'",
+        "homeTeam": {
+          "id": "",
+          "name": "Arsenal",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Chelsea",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": 3,
+          "away": 3
+        }
+      }
+    ]
+  },
+  {
+    "name": "repairPinnedFixtures: pin without minute or score",
+    "fn": "repairPinnedFixtures",
+    "args": [
+      [
+        {
+          "id": "espn:1",
+          "homeTeam": {
+            "id": "",
+            "name": "Arsenal",
+            "crest": ""
+          },
+          "awayTeam": {
+            "id": "",
+            "name": "Chelsea",
+            "crest": ""
+          }
+        }
+      ],
+      [
+        {
+          "id": "espn:1",
+          "kickoffUtc": null,
+          "status": "",
+          "minute": null,
+          "homeTeam": {
+            "id": "",
+            "name": "Arsenal",
+            "crest": ""
+          },
+          "awayTeam": {
+            "id": "",
+            "name": "Chelsea",
+            "crest": ""
+          },
+          "competition": {
+            "code": "PL",
+            "name": "Premier League"
+          },
+          "score": {
+            "home": null,
+            "away": null
+          }
+        }
+      ]
+    ],
+    "expected": [
+      {
+        "id": "espn:1",
+        "homeTeam": {
+          "id": "",
+          "name": "Arsenal",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Chelsea",
+          "crest": ""
+        },
+        "kickoffUtc": null,
+        "status": "scheduled",
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ]
+  },
+  {
+    "name": "repairPinnedFixtures: null entries",
+    "fn": "repairPinnedFixtures",
+    "args": [
+      [
+        null,
+        {
+          "id": "espn:1",
+          "kickoffUtc": "2026-08-22T16:30:00Z",
+          "status": "scheduled",
+          "minute": null,
+          "homeTeam": {
+            "id": "",
+            "name": "Arsenal",
+            "crest": ""
+          },
+          "awayTeam": {
+            "id": "",
+            "name": "Chelsea",
+            "crest": ""
+          },
+          "competition": {
+            "code": "PL",
+            "name": "Premier League"
+          },
+          "score": {
+            "home": null,
+            "away": null
+          }
+        }
+      ],
+      [
+        null,
+        {
+          "id": "espn:1",
+          "kickoffUtc": "2026-08-22T17:00Z",
+          "status": "live",
+          "minute": "12'",
+          "homeTeam": {
+            "id": "",
+            "name": "Arsenal",
+            "crest": ""
+          },
+          "awayTeam": {
+            "id": "",
+            "name": "Chelsea",
+            "crest": ""
+          },
+          "competition": {
+            "code": "PL",
+            "name": "Premier League"
+          },
+          "score": {
+            "home": 1,
+            "away": 0
+          }
+        }
+      ]
+    ],
+    "expected": [
+      null,
+      {
+        "id": "espn:1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "live",
+        "minute": "12'",
+        "homeTeam": {
+          "id": "",
+          "name": "Arsenal",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Chelsea",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": 1,
+          "away": 0
+        }
+      }
+    ]
+  },
+  {
+    "name": "repairPinnedFixtures: schedule not an array",
+    "fn": "repairPinnedFixtures",
+    "args": [
+      [
+        {
+          "id": "espn:1",
+          "kickoffUtc": "2026-08-22T16:30:00Z",
+          "status": "scheduled",
+          "minute": null,
+          "homeTeam": {
+            "id": "",
+            "name": "Arsenal",
+            "crest": ""
+          },
+          "awayTeam": {
+            "id": "",
+            "name": "Chelsea",
+            "crest": ""
+          },
+          "competition": {
+            "code": "PL",
+            "name": "Premier League"
+          },
+          "score": {
+            "home": null,
+            "away": null
+          }
+        }
+      ],
+      null
+    ],
+    "expected": [
+      {
+        "id": "espn:1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "Arsenal",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Chelsea",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ]
+  },
+  {
+    "name": "repairPinnedFixtures: pins not an array",
+    "fn": "repairPinnedFixtures",
+    "args": [
+      null,
+      [
+        {
+          "id": "espn:1",
+          "kickoffUtc": "2026-08-22T17:00Z",
+          "status": "live",
+          "minute": "12'",
+          "homeTeam": {
+            "id": "",
+            "name": "Arsenal",
+            "crest": ""
+          },
+          "awayTeam": {
+            "id": "",
+            "name": "Chelsea",
+            "crest": ""
+          },
+          "competition": {
+            "code": "PL",
+            "name": "Premier League"
+          },
+          "score": {
+            "home": 1,
+            "away": 0
+          }
+        }
+      ]
+    ],
+    "expected": []
+  },
+  {
+    "name": "isWatchedFixture: favorite id",
+    "fn": "isWatchedFixture",
+    "args": [
+      {
+        "id": "452312",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "57",
+          "name": "Arsenal",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "47",
+          "name": "Tottenham Hotspur",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      },
+      [
+        {
+          "id": "57",
+          "name": "Other",
+          "crest": "",
+          "competitionCode": "PL"
+        }
+      ],
+      []
+    ],
+    "expected": true
+  },
+  {
+    "name": "isWatchedFixture: favorite numeric id",
+    "fn": "isWatchedFixture",
+    "args": [
+      {
+        "id": "452312",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "57",
+          "name": "Arsenal",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "47",
+          "name": "Tottenham Hotspur",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      },
+      [
+        {
+          "id": 47,
+          "name": "Other"
+        }
+      ],
+      []
+    ],
+    "expected": true
+  },
+  {
+    "name": "isWatchedFixture: keyless favorite name",
+    "fn": "isWatchedFixture",
+    "args": [
+      {
+        "id": "452312",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "57",
+          "name": "Arsenal",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "47",
+          "name": "Tottenham Hotspur",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      },
+      [
+        {
+          "id": "",
+          "name": "arsenal fc",
+          "crest": "",
+          "competitionCode": "PL"
+        }
+      ],
+      []
+    ],
+    "expected": true
+  },
+  {
+    "name": "isWatchedFixture: other favorite",
+    "fn": "isWatchedFixture",
+    "args": [
+      {
+        "id": "452312",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "57",
+          "name": "Arsenal",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "47",
+          "name": "Tottenham Hotspur",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      },
+      [
+        {
+          "id": "",
+          "name": "Chelsea",
+          "crest": "",
+          "competitionCode": "PL"
+        }
+      ],
+      []
+    ],
+    "expected": false
+  },
+  {
+    "name": "isWatchedFixture: alias favorite",
+    "fn": "isWatchedFixture",
+    "args": [
+      {
+        "id": "espn:3",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "FC Bayern München",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Borussia Dortmund",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      },
+      [
+        {
+          "id": "",
+          "name": "Bayern Munich",
+          "crest": "",
+          "competitionCode": "PL"
+        }
+      ],
+      []
+    ],
+    "expected": true
+  },
+  {
+    "name": "isWatchedFixture: pinned",
+    "fn": "isWatchedFixture",
+    "args": [
+      {
+        "id": "452312",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "57",
+          "name": "Arsenal",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "47",
+          "name": "Tottenham Hotspur",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      },
+      [],
+      [
+        {
+          "id": "452312",
+          "kickoffUtc": "2026-08-22T16:30:00Z",
+          "status": "scheduled",
+          "minute": null,
+          "homeTeam": {
+            "id": "57",
+            "name": "Arsenal",
+            "crest": ""
+          },
+          "awayTeam": {
+            "id": "47",
+            "name": "Tottenham Hotspur",
+            "crest": ""
+          },
+          "competition": {
+            "code": "PL",
+            "name": "Premier League"
+          },
+          "score": {
+            "home": null,
+            "away": null
+          }
+        }
+      ]
+    ],
+    "expected": true
+  },
+  {
+    "name": "isWatchedFixture: nothing watched",
+    "fn": "isWatchedFixture",
+    "args": [
+      {
+        "id": "452312",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "57",
+          "name": "Arsenal",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "47",
+          "name": "Tottenham Hotspur",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      },
+      [],
+      []
+    ],
+    "expected": false
+  },
+  {
+    "name": "isWatchedFixture: null fixture",
+    "fn": "isWatchedFixture",
+    "args": [
+      null,
+      [
+        {
+          "id": "",
+          "name": "Arsenal",
+          "crest": "",
+          "competitionCode": "PL"
+        }
+      ],
+      []
+    ],
+    "expected": false
+  },
+  {
+    "name": "isWatchedFixture: empty id",
+    "fn": "isWatchedFixture",
+    "args": [
+      {
+        "id": "",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "Arsenal",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Chelsea",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      },
+      [
+        {
+          "id": "",
+          "name": "Arsenal",
+          "crest": "",
+          "competitionCode": "PL"
+        }
+      ],
+      []
+    ],
+    "expected": false
+  },
+  {
+    "name": "isWatchedFixture: empty favorite id never matches empty side id",
+    "fn": "isWatchedFixture",
+    "args": [
+      {
+        "id": "1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "A",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "B",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      },
+      [
+        {
+          "id": "",
+          "name": "C",
+          "crest": "",
+          "competitionCode": "PL"
+        }
+      ],
+      []
+    ],
+    "expected": false
+  },
+  {
+    "name": "isBigMatch: Real Madrid v Manchester City",
+    "fn": "isBigMatch",
+    "args": [
+      {
+        "id": "1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "Real Madrid",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Manchester City",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ],
+    "expected": true
+  },
+  {
+    "name": "isBigMatch: Arsenal v Brentford",
+    "fn": "isBigMatch",
+    "args": [
+      {
+        "id": "1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "Arsenal",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Brentford",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ],
+    "expected": false
+  },
+  {
+    "name": "isBigMatch: Brentford v Arsenal",
+    "fn": "isBigMatch",
+    "args": [
+      {
+        "id": "1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "Brentford",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Arsenal",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ],
+    "expected": false
+  },
+  {
+    "name": "isBigMatch: France v Germany",
+    "fn": "isBigMatch",
+    "args": [
+      {
+        "id": "1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "France",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Germany",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ],
+    "expected": true
+  },
+  {
+    "name": "isBigMatch: Brazil v Argentina",
+    "fn": "isBigMatch",
+    "args": [
+      {
+        "id": "1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "Brazil",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Argentina",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ],
+    "expected": true
+  },
+  {
+    "name": "isBigMatch: Armenia v Montenegro",
+    "fn": "isBigMatch",
+    "args": [
+      {
+        "id": "1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "Armenia",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Montenegro",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ],
+    "expected": false
+  },
+  {
+    "name": "isBigMatch: Chelsea FC v Liverpool FC",
+    "fn": "isBigMatch",
+    "args": [
+      {
+        "id": "1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "Chelsea FC",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Liverpool FC",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ],
+    "expected": true
+  },
+  {
+    "name": "isBigMatch: ARSENAL v chelsea",
+    "fn": "isBigMatch",
+    "args": [
+      {
+        "id": "1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "ARSENAL",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "chelsea",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ],
+    "expected": true
+  },
+  {
+    "name": "isBigMatch: AC Milan v Inter Milan",
+    "fn": "isBigMatch",
+    "args": [
+      {
+        "id": "1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "AC Milan",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Inter Milan",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ],
+    "expected": true
+  },
+  {
+    "name": "isBigMatch: Paris Saint-Germain v PSG",
+    "fn": "isBigMatch",
+    "args": [
+      {
+        "id": "1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "Paris Saint-Germain",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "PSG",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ],
+    "expected": true
+  },
+  {
+    "name": "isBigMatch:  v Arsenal",
+    "fn": "isBigMatch",
+    "args": [
+      {
+        "id": "1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Arsenal",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ],
+    "expected": false
+  },
+  {
+    "name": "isBigMatch: FC Barcelona v Real Madrid",
+    "fn": "isBigMatch",
+    "args": [
+      {
+        "id": "1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "FC Barcelona",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Real Madrid",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ],
+    "expected": false
+  },
+  {
+    "name": "isBigMatch: RCD Espanyol de Barcelona v Real Madrid",
+    "fn": "isBigMatch",
+    "args": [
+      {
+        "id": "1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "RCD Espanyol de Barcelona",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Real Madrid",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ],
+    "expected": false
+  },
+  {
+    "name": "isBigMatch: Atlético Madrid v Real Madrid",
+    "fn": "isBigMatch",
+    "args": [
+      {
+        "id": "1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "Atlético Madrid",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Real Madrid",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ],
+    "expected": false,
+    "intended": "bug 7: Big Match compares names with namesMatch, so accents and aliases count",
+    "rustExpected": true
+  },
+  {
+    "name": "isBigMatch: Internazionale v AC Milan",
+    "fn": "isBigMatch",
+    "args": [
+      {
+        "id": "1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "Internazionale",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "AC Milan",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ],
+    "expected": false,
+    "intended": "bug 7: Big Match compares names with namesMatch, so accents and aliases count",
+    "rustExpected": true
+  },
+  {
+    "name": "isBigMatch: Bayern München v Borussia Dortmund",
+    "fn": "isBigMatch",
+    "args": [
+      {
+        "id": "1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "Bayern München",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Borussia Dortmund",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ],
+    "expected": false,
+    "intended": "bug 7: Big Match compares names with namesMatch, so accents and aliases count",
+    "rustExpected": true
+  },
+  {
+    "name": "isBigMatch: Paris Saint Germain v Marseille",
+    "fn": "isBigMatch",
+    "args": [
+      {
+        "id": "1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "Paris Saint Germain",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Marseille",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ],
+    "expected": false,
+    "intended": "bug 7: Big Match compares names with namesMatch, so accents and aliases count",
+    "rustExpected": true
+  },
+  {
+    "name": "isBigMatch: Man City v Man Utd",
+    "fn": "isBigMatch",
+    "args": [
+      {
+        "id": "1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "Man City",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Man Utd",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ],
+    "expected": false,
+    "intended": "bug 7: Big Match compares names with namesMatch, so accents and aliases count",
+    "rustExpected": true
+  },
+  {
+    "name": "isBigMatch: Tottenham v Arsenal",
+    "fn": "isBigMatch",
+    "args": [
+      {
+        "id": "1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "Tottenham",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Arsenal",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ],
+    "expected": false,
+    "intended": "bug 7: Big Match compares names with namesMatch, so accents and aliases count",
+    "rustExpected": true
+  },
+  {
+    "name": "isBigMatch: Club Atlético de Madrid v Sevilla",
+    "fn": "isBigMatch",
+    "args": [
+      {
+        "id": "1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "Club Atlético de Madrid",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "Sevilla",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ],
+    "expected": false,
+    "intended": "bug 7: Big Match compares names with namesMatch, so accents and aliases count",
+    "rustExpected": true
+  },
+  {
+    "name": "isBigMatch: FC Bayern v RB Leipzig",
+    "fn": "isBigMatch",
+    "args": [
+      {
+        "id": "1",
+        "kickoffUtc": "2026-08-22T16:30:00Z",
+        "status": "scheduled",
+        "minute": null,
+        "homeTeam": {
+          "id": "",
+          "name": "FC Bayern",
+          "crest": ""
+        },
+        "awayTeam": {
+          "id": "",
+          "name": "RB Leipzig",
+          "crest": ""
+        },
+        "competition": {
+          "code": "PL",
+          "name": "Premier League"
+        },
+        "score": {
+          "home": null,
+          "away": null
+        }
+      }
+    ],
+    "expected": false,
+    "intended": "bug 7: Big Match compares names with namesMatch, so accents and aliases count",
+    "rustExpected": true
+  },
+  {
+    "name": "isBigMatch: null",
+    "fn": "isBigMatch",
+    "args": [
+      null
+    ],
+    "expected": false
+  },
+  {
+    "name": "isBigMatch: no teams",
+    "fn": "isBigMatch",
+    "args": [
+      {
+        "id": "1"
+      }
+    ],
+    "expected": false
+  },
+  {
+    "name": "isBigMatch: one team",
+    "fn": "isBigMatch",
+    "args": [
+      {
+        "id": "1",
+        "homeTeam": {
+          "id": "",
+          "name": "Arsenal",
+          "crest": ""
+        }
+      }
+    ],
+    "expected": false
+  },
+  {
+    "name": "searchBigClubs: substring",
+    "fn": "searchBigClubs",
+    "args": [
+      [
+        {
+          "name": "Arsenal",
+          "competitionCode": "PL",
+          "elite": true
+        },
+        {
+          "name": "Aston Villa",
+          "competitionCode": "PL",
+          "elite": false
+        },
+        {
+          "name": "Alavés",
+          "competitionCode": "PD",
+          "elite": false
+        },
+        {
+          "name": "Atlético Madrid",
+          "competitionCode": "PD",
+          "elite": true
+        },
+        {
+          "name": "Real Madrid",
+          "competitionCode": "PD",
+          "elite": true
+        },
+        {
+          "name": "1. FC Köln",
+          "competitionCode": "BL1",
+          "elite": false
+        },
+        {
+          "name": "England",
+          "competitionCode": "INTL",
+          "elite": true
+        }
+      ],
+      "real madrid"
+    ],
+    "expected": [
+      {
+        "name": "Real Madrid",
+        "competitionCode": "PD",
+        "elite": true
+      }
+    ]
+  },
+  {
+    "name": "searchBigClubs: case and padding",
+    "fn": "searchBigClubs",
+    "args": [
+      [
+        {
+          "name": "Arsenal",
+          "competitionCode": "PL",
+          "elite": true
+        },
+        {
+          "name": "Aston Villa",
+          "competitionCode": "PL",
+          "elite": false
+        },
+        {
+          "name": "Alavés",
+          "competitionCode": "PD",
+          "elite": false
+        },
+        {
+          "name": "Atlético Madrid",
+          "competitionCode": "PD",
+          "elite": true
+        },
+        {
+          "name": "Real Madrid",
+          "competitionCode": "PD",
+          "elite": true
+        },
+        {
+          "name": "1. FC Köln",
+          "competitionCode": "BL1",
+          "elite": false
+        },
+        {
+          "name": "England",
+          "competitionCode": "INTL",
+          "elite": true
+        }
+      ],
+      "  ARS  "
+    ],
+    "expected": [
+      {
+        "name": "Arsenal",
+        "competitionCode": "PL",
+        "elite": true
+      }
+    ]
+  },
+  {
+    "name": "searchBigClubs: accented query",
+    "fn": "searchBigClubs",
+    "args": [
+      [
+        {
+          "name": "Arsenal",
+          "competitionCode": "PL",
+          "elite": true
+        },
+        {
+          "name": "Aston Villa",
+          "competitionCode": "PL",
+          "elite": false
+        },
+        {
+          "name": "Alavés",
+          "competitionCode": "PD",
+          "elite": false
+        },
+        {
+          "name": "Atlético Madrid",
+          "competitionCode": "PD",
+          "elite": true
+        },
+        {
+          "name": "Real Madrid",
+          "competitionCode": "PD",
+          "elite": true
+        },
+        {
+          "name": "1. FC Köln",
+          "competitionCode": "BL1",
+          "elite": false
+        },
+        {
+          "name": "England",
+          "competitionCode": "INTL",
+          "elite": true
+        }
+      ],
+      "ATLÉ"
+    ],
+    "expected": [
+      {
+        "name": "Atlético Madrid",
+        "competitionCode": "PD",
+        "elite": true
+      }
+    ]
+  },
+  {
+    "name": "searchBigClubs: unaccented query does not fold",
+    "fn": "searchBigClubs",
+    "args": [
+      [
+        {
+          "name": "Arsenal",
+          "competitionCode": "PL",
+          "elite": true
+        },
+        {
+          "name": "Aston Villa",
+          "competitionCode": "PL",
+          "elite": false
+        },
+        {
+          "name": "Alavés",
+          "competitionCode": "PD",
+          "elite": false
+        },
+        {
+          "name": "Atlético Madrid",
+          "competitionCode": "PD",
+          "elite": true
+        },
+        {
+          "name": "Real Madrid",
+          "competitionCode": "PD",
+          "elite": true
+        },
+        {
+          "name": "1. FC Köln",
+          "competitionCode": "BL1",
+          "elite": false
+        },
+        {
+          "name": "England",
+          "competitionCode": "INTL",
+          "elite": true
+        }
+      ],
+      "atle"
+    ],
+    "expected": []
+  },
+  {
+    "name": "searchBigClubs: punctuation",
+    "fn": "searchBigClubs",
+    "args": [
+      [
+        {
+          "name": "Arsenal",
+          "competitionCode": "PL",
+          "elite": true
+        },
+        {
+          "name": "Aston Villa",
+          "competitionCode": "PL",
+          "elite": false
+        },
+        {
+          "name": "Alavés",
+          "competitionCode": "PD",
+          "elite": false
+        },
+        {
+          "name": "Atlético Madrid",
+          "competitionCode": "PD",
+          "elite": true
+        },
+        {
+          "name": "Real Madrid",
+          "competitionCode": "PD",
+          "elite": true
+        },
+        {
+          "name": "1. FC Köln",
+          "competitionCode": "BL1",
+          "elite": false
+        },
+        {
+          "name": "England",
+          "competitionCode": "INTL",
+          "elite": true
+        }
+      ],
+      "1. f"
+    ],
+    "expected": [
+      {
+        "name": "1. FC Köln",
+        "competitionCode": "BL1",
+        "elite": false
+      }
+    ]
+  },
+  {
+    "name": "searchBigClubs: empty query",
+    "fn": "searchBigClubs",
+    "args": [
+      [
+        {
+          "name": "Arsenal",
+          "competitionCode": "PL",
+          "elite": true
+        },
+        {
+          "name": "Aston Villa",
+          "competitionCode": "PL",
+          "elite": false
+        },
+        {
+          "name": "Alavés",
+          "competitionCode": "PD",
+          "elite": false
+        },
+        {
+          "name": "Atlético Madrid",
+          "competitionCode": "PD",
+          "elite": true
+        },
+        {
+          "name": "Real Madrid",
+          "competitionCode": "PD",
+          "elite": true
+        },
+        {
+          "name": "1. FC Köln",
+          "competitionCode": "BL1",
+          "elite": false
+        },
+        {
+          "name": "England",
+          "competitionCode": "INTL",
+          "elite": true
+        }
+      ],
+      ""
+    ],
+    "expected": []
+  },
+  {
+    "name": "searchBigClubs: blank query",
+    "fn": "searchBigClubs",
+    "args": [
+      [
+        {
+          "name": "Arsenal",
+          "competitionCode": "PL",
+          "elite": true
+        },
+        {
+          "name": "Aston Villa",
+          "competitionCode": "PL",
+          "elite": false
+        },
+        {
+          "name": "Alavés",
+          "competitionCode": "PD",
+          "elite": false
+        },
+        {
+          "name": "Atlético Madrid",
+          "competitionCode": "PD",
+          "elite": true
+        },
+        {
+          "name": "Real Madrid",
+          "competitionCode": "PD",
+          "elite": true
+        },
+        {
+          "name": "1. FC Köln",
+          "competitionCode": "BL1",
+          "elite": false
+        },
+        {
+          "name": "England",
+          "competitionCode": "INTL",
+          "elite": true
+        }
+      ],
+      "   ",
+      {}
+    ],
+    "expected": []
+  },
+  {
+    "name": "searchBigClubs: null query",
+    "fn": "searchBigClubs",
+    "args": [
+      [
+        {
+          "name": "Arsenal",
+          "competitionCode": "PL",
+          "elite": true
+        },
+        {
+          "name": "Aston Villa",
+          "competitionCode": "PL",
+          "elite": false
+        },
+        {
+          "name": "Alavés",
+          "competitionCode": "PD",
+          "elite": false
+        },
+        {
+          "name": "Atlético Madrid",
+          "competitionCode": "PD",
+          "elite": true
+        },
+        {
+          "name": "Real Madrid",
+          "competitionCode": "PD",
+          "elite": true
+        },
+        {
+          "name": "1. FC Köln",
+          "competitionCode": "BL1",
+          "elite": false
+        },
+        {
+          "name": "England",
+          "competitionCode": "INTL",
+          "elite": true
+        }
+      ],
+      null
+    ],
+    "expected": []
+  },
+  {
+    "name": "searchBigClubs: competition only",
+    "fn": "searchBigClubs",
+    "args": [
+      [
+        {
+          "name": "Arsenal",
+          "competitionCode": "PL",
+          "elite": true
+        },
+        {
+          "name": "Aston Villa",
+          "competitionCode": "PL",
+          "elite": false
+        },
+        {
+          "name": "Alavés",
+          "competitionCode": "PD",
+          "elite": false
+        },
+        {
+          "name": "Atlético Madrid",
+          "competitionCode": "PD",
+          "elite": true
+        },
+        {
+          "name": "Real Madrid",
+          "competitionCode": "PD",
+          "elite": true
+        },
+        {
+          "name": "1. FC Köln",
+          "competitionCode": "BL1",
+          "elite": false
+        },
+        {
+          "name": "England",
+          "competitionCode": "INTL",
+          "elite": true
+        }
+      ],
+      "",
+      {
+        "competitionCode": "PL"
+      }
+    ],
+    "expected": [
+      {
+        "name": "Arsenal",
+        "competitionCode": "PL",
+        "elite": true
+      },
+      {
+        "name": "Aston Villa",
+        "competitionCode": "PL",
+        "elite": false
+      }
+    ]
+  },
+  {
+    "name": "searchBigClubs: competition and query",
+    "fn": "searchBigClubs",
+    "args": [
+      [
+        {
+          "name": "Arsenal",
+          "competitionCode": "PL",
+          "elite": true
+        },
+        {
+          "name": "Aston Villa",
+          "competitionCode": "PL",
+          "elite": false
+        },
+        {
+          "name": "Alavés",
+          "competitionCode": "PD",
+          "elite": false
+        },
+        {
+          "name": "Atlético Madrid",
+          "competitionCode": "PD",
+          "elite": true
+        },
+        {
+          "name": "Real Madrid",
+          "competitionCode": "PD",
+          "elite": true
+        },
+        {
+          "name": "1. FC Köln",
+          "competitionCode": "BL1",
+          "elite": false
+        },
+        {
+          "name": "England",
+          "competitionCode": "INTL",
+          "elite": true
+        }
+      ],
+      "eng",
+      {
+        "competitionCode": "INTL"
+      }
+    ],
+    "expected": [
+      {
+        "name": "England",
+        "competitionCode": "INTL",
+        "elite": true
+      }
+    ]
+  },
+  {
+    "name": "searchBigClubs: wrong competition",
+    "fn": "searchBigClubs",
+    "args": [
+      [
+        {
+          "name": "Arsenal",
+          "competitionCode": "PL",
+          "elite": true
+        },
+        {
+          "name": "Aston Villa",
+          "competitionCode": "PL",
+          "elite": false
+        },
+        {
+          "name": "Alavés",
+          "competitionCode": "PD",
+          "elite": false
+        },
+        {
+          "name": "Atlético Madrid",
+          "competitionCode": "PD",
+          "elite": true
+        },
+        {
+          "name": "Real Madrid",
+          "competitionCode": "PD",
+          "elite": true
+        },
+        {
+          "name": "1. FC Köln",
+          "competitionCode": "BL1",
+          "elite": false
+        },
+        {
+          "name": "England",
+          "competitionCode": "INTL",
+          "elite": true
+        }
+      ],
+      "arsenal",
+      {
+        "competitionCode": "PD"
+      }
+    ],
+    "expected": []
+  },
+  {
+    "name": "searchBigClubs: no hit",
+    "fn": "searchBigClubs",
+    "args": [
+      [
+        {
+          "name": "Arsenal",
+          "competitionCode": "PL",
+          "elite": true
+        },
+        {
+          "name": "Aston Villa",
+          "competitionCode": "PL",
+          "elite": false
+        },
+        {
+          "name": "Alavés",
+          "competitionCode": "PD",
+          "elite": false
+        },
+        {
+          "name": "Atlético Madrid",
+          "competitionCode": "PD",
+          "elite": true
+        },
+        {
+          "name": "Real Madrid",
+          "competitionCode": "PD",
+          "elite": true
+        },
+        {
+          "name": "1. FC Köln",
+          "competitionCode": "BL1",
+          "elite": false
+        },
+        {
+          "name": "England",
+          "competitionCode": "INTL",
+          "elite": true
+        }
+      ],
+      "zzz"
+    ],
+    "expected": []
+  }
+]

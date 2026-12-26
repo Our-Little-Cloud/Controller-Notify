@@ -1,0 +1,2466 @@
+[
+  {
+    "name": "null input",
+    "fn": "normalizeChannel",
+    "args": [
+      null
+    ],
+    "expected": null
+  },
+  {
+    "name": "empty object",
+    "fn": "normalizeChannel",
+    "args": [
+      {}
+    ],
+    "expected": {
+      "id": "",
+      "handle": "",
+      "url": "",
+      "title": "Streamer",
+      "avatar": "",
+      "enabled": true,
+      "isLive": false,
+      "currentStream": null,
+      "lastLiveVideoId": null
+    }
+  },
+  {
+    "name": "non-object string input",
+    "fn": "normalizeChannel",
+    "args": [
+      "abc"
+    ],
+    "expected": {
+      "id": "",
+      "handle": "",
+      "url": "",
+      "title": "Streamer",
+      "avatar": "",
+      "enabled": true,
+      "isLive": false,
+      "currentStream": null,
+      "lastLiveVideoId": null
+    }
+  },
+  {
+    "name": "url with handle",
+    "fn": "normalizeChannel",
+    "args": [
+      {
+        "url": "https://youtube.com/@VanTung"
+      }
+    ],
+    "expected": {
+      "id": "@VanTung",
+      "handle": "@VanTung",
+      "url": "https://youtube.com/@VanTung",
+      "title": "VanTung",
+      "avatar": "",
+      "enabled": true,
+      "isLive": false,
+      "currentStream": null,
+      "lastLiveVideoId": null
+    }
+  },
+  {
+    "name": "standalone handle",
+    "fn": "normalizeChannel",
+    "args": [
+      {
+        "handle": "@prostreamer"
+      }
+    ],
+    "expected": {
+      "id": "@prostreamer",
+      "handle": "@prostreamer",
+      "url": "https://www.youtube.com/@prostreamer",
+      "title": "prostreamer",
+      "avatar": "",
+      "enabled": true,
+      "isLive": false,
+      "currentStream": null,
+      "lastLiveVideoId": null
+    }
+  },
+  {
+    "name": "handle without @",
+    "fn": "normalizeChannel",
+    "args": [
+      {
+        "handle": "nostreamer"
+      }
+    ],
+    "expected": {
+      "id": "nostreamer",
+      "handle": "nostreamer",
+      "url": "https://www.youtube.com/@nostreamer",
+      "title": "nostreamer",
+      "avatar": "",
+      "enabled": true,
+      "isLive": false,
+      "currentStream": null,
+      "lastLiveVideoId": null
+    }
+  },
+  {
+    "name": "handle url with path, query and fragment",
+    "fn": "normalizeChannel",
+    "args": [
+      {
+        "url": "https://www.youtube.com/@Some.One_9/streams?x=1#t"
+      }
+    ],
+    "expected": {
+      "id": "@Some.One_9",
+      "handle": "@Some.One_9",
+      "url": "https://www.youtube.com/@Some.One_9/streams?x=1#t",
+      "title": "Some.One_9",
+      "avatar": "",
+      "enabled": true,
+      "isLive": false,
+      "currentStream": null,
+      "lastLiveVideoId": null
+    }
+  },
+  {
+    "name": "url that is a bare @handle",
+    "fn": "normalizeChannel",
+    "args": [
+      {
+        "url": "@bare"
+      }
+    ],
+    "expected": {
+      "id": "@bare",
+      "handle": "@bare",
+      "url": "https://www.youtube.com/@bare",
+      "title": "bare",
+      "avatar": "",
+      "enabled": true,
+      "isLive": false,
+      "currentStream": null,
+      "lastLiveVideoId": null
+    }
+  },
+  {
+    "name": "UC id only builds channel url",
+    "fn": "normalizeChannel",
+    "args": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    ],
+    "expected": {
+      "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+      "handle": "",
+      "url": "https://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "UCaaaaaaaaaaaaaaaaaaaaaa",
+      "avatar": "",
+      "enabled": true,
+      "isLive": false,
+      "currentStream": null,
+      "lastLiveVideoId": null
+    }
+  },
+  {
+    "name": "short UC id is treated as a handle",
+    "fn": "normalizeChannel",
+    "args": [
+      {
+        "id": "UC12345"
+      }
+    ],
+    "expected": {
+      "id": "UC12345",
+      "handle": "",
+      "url": "https://www.youtube.com/@UC12345",
+      "title": "UC12345",
+      "avatar": "",
+      "enabled": true,
+      "isLive": false,
+      "currentStream": null,
+      "lastLiveVideoId": null
+    }
+  },
+  {
+    "name": "id that is an @handle",
+    "fn": "normalizeChannel",
+    "args": [
+      {
+        "id": "@idhandle"
+      }
+    ],
+    "expected": {
+      "id": "@idhandle",
+      "handle": "",
+      "url": "https://www.youtube.com/@idhandle",
+      "title": "@idhandle",
+      "avatar": "",
+      "enabled": true,
+      "isLive": false,
+      "currentStream": null,
+      "lastLiveVideoId": null
+    }
+  },
+  {
+    "name": "takeout-style aliases",
+    "fn": "normalizeChannel",
+    "args": [
+      {
+        "channelId": "UCbbbbbbbbbbbbbbbbbbbb_b",
+        "channelUrl": "http://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+        "channelTitle": "Beta Builds"
+      }
+    ],
+    "expected": {
+      "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+      "handle": "",
+      "url": "http://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+      "title": "Beta Builds",
+      "avatar": "",
+      "enabled": true,
+      "isLive": false,
+      "currentStream": null,
+      "lastLiveVideoId": null
+    }
+  },
+  {
+    "name": "primary keys win over aliases",
+    "fn": "normalizeChannel",
+    "args": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "channelId": "UCbbbbbbbbbbbbbbbbbbbb_b",
+        "title": "Primary",
+        "channelTitle": "Alias"
+      }
+    ],
+    "expected": {
+      "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+      "handle": "",
+      "url": "https://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Primary",
+      "avatar": "",
+      "enabled": true,
+      "isLive": false,
+      "currentStream": null,
+      "lastLiveVideoId": null
+    }
+  },
+  {
+    "name": "empty strings fall through to aliases",
+    "fn": "normalizeChannel",
+    "args": [
+      {
+        "id": "",
+        "channelId": "UCcccccccccccccccccccc-c",
+        "title": "",
+        "channelTitle": "From Alias"
+      }
+    ],
+    "expected": {
+      "id": "UCcccccccccccccccccccc-c",
+      "handle": "",
+      "url": "https://www.youtube.com/channel/UCcccccccccccccccccccc-c",
+      "title": "From Alias",
+      "avatar": "",
+      "enabled": true,
+      "isLive": false,
+      "currentStream": null,
+      "lastLiveVideoId": null
+    }
+  },
+  {
+    "name": "non-http url is rebuilt from the handle",
+    "fn": "normalizeChannel",
+    "args": [
+      {
+        "url": "www.youtube.com/@NoScheme",
+        "handle": "@Explicit"
+      }
+    ],
+    "expected": {
+      "id": "@Explicit",
+      "handle": "@Explicit",
+      "url": "https://www.youtube.com/@Explicit",
+      "title": "Explicit",
+      "avatar": "",
+      "enabled": true,
+      "isLive": false,
+      "currentStream": null,
+      "lastLiveVideoId": null
+    }
+  },
+  {
+    "name": "non-http url without handle or id",
+    "fn": "normalizeChannel",
+    "args": [
+      {
+        "url": "youtube.com/c/legacy"
+      }
+    ],
+    "expected": {
+      "id": "youtube.com/c/legacy",
+      "handle": "",
+      "url": "youtube.com/c/legacy",
+      "title": "Streamer",
+      "avatar": "",
+      "enabled": true,
+      "isLive": false,
+      "currentStream": null,
+      "lastLiveVideoId": null
+    }
+  },
+  {
+    "name": "title with entities and mojibake",
+    "fn": "normalizeChannel",
+    "args": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "CafÃ© &amp; Friends"
+      }
+    ],
+    "expected": {
+      "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+      "handle": "",
+      "url": "https://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Café & Friends",
+      "avatar": "",
+      "enabled": true,
+      "isLive": false,
+      "currentStream": null,
+      "lastLiveVideoId": null
+    }
+  },
+  {
+    "name": "enabled false is kept, other falsy values enable",
+    "fn": "normalizeChannel",
+    "args": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "enabled": false
+      }
+    ],
+    "expected": {
+      "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+      "handle": "",
+      "url": "https://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "UCaaaaaaaaaaaaaaaaaaaaaa",
+      "avatar": "",
+      "enabled": false,
+      "isLive": false,
+      "currentStream": null,
+      "lastLiveVideoId": null
+    }
+  },
+  {
+    "name": "enabled 0 still enables",
+    "fn": "normalizeChannel",
+    "args": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "enabled": 0
+      }
+    ],
+    "expected": {
+      "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+      "handle": "",
+      "url": "https://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "UCaaaaaaaaaaaaaaaaaaaaaa",
+      "avatar": "",
+      "enabled": true,
+      "isLive": false,
+      "currentStream": null,
+      "lastLiveVideoId": null
+    }
+  },
+  {
+    "name": "isLive is coerced to boolean",
+    "fn": "normalizeChannel",
+    "args": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "isLive": "yes"
+      }
+    ],
+    "expected": {
+      "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+      "handle": "",
+      "url": "https://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "UCaaaaaaaaaaaaaaaaaaaaaa",
+      "avatar": "",
+      "enabled": true,
+      "isLive": true,
+      "currentStream": null,
+      "lastLiveVideoId": null
+    }
+  },
+  {
+    "name": "avatar and lastLiveVideoId kept",
+    "fn": "normalizeChannel",
+    "args": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "avatar": "https://example.invalid/x.jpg",
+        "lastLiveVideoId": "abc"
+      }
+    ],
+    "expected": {
+      "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+      "handle": "",
+      "url": "https://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "UCaaaaaaaaaaaaaaaaaaaaaa",
+      "avatar": "https://example.invalid/x.jpg",
+      "enabled": true,
+      "isLive": false,
+      "currentStream": null,
+      "lastLiveVideoId": "abc"
+    }
+  },
+  {
+    "name": "currentStream titles sanitized and channelTitle defaulted",
+    "fn": "normalizeChannel",
+    "args": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "Alpha",
+        "currentStream": {
+          "videoId": "v1",
+          "title": "Night &amp; Day",
+          "viewers": 10
+        }
+      }
+    ],
+    "expected": {
+      "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+      "handle": "",
+      "url": "https://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Alpha",
+      "avatar": "",
+      "enabled": true,
+      "isLive": false,
+      "currentStream": {
+        "videoId": "v1",
+        "title": "Night & Day",
+        "viewers": 10,
+        "channelTitle": "Alpha"
+      },
+      "lastLiveVideoId": null
+    }
+  },
+  {
+    "name": "currentStream keeps its own channelTitle",
+    "fn": "normalizeChannel",
+    "args": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "currentStream": {
+          "videoId": "v1",
+          "title": "T",
+          "channelTitle": "Own &lt;Name&gt;"
+        }
+      }
+    ],
+    "expected": {
+      "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+      "handle": "",
+      "url": "https://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "UCaaaaaaaaaaaaaaaaaaaaaa",
+      "avatar": "",
+      "enabled": true,
+      "isLive": false,
+      "currentStream": {
+        "videoId": "v1",
+        "title": "T",
+        "channelTitle": "Own <Name>"
+      },
+      "lastLiveVideoId": null
+    }
+  },
+  {
+    "name": "currentStream with null title",
+    "fn": "normalizeChannel",
+    "args": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "currentStream": {
+          "videoId": "v1",
+          "title": null
+        }
+      }
+    ],
+    "expected": {
+      "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+      "handle": "",
+      "url": "https://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "UCaaaaaaaaaaaaaaaaaaaaaa",
+      "avatar": "",
+      "enabled": true,
+      "isLive": false,
+      "currentStream": {
+        "videoId": "v1",
+        "title": null,
+        "channelTitle": "UCaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "lastLiveVideoId": null
+    }
+  },
+  {
+    "name": "currentStream that is a string is kept",
+    "fn": "normalizeChannel",
+    "args": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "currentStream": "weird"
+      }
+    ],
+    "expected": {
+      "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+      "handle": "",
+      "url": "https://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "UCaaaaaaaaaaaaaaaaaaaaaa",
+      "avatar": "",
+      "enabled": true,
+      "isLive": false,
+      "currentStream": "weird",
+      "lastLiveVideoId": null
+    }
+  },
+  {
+    "name": "currentStream false becomes null",
+    "fn": "normalizeChannel",
+    "args": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "currentStream": false
+      }
+    ],
+    "expected": {
+      "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+      "handle": "",
+      "url": "https://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "UCaaaaaaaaaaaaaaaaaaaaaa",
+      "avatar": "",
+      "enabled": true,
+      "isLive": false,
+      "currentStream": null,
+      "lastLiveVideoId": null
+    }
+  },
+  {
+    "name": "everything empty but title",
+    "fn": "normalizeChannel",
+    "args": [
+      {
+        "title": "Only Title"
+      }
+    ],
+    "expected": {
+      "id": "",
+      "handle": "",
+      "url": "",
+      "title": "Only Title",
+      "avatar": "",
+      "enabled": true,
+      "isLive": false,
+      "currentStream": null,
+      "lastLiveVideoId": null
+    }
+  },
+  {
+    "name": "null content",
+    "fn": "parseSubscriptionsCsv",
+    "args": [
+      null
+    ],
+    "expected": []
+  },
+  {
+    "name": "number content",
+    "fn": "parseSubscriptionsCsv",
+    "args": [
+      42
+    ],
+    "expected": []
+  },
+  {
+    "name": "empty content",
+    "fn": "parseSubscriptionsCsv",
+    "args": [
+      ""
+    ],
+    "expected": []
+  },
+  {
+    "name": "whitespace and blank lines only",
+    "fn": "parseSubscriptionsCsv",
+    "args": [
+      "   \n\n  \r\n"
+    ],
+    "expected": []
+  },
+  {
+    "name": "header only",
+    "fn": "parseSubscriptionsCsv",
+    "args": [
+      "Channel Id,Channel Url,Channel Title"
+    ],
+    "expected": []
+  },
+  {
+    "name": "standard takeout export",
+    "fn": "parseSubscriptionsCsv",
+    "args": [
+      "Channel Id,Channel Url,Channel Title\nUCaaaaaaaaaaaaaaaaaaaaaa,http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa,Alpha Plays\nUCbbbbbbbbbbbbbbbbbbbb_b,http://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b,Beta Builds\nUCcccccccccccccccccccc-c,http://www.youtube.com/channel/UCcccccccccccccccccccc-c,Gamma Radio"
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "",
+        "url": "http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "Alpha Plays",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      },
+      {
+        "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+        "handle": "",
+        "url": "http://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+        "title": "Beta Builds",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      },
+      {
+        "id": "UCcccccccccccccccccccc-c",
+        "handle": "",
+        "url": "http://www.youtube.com/channel/UCcccccccccccccccccccc-c",
+        "title": "Gamma Radio",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      }
+    ]
+  },
+  {
+    "name": "CRLF line endings and trailing newline",
+    "fn": "parseSubscriptionsCsv",
+    "args": [
+      "Channel Id,Channel Url,Channel Title\r\nUCaaaaaaaaaaaaaaaaaaaaaa,http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa,Alpha\r\nUCbbbbbbbbbbbbbbbbbbbb_b,http://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b,Beta\r\n"
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "",
+        "url": "http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "Alpha",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      },
+      {
+        "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+        "handle": "",
+        "url": "http://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+        "title": "Beta",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      }
+    ]
+  },
+  {
+    "name": "UTF-8 BOM before the header",
+    "fn": "parseSubscriptionsCsv",
+    "args": [
+      "﻿Channel Id,Channel Url,Channel Title\nUCaaaaaaaaaaaaaaaaaaaaaa,http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa,Alpha"
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "",
+        "url": "http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "Alpha",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      }
+    ]
+  },
+  {
+    "name": "quoted title with comma and escaped quotes",
+    "fn": "parseSubscriptionsCsv",
+    "args": [
+      "Channel Id,Channel Url,Channel Title\nUCaaaaaaaaaaaaaaaaaaaaaa,http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa,\"Alpha, \"\"The\"\" Streamer\""
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "",
+        "url": "http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "Alpha, \"The\" Streamer",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      }
+    ]
+  },
+  {
+    "name": "handle url in the url column",
+    "fn": "parseSubscriptionsCsv",
+    "args": [
+      "Channel Id,Channel Url,Channel Title\nUC1234567890abcdef,https://www.youtube.com/@streamer,\"Awesome Gamer, Live\""
+    ],
+    "expected": [
+      {
+        "id": "UC1234567890abcdef",
+        "handle": "@streamer",
+        "url": "https://www.youtube.com/@streamer",
+        "title": "Awesome Gamer, Live",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      }
+    ]
+  },
+  {
+    "name": "blank lines and padded cells",
+    "fn": "parseSubscriptionsCsv",
+    "args": [
+      "Channel Id,Channel Url,Channel Title\n\n  UCaaaaaaaaaaaaaaaaaaaaaa ,  http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa  , Alpha  \n   \nUCbbbbbbbbbbbbbbbbbbbb_b,http://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b,Beta"
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "",
+        "url": "http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "Alpha",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      },
+      {
+        "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+        "handle": "",
+        "url": "http://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+        "title": "Beta",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      }
+    ]
+  },
+  {
+    "name": "row with only a title is skipped",
+    "fn": "parseSubscriptionsCsv",
+    "args": [
+      "Channel Id,Channel Url,Channel Title\n,,Lonely Title\nUCaaaaaaaaaaaaaaaaaaaaaa,http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa,Alpha"
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "",
+        "url": "http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "Alpha",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      }
+    ]
+  },
+  {
+    "name": "row of empty cells is skipped",
+    "fn": "parseSubscriptionsCsv",
+    "args": [
+      "Channel Id,Channel Url,Channel Title\n,,\n , , "
+    ],
+    "expected": []
+  },
+  {
+    "name": "missing url and title columns",
+    "fn": "parseSubscriptionsCsv",
+    "args": [
+      "Channel Id,Channel Url,Channel Title\nUCaaaaaaaaaaaaaaaaaaaaaa\nUCbbbbbbbbbbbbbbbbbbbb_b,"
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "",
+        "url": "https://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      },
+      {
+        "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+        "handle": "",
+        "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+        "title": "UCbbbbbbbbbbbbbbbbbbbb_b",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      }
+    ]
+  },
+  {
+    "name": "extra columns are ignored",
+    "fn": "parseSubscriptionsCsv",
+    "args": [
+      "Channel Id,Channel Url,Channel Title,Subscribed At\nUCaaaaaaaaaaaaaaaaaaaaaa,http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa,Alpha,2024-01-01"
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "",
+        "url": "http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "Alpha",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      }
+    ]
+  },
+  {
+    "name": "reordered columns found by name",
+    "fn": "parseSubscriptionsCsv",
+    "args": [
+      "Channel Title,Channel Url,Channel Id\nAlpha,http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa,UCaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "",
+        "url": "http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "Alpha",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      }
+    ]
+  },
+  {
+    "name": "alternative header names",
+    "fn": "parseSubscriptionsCsv",
+    "args": [
+      "Name,Link,ID\nAlpha,https://www.youtube.com/@alpha,UCaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "@alpha",
+        "url": "https://www.youtube.com/@alpha",
+        "title": "Alpha",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      }
+    ]
+  },
+  {
+    "name": "localized header without known words uses default positions",
+    "fn": "parseSubscriptionsCsv",
+    "args": [
+      "Kanał,Adres,Tytuł\nUCaaaaaaaaaaaaaaaaaaaaaa,http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa,Alpha"
+    ],
+    "expected": [
+      {
+        "id": "Kanał",
+        "handle": "",
+        "url": "https://www.youtube.com/@Kanał",
+        "title": "Tytuł",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      },
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "",
+        "url": "http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "Alpha",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      }
+    ]
+  },
+  {
+    "name": "no header: first data row with /channel/ is mistaken for a header",
+    "fn": "parseSubscriptionsCsv",
+    "args": [
+      "UCaaaaaaaaaaaaaaaaaaaaaa,http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa,Alpha\nUCbbbbbbbbbbbbbbbbbbbb_b,http://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b,Beta"
+    ],
+    "expected": [
+      {
+        "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+        "handle": "",
+        "url": "http://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+        "title": "Beta",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      }
+    ]
+  },
+  {
+    "name": "no header: rows without header words",
+    "fn": "parseSubscriptionsCsv",
+    "args": [
+      "XXAAA,https://www.youtube.com/@AAA,Alpha\nXXBBB,https://www.youtube.com/@BBB,Beta"
+    ],
+    "expected": [
+      {
+        "id": "XXAAA",
+        "handle": "@AAA",
+        "url": "https://www.youtube.com/@AAA",
+        "title": "Alpha",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      },
+      {
+        "id": "XXBBB",
+        "handle": "@BBB",
+        "url": "https://www.youtube.com/@BBB",
+        "title": "Beta",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      }
+    ]
+  },
+  {
+    "name": "unterminated quote swallows the rest of the row",
+    "fn": "parseSubscriptionsCsv",
+    "args": [
+      "Channel Id,Channel Url,Channel Title\nUCaaaaaaaaaaaaaaaaaaaaaa,\"http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa,Alpha"
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "",
+        "url": "http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa,Alpha",
+        "title": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      }
+    ]
+  },
+  {
+    "name": "title with entities and mojibake",
+    "fn": "parseSubscriptionsCsv",
+    "args": [
+      "Channel Id,Channel Url,Channel Title\nUCaaaaaaaaaaaaaaaaaaaaaa,http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa,Rock &amp; Roll CafÃ©"
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "",
+        "url": "http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "Rock & Roll Café",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      }
+    ]
+  },
+  {
+    "name": "duplicate rows are both kept",
+    "fn": "parseSubscriptionsCsv",
+    "args": [
+      "Channel Id,Channel Url,Channel Title\nUCaaaaaaaaaaaaaaaaaaaaaa,http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa,Alpha\nUCaaaaaaaaaaaaaaaaaaaaaa,http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa,Alpha"
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "",
+        "url": "http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "Alpha",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      },
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "",
+        "url": "http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "Alpha",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      }
+    ]
+  },
+  {
+    "name": "later id-like header overrides earlier",
+    "fn": "parseSubscriptionsCsv",
+    "args": [
+      "Channel Id,Channel Url,Channel Title,Video Id\nUCaaaaaaaaaaaaaaaaaaaaaa,http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa,Alpha,vid123"
+    ],
+    "expected": [
+      {
+        "id": "vid123",
+        "handle": "",
+        "url": "http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "Alpha",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      }
+    ]
+  },
+  {
+    "name": "add to empty list",
+    "fn": "addChannelToList",
+    "args": [
+      [],
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "@AlphaPlays",
+        "title": "Alpha"
+      }
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "@AlphaPlays",
+        "url": "https://www.youtube.com/@AlphaPlays",
+        "title": "Alpha",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      }
+    ]
+  },
+  {
+    "name": "non-array list starts fresh",
+    "fn": "addChannelToList",
+    "args": [
+      null,
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "",
+        "url": "https://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      }
+    ]
+  },
+  {
+    "name": "add a new channel at the end",
+    "fn": "addChannelToList",
+    "args": [
+      [
+        {
+          "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+          "handle": "@AlphaPlays",
+          "url": "https://www.youtube.com/@AlphaPlays",
+          "title": "Alpha",
+          "enabled": true,
+          "isLive": true,
+          "lastLiveVideoId": "vidA1",
+          "avatar": "https://example.invalid/a.png"
+        },
+        {
+          "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+          "handle": "",
+          "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+          "title": "Beta",
+          "enabled": false,
+          "isLive": false,
+          "lastLiveVideoId": null
+        },
+        {
+          "id": "@gamma",
+          "handle": "@Gamma",
+          "url": "https://www.youtube.com/@Gamma",
+          "title": "Gamma",
+          "enabled": true,
+          "customField": 42
+        }
+      ],
+      {
+        "url": "https://www.youtube.com/@Delta"
+      }
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "@AlphaPlays",
+        "url": "https://www.youtube.com/@AlphaPlays",
+        "title": "Alpha",
+        "enabled": true,
+        "isLive": true,
+        "lastLiveVideoId": "vidA1",
+        "avatar": "https://example.invalid/a.png"
+      },
+      {
+        "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+        "handle": "",
+        "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+        "title": "Beta",
+        "enabled": false,
+        "isLive": false,
+        "lastLiveVideoId": null
+      },
+      {
+        "id": "@gamma",
+        "handle": "@Gamma",
+        "url": "https://www.youtube.com/@Gamma",
+        "title": "Gamma",
+        "enabled": true,
+        "customField": 42
+      },
+      {
+        "id": "@Delta",
+        "handle": "@Delta",
+        "url": "https://www.youtube.com/@Delta",
+        "title": "Delta",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      }
+    ]
+  },
+  {
+    "name": "duplicate id updates and keeps live state",
+    "fn": "addChannelToList",
+    "args": [
+      [
+        {
+          "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+          "handle": "@AlphaPlays",
+          "url": "https://www.youtube.com/@AlphaPlays",
+          "title": "Alpha",
+          "enabled": true,
+          "isLive": true,
+          "lastLiveVideoId": "vidA1",
+          "avatar": "https://example.invalid/a.png"
+        },
+        {
+          "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+          "handle": "",
+          "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+          "title": "Beta",
+          "enabled": false,
+          "isLive": false,
+          "lastLiveVideoId": null
+        },
+        {
+          "id": "@gamma",
+          "handle": "@Gamma",
+          "url": "https://www.youtube.com/@Gamma",
+          "title": "Gamma",
+          "enabled": true,
+          "customField": 42
+        }
+      ],
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "Alpha Renamed",
+        "isLive": false,
+        "lastLiveVideoId": "other"
+      }
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "",
+        "url": "https://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "Alpha Renamed",
+        "enabled": true,
+        "isLive": true,
+        "lastLiveVideoId": "vidA1",
+        "avatar": "",
+        "currentStream": null
+      },
+      {
+        "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+        "handle": "",
+        "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+        "title": "Beta",
+        "enabled": false,
+        "isLive": false,
+        "lastLiveVideoId": null
+      },
+      {
+        "id": "@gamma",
+        "handle": "@Gamma",
+        "url": "https://www.youtube.com/@Gamma",
+        "title": "Gamma",
+        "enabled": true,
+        "customField": 42
+      }
+    ]
+  },
+  {
+    "name": "duplicate handle matches case-insensitively",
+    "fn": "addChannelToList",
+    "args": [
+      [
+        {
+          "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+          "handle": "@AlphaPlays",
+          "url": "https://www.youtube.com/@AlphaPlays",
+          "title": "Alpha",
+          "enabled": true,
+          "isLive": true,
+          "lastLiveVideoId": "vidA1",
+          "avatar": "https://example.invalid/a.png"
+        },
+        {
+          "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+          "handle": "",
+          "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+          "title": "Beta",
+          "enabled": false,
+          "isLive": false,
+          "lastLiveVideoId": null
+        },
+        {
+          "id": "@gamma",
+          "handle": "@Gamma",
+          "url": "https://www.youtube.com/@Gamma",
+          "title": "Gamma",
+          "enabled": true,
+          "customField": 42
+        }
+      ],
+      {
+        "handle": "@GAMMA",
+        "title": "Gamma Upper"
+      }
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "@AlphaPlays",
+        "url": "https://www.youtube.com/@AlphaPlays",
+        "title": "Alpha",
+        "enabled": true,
+        "isLive": true,
+        "lastLiveVideoId": "vidA1",
+        "avatar": "https://example.invalid/a.png"
+      },
+      {
+        "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+        "handle": "",
+        "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+        "title": "Beta",
+        "enabled": false,
+        "isLive": false,
+        "lastLiveVideoId": null
+      },
+      {
+        "id": "@GAMMA",
+        "handle": "@GAMMA",
+        "url": "https://www.youtube.com/@GAMMA",
+        "title": "Gamma Upper",
+        "enabled": true,
+        "customField": 42,
+        "avatar": "",
+        "currentStream": null
+      }
+    ]
+  },
+  {
+    "name": "duplicate url matches case-insensitively",
+    "fn": "addChannelToList",
+    "args": [
+      [
+        {
+          "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+          "handle": "@AlphaPlays",
+          "url": "https://www.youtube.com/@AlphaPlays",
+          "title": "Alpha",
+          "enabled": true,
+          "isLive": true,
+          "lastLiveVideoId": "vidA1",
+          "avatar": "https://example.invalid/a.png"
+        },
+        {
+          "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+          "handle": "",
+          "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+          "title": "Beta",
+          "enabled": false,
+          "isLive": false,
+          "lastLiveVideoId": null
+        },
+        {
+          "id": "@gamma",
+          "handle": "@Gamma",
+          "url": "https://www.youtube.com/@Gamma",
+          "title": "Gamma",
+          "enabled": true,
+          "customField": 42
+        }
+      ],
+      {
+        "url": "HTTPS://WWW.YOUTUBE.COM/CHANNEL/UCbbbbbbbbbbbbbbbbbbbb_b"
+      }
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "@AlphaPlays",
+        "url": "https://www.youtube.com/@AlphaPlays",
+        "title": "Alpha",
+        "enabled": true,
+        "isLive": true,
+        "lastLiveVideoId": "vidA1",
+        "avatar": "https://example.invalid/a.png"
+      },
+      {
+        "id": "HTTPS://WWW.YOUTUBE.COM/CHANNEL/UCbbbbbbbbbbbbbbbbbbbb_b",
+        "handle": "",
+        "url": "HTTPS://WWW.YOUTUBE.COM/CHANNEL/UCbbbbbbbbbbbbbbbbbbbb_b",
+        "title": "Streamer",
+        "enabled": true,
+        "isLive": false,
+        "lastLiveVideoId": null,
+        "avatar": "",
+        "currentStream": null
+      },
+      {
+        "id": "@gamma",
+        "handle": "@Gamma",
+        "url": "https://www.youtube.com/@Gamma",
+        "title": "Gamma",
+        "enabled": true,
+        "customField": 42
+      }
+    ]
+  },
+  {
+    "name": "existing without live fields loses them",
+    "fn": "addChannelToList",
+    "args": [
+      [
+        {
+          "id": "UCcccccccccccccccccccc-c",
+          "title": "Old",
+          "extra": "kept"
+        }
+      ],
+      {
+        "id": "UCcccccccccccccccccccc-c",
+        "title": "New"
+      }
+    ],
+    "expected": [
+      {
+        "id": "UCcccccccccccccccccccc-c",
+        "title": "New",
+        "extra": "kept",
+        "handle": "",
+        "url": "https://www.youtube.com/channel/UCcccccccccccccccccccc-c",
+        "avatar": "",
+        "enabled": true,
+        "currentStream": null
+      }
+    ]
+  },
+  {
+    "name": "null channel throws",
+    "fn": "addChannelToList",
+    "args": [
+      [
+        {
+          "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+          "handle": "@AlphaPlays",
+          "url": "https://www.youtube.com/@AlphaPlays",
+          "title": "Alpha",
+          "enabled": true,
+          "isLive": true,
+          "lastLiveVideoId": "vidA1",
+          "avatar": "https://example.invalid/a.png"
+        },
+        {
+          "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+          "handle": "",
+          "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+          "title": "Beta",
+          "enabled": false,
+          "isLive": false,
+          "lastLiveVideoId": null
+        },
+        {
+          "id": "@gamma",
+          "handle": "@Gamma",
+          "url": "https://www.youtube.com/@Gamma",
+          "title": "Gamma",
+          "enabled": true,
+          "customField": 42
+        }
+      ],
+      null
+    ],
+    "throws": "Invalid channel data"
+  },
+  {
+    "name": "empty channel throws",
+    "fn": "addChannelToList",
+    "args": [
+      [
+        {
+          "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+          "handle": "@AlphaPlays",
+          "url": "https://www.youtube.com/@AlphaPlays",
+          "title": "Alpha",
+          "enabled": true,
+          "isLive": true,
+          "lastLiveVideoId": "vidA1",
+          "avatar": "https://example.invalid/a.png"
+        },
+        {
+          "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+          "handle": "",
+          "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+          "title": "Beta",
+          "enabled": false,
+          "isLive": false,
+          "lastLiveVideoId": null
+        },
+        {
+          "id": "@gamma",
+          "handle": "@Gamma",
+          "url": "https://www.youtube.com/@Gamma",
+          "title": "Gamma",
+          "enabled": true,
+          "customField": 42
+        }
+      ],
+      {}
+    ],
+    "throws": "Invalid channel data"
+  },
+  {
+    "name": "remove by id",
+    "fn": "removeChannelFromList",
+    "args": [
+      [
+        {
+          "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+          "handle": "@AlphaPlays",
+          "url": "https://www.youtube.com/@AlphaPlays",
+          "title": "Alpha",
+          "enabled": true,
+          "isLive": true,
+          "lastLiveVideoId": "vidA1",
+          "avatar": "https://example.invalid/a.png"
+        },
+        {
+          "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+          "handle": "",
+          "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+          "title": "Beta",
+          "enabled": false,
+          "isLive": false,
+          "lastLiveVideoId": null
+        },
+        {
+          "id": "@gamma",
+          "handle": "@Gamma",
+          "url": "https://www.youtube.com/@Gamma",
+          "title": "Gamma",
+          "enabled": true,
+          "customField": 42
+        }
+      ],
+      "UCaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "expected": [
+      {
+        "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+        "handle": "",
+        "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+        "title": "Beta",
+        "enabled": false,
+        "isLive": false,
+        "lastLiveVideoId": null
+      },
+      {
+        "id": "@gamma",
+        "handle": "@Gamma",
+        "url": "https://www.youtube.com/@Gamma",
+        "title": "Gamma",
+        "enabled": true,
+        "customField": 42
+      }
+    ]
+  },
+  {
+    "name": "remove by handle, any case",
+    "fn": "removeChannelFromList",
+    "args": [
+      [
+        {
+          "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+          "handle": "@AlphaPlays",
+          "url": "https://www.youtube.com/@AlphaPlays",
+          "title": "Alpha",
+          "enabled": true,
+          "isLive": true,
+          "lastLiveVideoId": "vidA1",
+          "avatar": "https://example.invalid/a.png"
+        },
+        {
+          "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+          "handle": "",
+          "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+          "title": "Beta",
+          "enabled": false,
+          "isLive": false,
+          "lastLiveVideoId": null
+        },
+        {
+          "id": "@gamma",
+          "handle": "@Gamma",
+          "url": "https://www.youtube.com/@Gamma",
+          "title": "Gamma",
+          "enabled": true,
+          "customField": 42
+        }
+      ],
+      "@gamma"
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "@AlphaPlays",
+        "url": "https://www.youtube.com/@AlphaPlays",
+        "title": "Alpha",
+        "enabled": true,
+        "isLive": true,
+        "lastLiveVideoId": "vidA1",
+        "avatar": "https://example.invalid/a.png"
+      },
+      {
+        "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+        "handle": "",
+        "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+        "title": "Beta",
+        "enabled": false,
+        "isLive": false,
+        "lastLiveVideoId": null
+      }
+    ]
+  },
+  {
+    "name": "remove by url, any case",
+    "fn": "removeChannelFromList",
+    "args": [
+      [
+        {
+          "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+          "handle": "@AlphaPlays",
+          "url": "https://www.youtube.com/@AlphaPlays",
+          "title": "Alpha",
+          "enabled": true,
+          "isLive": true,
+          "lastLiveVideoId": "vidA1",
+          "avatar": "https://example.invalid/a.png"
+        },
+        {
+          "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+          "handle": "",
+          "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+          "title": "Beta",
+          "enabled": false,
+          "isLive": false,
+          "lastLiveVideoId": null
+        },
+        {
+          "id": "@gamma",
+          "handle": "@Gamma",
+          "url": "https://www.youtube.com/@Gamma",
+          "title": "Gamma",
+          "enabled": true,
+          "customField": 42
+        }
+      ],
+      "https://www.youtube.com/channel/ucbbbbbbbbbbbbbbbbbbbb_b"
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "@AlphaPlays",
+        "url": "https://www.youtube.com/@AlphaPlays",
+        "title": "Alpha",
+        "enabled": true,
+        "isLive": true,
+        "lastLiveVideoId": "vidA1",
+        "avatar": "https://example.invalid/a.png"
+      },
+      {
+        "id": "@gamma",
+        "handle": "@Gamma",
+        "url": "https://www.youtube.com/@Gamma",
+        "title": "Gamma",
+        "enabled": true,
+        "customField": 42
+      }
+    ]
+  },
+  {
+    "name": "id match is case-sensitive",
+    "fn": "removeChannelFromList",
+    "args": [
+      [
+        {
+          "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+          "handle": "@AlphaPlays",
+          "url": "https://www.youtube.com/@AlphaPlays",
+          "title": "Alpha",
+          "enabled": true,
+          "isLive": true,
+          "lastLiveVideoId": "vidA1",
+          "avatar": "https://example.invalid/a.png"
+        },
+        {
+          "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+          "handle": "",
+          "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+          "title": "Beta",
+          "enabled": false,
+          "isLive": false,
+          "lastLiveVideoId": null
+        },
+        {
+          "id": "@gamma",
+          "handle": "@Gamma",
+          "url": "https://www.youtube.com/@Gamma",
+          "title": "Gamma",
+          "enabled": true,
+          "customField": 42
+        }
+      ],
+      "ucaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "@AlphaPlays",
+        "url": "https://www.youtube.com/@AlphaPlays",
+        "title": "Alpha",
+        "enabled": true,
+        "isLive": true,
+        "lastLiveVideoId": "vidA1",
+        "avatar": "https://example.invalid/a.png"
+      },
+      {
+        "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+        "handle": "",
+        "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+        "title": "Beta",
+        "enabled": false,
+        "isLive": false,
+        "lastLiveVideoId": null
+      },
+      {
+        "id": "@gamma",
+        "handle": "@Gamma",
+        "url": "https://www.youtube.com/@Gamma",
+        "title": "Gamma",
+        "enabled": true,
+        "customField": 42
+      }
+    ]
+  },
+  {
+    "name": "unknown identifier keeps all",
+    "fn": "removeChannelFromList",
+    "args": [
+      [
+        {
+          "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+          "handle": "@AlphaPlays",
+          "url": "https://www.youtube.com/@AlphaPlays",
+          "title": "Alpha",
+          "enabled": true,
+          "isLive": true,
+          "lastLiveVideoId": "vidA1",
+          "avatar": "https://example.invalid/a.png"
+        },
+        {
+          "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+          "handle": "",
+          "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+          "title": "Beta",
+          "enabled": false,
+          "isLive": false,
+          "lastLiveVideoId": null
+        },
+        {
+          "id": "@gamma",
+          "handle": "@Gamma",
+          "url": "https://www.youtube.com/@Gamma",
+          "title": "Gamma",
+          "enabled": true,
+          "customField": 42
+        }
+      ],
+      "@nobody"
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "@AlphaPlays",
+        "url": "https://www.youtube.com/@AlphaPlays",
+        "title": "Alpha",
+        "enabled": true,
+        "isLive": true,
+        "lastLiveVideoId": "vidA1",
+        "avatar": "https://example.invalid/a.png"
+      },
+      {
+        "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+        "handle": "",
+        "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+        "title": "Beta",
+        "enabled": false,
+        "isLive": false,
+        "lastLiveVideoId": null
+      },
+      {
+        "id": "@gamma",
+        "handle": "@Gamma",
+        "url": "https://www.youtube.com/@Gamma",
+        "title": "Gamma",
+        "enabled": true,
+        "customField": 42
+      }
+    ]
+  },
+  {
+    "name": "empty identifier returns list unchanged",
+    "fn": "removeChannelFromList",
+    "args": [
+      [
+        {
+          "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+          "handle": "@AlphaPlays",
+          "url": "https://www.youtube.com/@AlphaPlays",
+          "title": "Alpha",
+          "enabled": true,
+          "isLive": true,
+          "lastLiveVideoId": "vidA1",
+          "avatar": "https://example.invalid/a.png"
+        },
+        {
+          "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+          "handle": "",
+          "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+          "title": "Beta",
+          "enabled": false,
+          "isLive": false,
+          "lastLiveVideoId": null
+        },
+        {
+          "id": "@gamma",
+          "handle": "@Gamma",
+          "url": "https://www.youtube.com/@Gamma",
+          "title": "Gamma",
+          "enabled": true,
+          "customField": 42
+        }
+      ],
+      ""
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "@AlphaPlays",
+        "url": "https://www.youtube.com/@AlphaPlays",
+        "title": "Alpha",
+        "enabled": true,
+        "isLive": true,
+        "lastLiveVideoId": "vidA1",
+        "avatar": "https://example.invalid/a.png"
+      },
+      {
+        "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+        "handle": "",
+        "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+        "title": "Beta",
+        "enabled": false,
+        "isLive": false,
+        "lastLiveVideoId": null
+      },
+      {
+        "id": "@gamma",
+        "handle": "@Gamma",
+        "url": "https://www.youtube.com/@Gamma",
+        "title": "Gamma",
+        "enabled": true,
+        "customField": 42
+      }
+    ]
+  },
+  {
+    "name": "entries without handle or url",
+    "fn": "removeChannelFromList",
+    "args": [
+      [
+        {
+          "id": "x"
+        },
+        {
+          "id": "y"
+        }
+      ],
+      "x"
+    ],
+    "expected": [
+      {
+        "id": "y"
+      }
+    ]
+  },
+  {
+    "name": "explicit disable by id",
+    "fn": "toggleChannelEnabled",
+    "args": [
+      [
+        {
+          "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+          "handle": "@AlphaPlays",
+          "url": "https://www.youtube.com/@AlphaPlays",
+          "title": "Alpha",
+          "enabled": true,
+          "isLive": true,
+          "lastLiveVideoId": "vidA1",
+          "avatar": "https://example.invalid/a.png"
+        },
+        {
+          "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+          "handle": "",
+          "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+          "title": "Beta",
+          "enabled": false,
+          "isLive": false,
+          "lastLiveVideoId": null
+        },
+        {
+          "id": "@gamma",
+          "handle": "@Gamma",
+          "url": "https://www.youtube.com/@Gamma",
+          "title": "Gamma",
+          "enabled": true,
+          "customField": 42
+        }
+      ],
+      "UCaaaaaaaaaaaaaaaaaaaaaa",
+      false
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "@AlphaPlays",
+        "url": "https://www.youtube.com/@AlphaPlays",
+        "title": "Alpha",
+        "enabled": false,
+        "isLive": true,
+        "lastLiveVideoId": "vidA1",
+        "avatar": "https://example.invalid/a.png"
+      },
+      {
+        "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+        "handle": "",
+        "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+        "title": "Beta",
+        "enabled": false,
+        "isLive": false,
+        "lastLiveVideoId": null
+      },
+      {
+        "id": "@gamma",
+        "handle": "@Gamma",
+        "url": "https://www.youtube.com/@Gamma",
+        "title": "Gamma",
+        "enabled": true,
+        "customField": 42
+      }
+    ]
+  },
+  {
+    "name": "explicit enable by handle",
+    "fn": "toggleChannelEnabled",
+    "args": [
+      [
+        {
+          "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+          "handle": "@AlphaPlays",
+          "url": "https://www.youtube.com/@AlphaPlays",
+          "title": "Alpha",
+          "enabled": true,
+          "isLive": true,
+          "lastLiveVideoId": "vidA1",
+          "avatar": "https://example.invalid/a.png"
+        },
+        {
+          "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+          "handle": "",
+          "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+          "title": "Beta",
+          "enabled": false,
+          "isLive": false,
+          "lastLiveVideoId": null
+        },
+        {
+          "id": "@gamma",
+          "handle": "@Gamma",
+          "url": "https://www.youtube.com/@Gamma",
+          "title": "Gamma",
+          "enabled": true,
+          "customField": 42
+        }
+      ],
+      "@GAMMA",
+      true
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "@AlphaPlays",
+        "url": "https://www.youtube.com/@AlphaPlays",
+        "title": "Alpha",
+        "enabled": true,
+        "isLive": true,
+        "lastLiveVideoId": "vidA1",
+        "avatar": "https://example.invalid/a.png"
+      },
+      {
+        "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+        "handle": "",
+        "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+        "title": "Beta",
+        "enabled": false,
+        "isLive": false,
+        "lastLiveVideoId": null
+      },
+      {
+        "id": "@gamma",
+        "handle": "@Gamma",
+        "url": "https://www.youtube.com/@Gamma",
+        "title": "Gamma",
+        "enabled": true,
+        "customField": 42
+      }
+    ]
+  },
+  {
+    "name": "flip when enabled is omitted",
+    "fn": "toggleChannelEnabled",
+    "args": [
+      [
+        {
+          "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+          "handle": "@AlphaPlays",
+          "url": "https://www.youtube.com/@AlphaPlays",
+          "title": "Alpha",
+          "enabled": true,
+          "isLive": true,
+          "lastLiveVideoId": "vidA1",
+          "avatar": "https://example.invalid/a.png"
+        },
+        {
+          "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+          "handle": "",
+          "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+          "title": "Beta",
+          "enabled": false,
+          "isLive": false,
+          "lastLiveVideoId": null
+        },
+        {
+          "id": "@gamma",
+          "handle": "@Gamma",
+          "url": "https://www.youtube.com/@Gamma",
+          "title": "Gamma",
+          "enabled": true,
+          "customField": 42
+        }
+      ],
+      "UCbbbbbbbbbbbbbbbbbbbb_b"
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "@AlphaPlays",
+        "url": "https://www.youtube.com/@AlphaPlays",
+        "title": "Alpha",
+        "enabled": true,
+        "isLive": true,
+        "lastLiveVideoId": "vidA1",
+        "avatar": "https://example.invalid/a.png"
+      },
+      {
+        "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+        "handle": "",
+        "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+        "title": "Beta",
+        "enabled": true,
+        "isLive": false,
+        "lastLiveVideoId": null
+      },
+      {
+        "id": "@gamma",
+        "handle": "@Gamma",
+        "url": "https://www.youtube.com/@Gamma",
+        "title": "Gamma",
+        "enabled": true,
+        "customField": 42
+      }
+    ]
+  },
+  {
+    "name": "flip a channel with no enabled field",
+    "fn": "toggleChannelEnabled",
+    "args": [
+      [
+        {
+          "id": "x"
+        }
+      ],
+      "x"
+    ],
+    "expected": [
+      {
+        "id": "x",
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "name": "unknown identifier changes nothing",
+    "fn": "toggleChannelEnabled",
+    "args": [
+      [
+        {
+          "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+          "handle": "@AlphaPlays",
+          "url": "https://www.youtube.com/@AlphaPlays",
+          "title": "Alpha",
+          "enabled": true,
+          "isLive": true,
+          "lastLiveVideoId": "vidA1",
+          "avatar": "https://example.invalid/a.png"
+        },
+        {
+          "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+          "handle": "",
+          "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+          "title": "Beta",
+          "enabled": false,
+          "isLive": false,
+          "lastLiveVideoId": null
+        },
+        {
+          "id": "@gamma",
+          "handle": "@Gamma",
+          "url": "https://www.youtube.com/@Gamma",
+          "title": "Gamma",
+          "enabled": true,
+          "customField": 42
+        }
+      ],
+      "@nobody",
+      false
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "@AlphaPlays",
+        "url": "https://www.youtube.com/@AlphaPlays",
+        "title": "Alpha",
+        "enabled": true,
+        "isLive": true,
+        "lastLiveVideoId": "vidA1",
+        "avatar": "https://example.invalid/a.png"
+      },
+      {
+        "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+        "handle": "",
+        "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+        "title": "Beta",
+        "enabled": false,
+        "isLive": false,
+        "lastLiveVideoId": null
+      },
+      {
+        "id": "@gamma",
+        "handle": "@Gamma",
+        "url": "https://www.youtube.com/@Gamma",
+        "title": "Gamma",
+        "enabled": true,
+        "customField": 42
+      }
+    ]
+  },
+  {
+    "name": "empty identifier returns list unchanged",
+    "fn": "toggleChannelEnabled",
+    "args": [
+      [
+        {
+          "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+          "handle": "@AlphaPlays",
+          "url": "https://www.youtube.com/@AlphaPlays",
+          "title": "Alpha",
+          "enabled": true,
+          "isLive": true,
+          "lastLiveVideoId": "vidA1",
+          "avatar": "https://example.invalid/a.png"
+        },
+        {
+          "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+          "handle": "",
+          "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+          "title": "Beta",
+          "enabled": false,
+          "isLive": false,
+          "lastLiveVideoId": null
+        },
+        {
+          "id": "@gamma",
+          "handle": "@Gamma",
+          "url": "https://www.youtube.com/@Gamma",
+          "title": "Gamma",
+          "enabled": true,
+          "customField": 42
+        }
+      ],
+      "",
+      false
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "@AlphaPlays",
+        "url": "https://www.youtube.com/@AlphaPlays",
+        "title": "Alpha",
+        "enabled": true,
+        "isLive": true,
+        "lastLiveVideoId": "vidA1",
+        "avatar": "https://example.invalid/a.png"
+      },
+      {
+        "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+        "handle": "",
+        "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+        "title": "Beta",
+        "enabled": false,
+        "isLive": false,
+        "lastLiveVideoId": null
+      },
+      {
+        "id": "@gamma",
+        "handle": "@Gamma",
+        "url": "https://www.youtube.com/@Gamma",
+        "title": "Gamma",
+        "enabled": true,
+        "customField": 42
+      }
+    ]
+  },
+  {
+    "name": "empty store",
+    "fn": "migrateChannelsStore",
+    "args": [
+      {}
+    ],
+    "expected": []
+  },
+  {
+    "name": "legacy id and handle url",
+    "fn": "migrateChannelsStore",
+    "args": [
+      {
+        "channelId": "UC_legacy_123",
+        "channelUrl": "https://youtube.com/@oldStreamer",
+        "channels": []
+      }
+    ],
+    "expected": [
+      {
+        "id": "UC_legacy_123",
+        "handle": "@oldStreamer",
+        "url": "https://youtube.com/@oldStreamer",
+        "title": "oldStreamer",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      }
+    ]
+  },
+  {
+    "name": "legacy url only",
+    "fn": "migrateChannelsStore",
+    "args": [
+      {
+        "channelUrl": "https://www.youtube.com/@onlyUrl"
+      }
+    ],
+    "expected": [
+      {
+        "id": "@onlyUrl",
+        "handle": "@onlyUrl",
+        "url": "https://www.youtube.com/@onlyUrl",
+        "title": "onlyUrl",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      }
+    ]
+  },
+  {
+    "name": "legacy url with trailing slash",
+    "fn": "migrateChannelsStore",
+    "args": [
+      {
+        "channelUrl": "https://www.youtube.com/@slashy/"
+      }
+    ],
+    "expected": [
+      {
+        "id": "@slashy",
+        "handle": "@slashy",
+        "url": "https://www.youtube.com/@slashy/",
+        "title": "slashy",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      }
+    ]
+  },
+  {
+    "name": "legacy channel url",
+    "fn": "migrateChannelsStore",
+    "args": [
+      {
+        "channelUrl": "https://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    ],
+    "expected": [
+      {
+        "id": "https://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "",
+        "url": "https://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      }
+    ]
+  },
+  {
+    "name": "legacy id only",
+    "fn": "migrateChannelsStore",
+    "args": [
+      {
+        "channelId": "UCbbbbbbbbbbbbbbbbbbbb_b"
+      }
+    ],
+    "expected": [
+      {
+        "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+        "handle": "",
+        "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+        "title": "Default Channel",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      }
+    ]
+  },
+  {
+    "name": "existing channels win over legacy",
+    "fn": "migrateChannelsStore",
+    "args": [
+      {
+        "channelId": "UC_legacy",
+        "channels": [
+          {
+            "id": "UC_new_1",
+            "title": "New Channel"
+          }
+        ]
+      }
+    ],
+    "expected": [
+      {
+        "id": "UC_new_1",
+        "title": "New Channel"
+      }
+    ]
+  },
+  {
+    "name": "non-array channels with legacy id",
+    "fn": "migrateChannelsStore",
+    "args": [
+      {
+        "channelId": "UCcccccccccccccccccccc-c",
+        "channels": "oops"
+      }
+    ],
+    "expected": [
+      {
+        "id": "UCcccccccccccccccccccc-c",
+        "handle": "",
+        "url": "https://www.youtube.com/channel/UCcccccccccccccccccccc-c",
+        "title": "Default Channel",
+        "avatar": "",
+        "enabled": true,
+        "isLive": false,
+        "currentStream": null,
+        "lastLiveVideoId": null
+      }
+    ]
+  },
+  {
+    "name": "existing channels are returned untouched",
+    "fn": "migrateChannelsStore",
+    "args": [
+      {
+        "channels": [
+          {
+            "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+            "handle": "@AlphaPlays",
+            "url": "https://www.youtube.com/@AlphaPlays",
+            "title": "Alpha",
+            "enabled": true,
+            "isLive": true,
+            "lastLiveVideoId": "vidA1",
+            "avatar": "https://example.invalid/a.png"
+          },
+          {
+            "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+            "handle": "",
+            "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+            "title": "Beta",
+            "enabled": false,
+            "isLive": false,
+            "lastLiveVideoId": null
+          },
+          {
+            "id": "@gamma",
+            "handle": "@Gamma",
+            "url": "https://www.youtube.com/@Gamma",
+            "title": "Gamma",
+            "enabled": true,
+            "customField": 42
+          }
+        ]
+      }
+    ],
+    "expected": [
+      {
+        "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+        "handle": "@AlphaPlays",
+        "url": "https://www.youtube.com/@AlphaPlays",
+        "title": "Alpha",
+        "enabled": true,
+        "isLive": true,
+        "lastLiveVideoId": "vidA1",
+        "avatar": "https://example.invalid/a.png"
+      },
+      {
+        "id": "UCbbbbbbbbbbbbbbbbbbbb_b",
+        "handle": "",
+        "url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbb_b",
+        "title": "Beta",
+        "enabled": false,
+        "isLive": false,
+        "lastLiveVideoId": null
+      },
+      {
+        "id": "@gamma",
+        "handle": "@Gamma",
+        "url": "https://www.youtube.com/@Gamma",
+        "title": "Gamma",
+        "enabled": true,
+        "customField": 42
+      }
+    ]
+  }
+]

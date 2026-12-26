@@ -1,0 +1,15 @@
+{
+ "leagues": [{ "name": "Edge League" }],
+ "events": [
+  { "id": "m1", "date": "2026-08-22T19:00Z", "status": { "displayClock": "45'", "type": { "state": "in", "shortDetail": "HT" } }, "competitions": [{ "competitors": [{ "homeAway": "home", "score": "1", "team": { "displayName": "Atlético Madrid", "logo": "https://example.test/a.png" } }, { "homeAway": "away", "score": 2, "team": { "displayName": "1. FC Köln", "logos": [{ "href": "https://example.test/k.png" }] } }] }] },
+  { "id": "m2", "date": "2026-08-22T19:00Z", "status": { "displayClock": "12", "type": { "state": "in" } }, "competitions": [{ "competitors": [{ "homeAway": "away", "team": {} }, { "homeAway": "home", "score": null, "team": {} }] }] },
+  { "id": "m3", "status": { "displayClock": "0.0", "type": { "state": "in" } }, "competitions": [{ "competitors": [{ "homeAway": "home", "score": "", "team": { "displayName": "A" } }, { "homeAway": "away", "score": "x", "team": { "displayName": "B" } }] }] },
+  { "id": "m4", "status": { "type": { "state": "in", "shortDetail": " 2nd Half " } }, "competitions": [{ "competitors": [{ "homeAway": "home", "team": { "displayName": "A" } }, { "homeAway": "away", "team": { "displayName": "B" } }] }] },
+  { "id": "m5", "status": { "displayClock": "", "type": { "state": "in", "shortDetail": "" } }, "competitions": [{ "competitors": [{ "homeAway": "home", "team": { "displayName": "A" } }, { "homeAway": "away", "team": { "displayName": "B" } }] }] },
+  { "id": "m6", "status": { "displayClock": "90", "type": { "state": "in", "completed": false, "shortDetail": "HALFTIME" } }, "competitions": [{ "competitors": [{ "homeAway": "home", "team": { "displayName": "A" } }, { "homeAway": "away", "team": { "displayName": "B" } }] }] },
+  { "id": "one-sided", "competitions": [{ "competitors": [{ "homeAway": "home", "team": { "displayName": "A" } }] }] },
+  { "id": "m1", "date": "2026-08-23T19:00Z", "competitions": [{ "competitors": [{ "homeAway": "home", "team": { "displayName": "Duplicate" } }, { "homeAway": "away", "team": { "displayName": "Duplicate" } }] }] },
+  { "id": "bare", "competitions": [{ "competitors": [{ "homeAway": "home" }, { "homeAway": "away" }] }] },
+  { "id": "empty" }
+ ]
+}

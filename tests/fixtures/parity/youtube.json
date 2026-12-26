@@ -1,0 +1,250 @@
+[
+  {
+    "name": "empty string",
+    "fn": "decodeHtmlEntities",
+    "args": [
+      ""
+    ],
+    "expected": ""
+  },
+  {
+    "name": "plain text unchanged",
+    "fn": "decodeHtmlEntities",
+    "args": [
+      "Lofi Girl"
+    ],
+    "expected": "Lofi Girl"
+  },
+  {
+    "name": "named entities",
+    "fn": "decodeHtmlEntities",
+    "args": [
+      "Tom &amp; Jerry &quot;live&quot; &lt;3 &gt; &#39;x&apos;"
+    ],
+    "expected": "Tom & Jerry \"live\" <3 > 'x'"
+  },
+  {
+    "name": "nbsp becomes a plain space",
+    "fn": "decodeHtmlEntities",
+    "args": [
+      "a&nbsp;b"
+    ],
+    "expected": "a b"
+  },
+  {
+    "name": "double-encoded amp decodes one level per entity pass",
+    "fn": "decodeHtmlEntities",
+    "args": [
+      "&amp;lt;b&amp;gt; &amp;amp;"
+    ],
+    "expected": "<b> &amp;"
+  },
+  {
+    "name": "decimal emoji",
+    "fn": "decodeHtmlEntities",
+    "args": [
+      "study &#128218; time"
+    ],
+    "expected": "study 📚 time"
+  },
+  {
+    "name": "hex emoji lower and upper digits",
+    "fn": "decodeHtmlEntities",
+    "args": [
+      "&#x1F4DA; &#x1f4da;"
+    ],
+    "expected": "📚 📚"
+  },
+  {
+    "name": "uppercase X is not a hex entity",
+    "fn": "decodeHtmlEntities",
+    "args": [
+      "&#X41;"
+    ],
+    "expected": "&#X41;"
+  },
+  {
+    "name": "decimal producing a hex entity is decoded again",
+    "fn": "decodeHtmlEntities",
+    "args": [
+      "&#38;#x41;"
+    ],
+    "expected": "A"
+  },
+  {
+    "name": "out of range code point left as is",
+    "fn": "decodeHtmlEntities",
+    "args": [
+      "&#1114112; &#x110000; &#99999999999999999999;"
+    ],
+    "expected": "&#1114112; &#x110000; &#99999999999999999999;"
+  },
+  {
+    "name": "NUL code point",
+    "fn": "decodeHtmlEntities",
+    "args": [
+      "a&#0;b"
+    ],
+    "expected": "a\u0000b"
+  },
+  {
+    "name": "unterminated and empty entities left as is",
+    "fn": "decodeHtmlEntities",
+    "args": [
+      "&amp &#; &#x; &#12a; &#xZZ;"
+    ],
+    "expected": "&amp &#; &#x; &#12a; &#xZZ;"
+  },
+  {
+    "name": "unknown named entity left as is",
+    "fn": "decodeHtmlEntities",
+    "args": [
+      "&copy; &hellip;"
+    ],
+    "expected": "&copy; &hellip;"
+  },
+  {
+    "name": "leading zeros",
+    "fn": "decodeHtmlEntities",
+    "args": [
+      "&#00065;&#x0042;"
+    ],
+    "expected": "AB"
+  },
+  {
+    "name": "empty string",
+    "fn": "fixMojibake",
+    "args": [
+      ""
+    ],
+    "expected": ""
+  },
+  {
+    "name": "ascii unchanged",
+    "fn": "fixMojibake",
+    "args": [
+      "hello world"
+    ],
+    "expected": "hello world"
+  },
+  {
+    "name": "latin-1 mojibake of e-acute",
+    "fn": "fixMojibake",
+    "args": [
+      "CafÃ© time"
+    ],
+    "expected": "Café time"
+  },
+  {
+    "name": "broken sequence (lost nbsp after Ã) stays",
+    "fn": "fixMojibake",
+    "args": [
+      "CafÃ© Ã  la carte"
+    ],
+    "expected": "CafÃ© Ã  la carte"
+  },
+  {
+    "name": "win-1252 mojibake of a right quote",
+    "fn": "fixMojibake",
+    "args": [
+      "Itâ€™s live"
+    ],
+    "expected": "It’s live"
+  },
+  {
+    "name": "mojibake of a 4-byte emoji",
+    "fn": "fixMojibake",
+    "args": [
+      "ðŸ”´ LIVE"
+    ],
+    "expected": "🔴 LIVE"
+  },
+  {
+    "name": "real accented text that is not valid utf-8 stays",
+    "fn": "fixMojibake",
+    "args": [
+      "Café Ünïcode"
+    ],
+    "expected": "Café Ünïcode"
+  },
+  {
+    "name": "already-correct emoji stays (code unit above 255)",
+    "fn": "fixMojibake",
+    "args": [
+      "Ä 🎄"
+    ],
+    "expected": "Ä 🎄"
+  },
+  {
+    "name": "already-correct CJK stays",
+    "fn": "fixMojibake",
+    "args": [
+      "ライブ配信 é"
+    ],
+    "expected": "ライブ配信 é"
+  },
+  {
+    "name": "lone win-1252 euro sign stays",
+    "fn": "fixMojibake",
+    "args": [
+      "price € 5"
+    ],
+    "expected": "price € 5"
+  },
+  {
+    "name": "bytes decoding to U+FFFD stay",
+    "fn": "fixMojibake",
+    "args": [
+      "ï¿½"
+    ],
+    "expected": "ï¿½"
+  },
+  {
+    "name": "vietnamese mojibake",
+    "fn": "fixMojibake",
+    "args": [
+      "Tiáº¿ng Viá»‡t"
+    ],
+    "expected": "Tiếng Việt"
+  },
+  {
+    "name": "empty string",
+    "fn": "sanitizeString",
+    "args": [
+      ""
+    ],
+    "expected": ""
+  },
+  {
+    "name": "entities then mojibake",
+    "fn": "sanitizeString",
+    "args": [
+      "CafÃ© &amp; Bar"
+    ],
+    "expected": "Café & Bar"
+  },
+  {
+    "name": "decimal entity of a latin-1 char then mojibake repair",
+    "fn": "sanitizeString",
+    "args": [
+      "&#195;&#169;"
+    ],
+    "expected": "é"
+  },
+  {
+    "name": "plain unicode title",
+    "fn": "sanitizeString",
+    "args": [
+      "🔴 Big Gaming Championship Finals!"
+    ],
+    "expected": "🔴 Big Gaming Championship Finals!"
+  },
+  {
+    "name": "entity-encoded emoji title",
+    "fn": "sanitizeString",
+    "args": [
+      "lofi hip hop radio &#128218; &amp; beats &#x1F4DA;"
+    ],
+    "expected": "lofi hip hop radio 📚 & beats 📚"
+  }
+]

@@ -1,0 +1,640 @@
+{
+ "scoreboard": {
+  "fixtures": [
+   {
+    "id": "espn:401878737",
+    "kickoffUtc": "2026-12-26T12:30Z",
+    "status": "finished",
+    "minute": null,
+    "homeTeam": {
+     "id": "",
+     "name": "Aston Villa",
+     "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/362.png"
+    },
+    "awayTeam": {
+     "id": "",
+     "name": "Leeds United",
+     "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/357.png"
+    },
+    "competition": {
+     "code": "PL",
+     "name": "English Premier League"
+    },
+    "score": {
+     "home": 2,
+     "away": 0
+    }
+   },
+   {
+    "id": "espn:401878733",
+    "kickoffUtc": "2026-12-26T17:30Z",
+    "status": "live",
+    "minute": "10'",
+    "homeTeam": {
+     "id": "",
+     "name": "Hull City",
+     "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/306.png"
+    },
+    "awayTeam": {
+     "id": "",
+     "name": "Liverpool",
+     "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/364.png"
+    },
+    "competition": {
+     "code": "PL",
+     "name": "English Premier League"
+    },
+    "score": {
+     "home": 0,
+     "away": 0
+    }
+   },
+   {
+    "id": "espn:401878732",
+    "kickoffUtc": "2026-12-26T20:00Z",
+    "status": "scheduled",
+    "minute": null,
+    "homeTeam": {
+     "id": "",
+     "name": "Newcastle United",
+     "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/361.png"
+    },
+    "awayTeam": {
+     "id": "",
+     "name": "Manchester City",
+     "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/382.png"
+    },
+    "competition": {
+     "code": "PL",
+     "name": "English Premier League"
+    },
+    "score": {
+     "home": 0,
+     "away": 0
+    }
+   }
+  ],
+  "live": [
+   {
+    "eventId": "401878737",
+    "kickoffUtc": "2026-12-26T12:30Z",
+    "competitionCode": "PL",
+    "homeName": "Aston Villa",
+    "awayName": "Leeds United",
+    "state": "post",
+    "completed": true,
+    "minute": "90'+4'",
+    "scoreHome": 2,
+    "scoreAway": 0
+   },
+   {
+    "eventId": "401878733",
+    "kickoffUtc": "2026-12-26T17:30Z",
+    "competitionCode": "PL",
+    "homeName": "Hull City",
+    "awayName": "Liverpool",
+    "state": "in",
+    "completed": false,
+    "minute": "10'",
+    "scoreHome": 0,
+    "scoreAway": 0
+   },
+   {
+    "eventId": "401878732",
+    "kickoffUtc": "2026-12-26T20:00Z",
+    "competitionCode": "PL",
+    "homeName": "Newcastle United",
+    "awayName": "Manchester City",
+    "state": "pre",
+    "completed": false,
+    "minute": "0'",
+    "scoreHome": 0,
+    "scoreAway": 0
+   }
+  ]
+ },
+ "cup": {
+  "fixtures": [
+   {
+    "id": "espn:401939119",
+    "kickoffUtc": "2027-01-08T19:30Z",
+    "status": "scheduled",
+    "minute": null,
+    "homeTeam": {
+     "id": "",
+     "name": "Leicester City",
+     "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/375.png"
+    },
+    "awayTeam": {
+     "id": "",
+     "name": "Wigan Athletic",
+     "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/350.png"
+    },
+    "competition": {
+     "code": "ENG-FA",
+     "name": "English FA Cup"
+    },
+    "score": {
+     "home": 0,
+     "away": 0
+    }
+   },
+   {
+    "id": "espn:401939121",
+    "kickoffUtc": "2027-01-08T19:30Z",
+    "status": "scheduled",
+    "minute": null,
+    "homeTeam": {
+     "id": "",
+     "name": "Southampton",
+     "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/376.png"
+    },
+    "awayTeam": {
+     "id": "",
+     "name": "Millwall",
+     "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/391.png"
+    },
+    "competition": {
+     "code": "ENG-FA",
+     "name": "English FA Cup"
+    },
+    "score": {
+     "home": 0,
+     "away": 0
+    }
+   }
+  ],
+  "live": [
+   {
+    "eventId": "401939119",
+    "kickoffUtc": "2027-01-08T19:30Z",
+    "competitionCode": "ENG-FA",
+    "homeName": "Leicester City",
+    "awayName": "Wigan Athletic",
+    "state": "pre",
+    "completed": false,
+    "minute": "0'",
+    "scoreHome": 0,
+    "scoreAway": 0
+   },
+   {
+    "eventId": "401939121",
+    "kickoffUtc": "2027-01-08T19:30Z",
+    "competitionCode": "ENG-FA",
+    "homeName": "Southampton",
+    "awayName": "Millwall",
+    "state": "pre",
+    "completed": false,
+    "minute": "0'",
+    "scoreHome": 0,
+    "scoreAway": 0
+   }
+  ]
+ },
+ "edge": {
+  "fixtures": [
+   {
+    "id": "espn:m1",
+    "kickoffUtc": "2026-08-22T19:00Z",
+    "status": "live",
+    "minute": "HT",
+    "homeTeam": {
+     "id": "",
+     "name": "Atlético Madrid",
+     "crest": "https://example.test/a.png"
+    },
+    "awayTeam": {
+     "id": "",
+     "name": "1. FC Köln",
+     "crest": "https://example.test/k.png"
+    },
+    "competition": {
+     "code": "PL",
+     "name": "Edge League"
+    },
+    "score": {
+     "home": 1,
+     "away": 2
+    }
+   },
+   {
+    "id": "espn:m2",
+    "kickoffUtc": "2026-08-22T19:00Z",
+    "status": "live",
+    "minute": "12'",
+    "homeTeam": {
+     "id": "",
+     "name": "",
+     "crest": ""
+    },
+    "awayTeam": {
+     "id": "",
+     "name": "",
+     "crest": ""
+    },
+    "competition": {
+     "code": "PL",
+     "name": "Edge League"
+    },
+    "score": {
+     "home": null,
+     "away": null
+    }
+   },
+   {
+    "id": "espn:m3",
+    "kickoffUtc": null,
+    "status": "live",
+    "minute": "1'",
+    "homeTeam": {
+     "id": "",
+     "name": "A",
+     "crest": ""
+    },
+    "awayTeam": {
+     "id": "",
+     "name": "B",
+     "crest": ""
+    },
+    "competition": {
+     "code": "PL",
+     "name": "Edge League"
+    },
+    "score": {
+     "home": 0,
+     "away": null
+    }
+   },
+   {
+    "id": "espn:m4",
+    "kickoffUtc": null,
+    "status": "live",
+    "minute": "2nd Half",
+    "homeTeam": {
+     "id": "",
+     "name": "A",
+     "crest": ""
+    },
+    "awayTeam": {
+     "id": "",
+     "name": "B",
+     "crest": ""
+    },
+    "competition": {
+     "code": "PL",
+     "name": "Edge League"
+    },
+    "score": {
+     "home": null,
+     "away": null
+    }
+   },
+   {
+    "id": "espn:m5",
+    "kickoffUtc": null,
+    "status": "live",
+    "minute": "LIVE",
+    "homeTeam": {
+     "id": "",
+     "name": "A",
+     "crest": ""
+    },
+    "awayTeam": {
+     "id": "",
+     "name": "B",
+     "crest": ""
+    },
+    "competition": {
+     "code": "PL",
+     "name": "Edge League"
+    },
+    "score": {
+     "home": null,
+     "away": null
+    }
+   },
+   {
+    "id": "espn:m6",
+    "kickoffUtc": null,
+    "status": "live",
+    "minute": "HALFTIME",
+    "homeTeam": {
+     "id": "",
+     "name": "A",
+     "crest": ""
+    },
+    "awayTeam": {
+     "id": "",
+     "name": "B",
+     "crest": ""
+    },
+    "competition": {
+     "code": "PL",
+     "name": "Edge League"
+    },
+    "score": {
+     "home": null,
+     "away": null
+    }
+   },
+   {
+    "id": "espn:bare",
+    "kickoffUtc": null,
+    "status": "scheduled",
+    "minute": null,
+    "homeTeam": {
+     "id": "",
+     "name": "",
+     "crest": ""
+    },
+    "awayTeam": {
+     "id": "",
+     "name": "",
+     "crest": ""
+    },
+    "competition": {
+     "code": "PL",
+     "name": "Edge League"
+    },
+    "score": {
+     "home": null,
+     "away": null
+    }
+   }
+  ],
+  "live": [
+   {
+    "eventId": "m1",
+    "kickoffUtc": "2026-08-22T19:00Z",
+    "competitionCode": "PL",
+    "homeName": "Atlético Madrid",
+    "awayName": "1. FC Köln",
+    "state": "in",
+    "completed": false,
+    "minute": "45'",
+    "scoreHome": 1,
+    "scoreAway": 2
+   },
+   {
+    "eventId": "m2",
+    "kickoffUtc": "2026-08-22T19:00Z",
+    "competitionCode": "PL",
+    "homeName": "",
+    "awayName": "",
+    "state": "in",
+    "completed": false,
+    "minute": "12",
+    "scoreHome": null,
+    "scoreAway": null
+   },
+   {
+    "eventId": "m3",
+    "kickoffUtc": null,
+    "competitionCode": "PL",
+    "homeName": "A",
+    "awayName": "B",
+    "state": "in",
+    "completed": false,
+    "minute": "0.0",
+    "scoreHome": 0,
+    "scoreAway": null
+   },
+   {
+    "eventId": "m4",
+    "kickoffUtc": null,
+    "competitionCode": "PL",
+    "homeName": "A",
+    "awayName": "B",
+    "state": "in",
+    "completed": false,
+    "minute": null,
+    "scoreHome": null,
+    "scoreAway": null
+   },
+   {
+    "eventId": "m5",
+    "kickoffUtc": null,
+    "competitionCode": "PL",
+    "homeName": "A",
+    "awayName": "B",
+    "state": "in",
+    "completed": false,
+    "minute": null,
+    "scoreHome": null,
+    "scoreAway": null
+   },
+   {
+    "eventId": "m6",
+    "kickoffUtc": null,
+    "competitionCode": "PL",
+    "homeName": "A",
+    "awayName": "B",
+    "state": "in",
+    "completed": false,
+    "minute": "90",
+    "scoreHome": null,
+    "scoreAway": null
+   },
+   {
+    "eventId": "m1",
+    "kickoffUtc": "2026-08-23T19:00Z",
+    "competitionCode": "PL",
+    "homeName": "Duplicate",
+    "awayName": "Duplicate",
+    "state": "pre",
+    "completed": false,
+    "minute": null,
+    "scoreHome": null,
+    "scoreAway": null
+   },
+   {
+    "eventId": "bare",
+    "kickoffUtc": null,
+    "competitionCode": "PL",
+    "homeName": "",
+    "awayName": "",
+    "state": "pre",
+    "completed": false,
+    "minute": null,
+    "scoreHome": null,
+    "scoreAway": null
+   }
+  ]
+ },
+ "schedule": [
+  {
+   "id": "espn:401878735",
+   "kickoffUtc": "2026-12-27T19:00Z",
+   "status": "scheduled",
+   "minute": null,
+   "homeTeam": {
+    "id": "",
+    "name": "Crystal Palace",
+    "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/384.png"
+   },
+   "awayTeam": {
+    "id": "",
+    "name": "Arsenal",
+    "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/359.png"
+   },
+   "competition": {
+    "code": "PL",
+    "name": "2026-27 English Premier League"
+   },
+   "score": {
+    "home": null,
+    "away": null
+   }
+  },
+  {
+   "id": "espn:401879191",
+   "kickoffUtc": "2026-12-30T19:30Z",
+   "status": "scheduled",
+   "minute": null,
+   "homeTeam": {
+    "id": "",
+    "name": "Fulham",
+    "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/370.png"
+   },
+   "awayTeam": {
+    "id": "",
+    "name": "Arsenal",
+    "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/359.png"
+   },
+   "competition": {
+    "code": "PL",
+    "name": "2026-27 English Premier League"
+   },
+   "score": {
+    "home": null,
+    "away": null
+   }
+  },
+  {
+   "id": "espn:401879185",
+   "kickoffUtc": "2027-01-02T15:00Z",
+   "status": "scheduled",
+   "minute": null,
+   "homeTeam": {
+    "id": "",
+    "name": "Arsenal",
+    "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/359.png"
+   },
+   "awayTeam": {
+    "id": "",
+    "name": "Ipswich Town",
+    "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/373.png"
+   },
+   "competition": {
+    "code": "PL",
+    "name": "2026-27 English Premier League"
+   },
+   "score": {
+    "home": null,
+    "away": null
+   }
+  }
+ ],
+ "directory": [
+  {
+   "id": "349",
+   "name": "AFC Bournemouth",
+   "espnSlug": "eng.1"
+  },
+  {
+   "id": "359",
+   "name": "Arsenal",
+   "espnSlug": "eng.1"
+  },
+  {
+   "id": "362",
+   "name": "Aston Villa",
+   "espnSlug": "eng.1"
+  },
+  {
+   "id": "337",
+   "name": "Brentford",
+   "espnSlug": "eng.1"
+  },
+  {
+   "id": "331",
+   "name": "Brighton & Hove Albion",
+   "espnSlug": "eng.1"
+  },
+  {
+   "id": "363",
+   "name": "Chelsea",
+   "espnSlug": "eng.1"
+  },
+  {
+   "id": "388",
+   "name": "Coventry City",
+   "espnSlug": "eng.1"
+  },
+  {
+   "id": "384",
+   "name": "Crystal Palace",
+   "espnSlug": "eng.1"
+  },
+  {
+   "id": "368",
+   "name": "Everton",
+   "espnSlug": "eng.1"
+  },
+  {
+   "id": "370",
+   "name": "Fulham",
+   "espnSlug": "eng.1"
+  },
+  {
+   "id": "306",
+   "name": "Hull City",
+   "espnSlug": "eng.1"
+  },
+  {
+   "id": "373",
+   "name": "Ipswich Town",
+   "espnSlug": "eng.1"
+  },
+  {
+   "id": "357",
+   "name": "Leeds United",
+   "espnSlug": "eng.1"
+  },
+  {
+   "id": "364",
+   "name": "Liverpool",
+   "espnSlug": "eng.1"
+  },
+  {
+   "id": "382",
+   "name": "Manchester City",
+   "espnSlug": "eng.1"
+  },
+  {
+   "id": "360",
+   "name": "Manchester United",
+   "espnSlug": "eng.1"
+  },
+  {
+   "id": "361",
+   "name": "Newcastle United",
+   "espnSlug": "eng.1"
+  },
+  {
+   "id": "393",
+   "name": "Nottingham Forest",
+   "espnSlug": "eng.1"
+  },
+  {
+   "id": "366",
+   "name": "Sunderland",
+   "espnSlug": "eng.1"
+  },
+  {
+   "id": "367",
+   "name": "Tottenham Hotspur",
+   "espnSlug": "eng.1"
+  }
+ ]
+}
