@@ -1,9 +1,11 @@
 //! The corner popup: one window per notification, destroyed afterwards, and never
 //! shown over a fullscreen app.
 
+use crate::commands;
 use crate::fullscreen;
 use crate::placement::{choose_monitor, must_close, slide_coords, Corner, Decision, Monitor, Rect, Slide};
-use serde_json::Value;
+use crate::store::{lock, Settings, SharedStore};
+use serde_json::{json, Value};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -34,17 +36,17 @@ struct Active {
 
 impl PopupState {
     fn active(&self) -> Option<Active> {
-        self.active.lock().unwrap_or_else(|e| e.into_inner()).clone()
+        lock(&self.active).clone()
     }
     fn is_active(&self, label: &str) -> bool {
         self.active().is_some_and(|a| a.label == label)
     }
     fn set(&self, a: Option<Active>) {
-        *self.active.lock().unwrap_or_else(|e| e.into_inner()) = a;
+        *lock(&self.active) = a;
     }
     /// Clears the active popup only if it is still `label`, so a newer popup survives.
     fn clear_if(&self, label: &str) {
-        let mut guard = self.active.lock().unwrap_or_else(|e| e.into_inner());
+        let mut guard = lock(&self.active);
         if guard.as_ref().is_some_and(|a| a.label == label) {
             *guard = None;
         }
@@ -81,9 +83,26 @@ fn monitors(app: &AppHandle) -> Vec<Monitor> {
         .collect()
 }
 
-/// Shows a popup for `payload`, replacing any open one. Call from an async task:
-/// building a window from a synchronous handler deadlocks on Windows.
-pub async fn show(app: AppHandle, payload: Value, corner: Corner) {
+/// Adds the store's display settings to `payload`, keeping any key it already has.
+/// `controllerImage` is always set, so an empty one overrides the renderer's localStorage
+/// fallback.
+fn with_settings(s: &Settings, mut payload: Value) -> Value {
+    if let Value::Object(m) = &mut payload {
+        m.entry("autoHideDuration").or_insert(json!(s.auto_hide_duration));
+        m.entry("controllerImage").or_insert(json!(s.controller_image));
+        m.entry("theme").or_insert(json!(s.theme()));
+    }
+    payload
+}
+
+/// Shows a popup for `payload` (an `Event::Popup` payload), replacing any open one, unless
+/// a fullscreen app is in the way. Call from an async task: building a window from a
+/// synchronous handler deadlocks on Windows.
+pub async fn show(app: AppHandle, payload: Value) {
+    let (payload, corner) = {
+        let store = lock(app.state::<SharedStore>().inner());
+        (with_settings(&store.settings, payload), Corner::parse(&store.settings.popup_corner))
+    };
     let monitors = monitors(&app);
     let fs = fullscreen::probe();
     let index = match choose_monitor(&monitors, fs) {
@@ -234,9 +253,32 @@ pub async fn close_popup(app: AppHandle, window: WebviewWindow) {
     slide_out_and_destroy(app, window).await;
 }
 
-/// Phase 1 only logs the click; Phase 6 opens the stream.
+/// Football popups open the Football tab; stream popups open the stream. Settings' History
+/// calls it too, with a video id: only the active popup slides out, so its window is untouched.
 #[tauri::command]
 pub async fn click_popup(app: AppHandle, window: WebviewWindow, video_id: Option<String>, kind: Option<String>) {
-    eprintln!("[popup] clicked {} video={video_id:?} kind={kind:?}", window.label());
+    if kind.as_deref() == Some("football") || video_id.as_deref() == Some("football") {
+        commands::open_settings(&app, Some("football"));
+    } else if let Some(id) = video_id.as_deref().filter(|id| !id.is_empty() && *id != "live") {
+        if let Err(e) = commands::open_stream(&app, id) {
+            eprintln!("[popup] failed to open stream {id}: {e}");
+        }
+    } else if let Err(e) = commands::open_first_live(&app) {
+        eprintln!("[popup] failed to open the live channel: {e}");
+    }
     slide_out_and_destroy(app, window).await;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn with_settings_fills_only_absent_keys() {
+        let s = Settings { auto_hide_duration: 5000, controller_image: "pad.png".into(), ..Settings::default() };
+        let filled = with_settings(&s, json!({ "title": "t" }));
+        assert_eq!(filled, json!({ "title": "t", "autoHideDuration": 5000, "controllerImage": "pad.png", "theme": "pink" }));
+        let given = json!({ "autoHideDuration": 1, "controllerImage": "", "theme": "blue" });
+        assert_eq!(with_settings(&s, given.clone()), given);
+    }
 }

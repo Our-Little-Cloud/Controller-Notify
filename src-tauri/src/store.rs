@@ -6,6 +6,7 @@ use serde_json::{Map, Value};
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, MutexGuard};
 
 /// The keys of Electron's store, with its defaults (`src/main/main.js`). Unknown keys
 /// land in `extra`, so they survive a round trip.
@@ -30,6 +31,7 @@ pub struct Settings {
     pub football_all_leagues: bool,
     pub football_cups_enabled: bool,
     pub football_live_boost: bool,
+    /// Untrusted: read it through `reminder_minutes()`.
     pub match_reminder_minutes: u64,
     pub match_event_log: Map<String, Value>,
     pub match_history: Vec<Value>,
@@ -71,6 +73,15 @@ impl Default for Settings {
 }
 
 impl Settings {
+    pub fn theme(&self) -> &str {
+        self.theme.as_deref().unwrap_or("pink")
+    }
+
+    /// `matchReminderMinutes`, capped at a day: chrono panics on a huge duration.
+    pub fn reminder_minutes(&self) -> i64 {
+        self.match_reminder_minutes.min(1440) as i64
+    }
+
     pub fn to_map(&self) -> Map<String, Value> {
         match serde_json::to_value(self) {
             Ok(Value::Object(m)) => m,
@@ -110,6 +121,17 @@ impl Settings {
 pub struct Store {
     path: PathBuf,
     pub settings: Settings,
+    dirty: bool,
+    /// The last flush failed, so a persistent failure logs once, not every flush.
+    failing: bool,
+}
+
+/// Shared by commands and the monitors' background tasks. Never hold the lock across `.await`.
+pub type SharedStore = Arc<Mutex<Store>>;
+
+/// Locks `m`, ignoring poisoning: one panicked holder must not lock everyone else out.
+pub fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 /// Parses a config file's bytes, ignoring a UTF-8 BOM. The error never quotes the file.
@@ -139,7 +161,7 @@ impl Store {
     /// Loads `dir/config.json`. With no file yet, imports the first parseable file of
     /// `imports` and saves it. A corrupt file moves to `config.json.bak`.
     pub fn load(dir: &Path, imports: &[PathBuf]) -> Store {
-        let mut store = Store { path: dir.join("config.json"), settings: Settings::default() };
+        let mut store = Store { path: dir.join("config.json"), settings: Settings::default(), dirty: false, failing: false };
         match fs::read(&store.path) {
             Ok(bytes) => match parse(&bytes) {
                 Ok(map) => store.settings.merge(map),
@@ -166,13 +188,33 @@ impl Store {
     }
 
     /// Writes a temp file in the same folder, then renames it over `config.json`.
-    pub fn save(&self) -> io::Result<()> {
+    pub fn save(&mut self) -> io::Result<()> {
         if let Some(dir) = self.path.parent() {
             fs::create_dir_all(dir)?;
         }
         let tmp = self.path.with_extension("json.tmp");
         fs::write(&tmp, serde_json::to_vec_pretty(&self.settings)?)?;
-        fs::rename(&tmp, &self.path)
+        fs::rename(&tmp, &self.path)?;
+        self.dirty = false;
+        Ok(())
+    }
+
+    /// Monitors call this after a real change instead of saving; `flush` writes it later.
+    pub fn mark_dirty(&mut self) {
+        self.dirty = true;
+    }
+
+    /// Saves only if something changed since the last save. Called by the flusher and on exit.
+    pub fn flush(&mut self) {
+        if !self.dirty {
+            return;
+        }
+        match (self.save(), self.failing) {
+            (Ok(()), true) => eprintln!("[store] saving works again"),
+            (Err(e), false) => eprintln!("[store] failed to save, will keep retrying: {e}"),
+            _ => {}
+        }
+        self.failing = self.dirty;
     }
 }
 
@@ -256,6 +298,29 @@ mod tests {
         assert_eq!(fs::read_to_string(&good).unwrap(), r#"{"channelId":"UC3","extraKey":true}"#);
         // Saved on import, so the next start reads the Tauri file.
         assert_eq!(Store::load(&tauri, &[]).settings.extra["extraKey"], json!(true));
+    }
+
+    #[test]
+    fn flush_retries_until_the_save_works() {
+        let dir = temp_dir("flush");
+        // A folder where config.json goes makes every save fail.
+        fs::create_dir_all(dir.join("config.json")).unwrap();
+        let mut store = Store::load(&dir, &[]);
+        store.mark_dirty();
+        store.flush();
+        store.flush();
+        assert!(store.dirty && store.failing);
+        fs::remove_dir_all(dir.join("config.json")).unwrap();
+        store.flush();
+        assert!(!store.dirty && !store.failing);
+        assert!(dir.join("config.json").is_file());
+    }
+
+    #[test]
+    fn reminder_minutes_is_capped_and_theme_defaults_to_pink() {
+        let s = Settings { match_reminder_minutes: u64::MAX, ..Settings::default() };
+        assert_eq!(s.reminder_minutes(), 1440);
+        assert_eq!(s.theme(), "pink");
     }
 
     #[test]

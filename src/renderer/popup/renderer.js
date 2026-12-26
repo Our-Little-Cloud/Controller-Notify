@@ -21,7 +21,7 @@ window.popupApi.onStreamData((data) => {
 
   if (data.type === 'football') {
     renderFootballPopup(data);
-    startProgressAnimation();
+    startProgressAnimation(data.autoHideDuration);
     return;
   }
 
@@ -29,7 +29,8 @@ window.popupApi.onStreamData((data) => {
   if (data.title) streamTitle.textContent = data.title;
   if (data.channelTitle) channelName.textContent = data.channelTitle;
   
-  const customImage = localStorage.getItem('controllerImage');
+  // Tauri sends the stored image (possibly empty); Electron payloads lack the key.
+  const customImage = 'controllerImage' in data ? data.controllerImage : localStorage.getItem('controllerImage');
   const imgSrc = customImage || data.thumbnail;
   if (imgSrc) {
     // Set src as a property: thumbnails come from scraped pages, so never interpolate into HTML.
@@ -43,7 +44,7 @@ window.popupApi.onStreamData((data) => {
     controllerImage.innerHTML = '';
   }
   
-  startProgressAnimation();
+  startProgressAnimation(data.autoHideDuration);
 });
 
 function renderFootballPopup(data) {
@@ -53,7 +54,8 @@ function renderFootballPopup(data) {
 
   const eventLabel = data.eventType === 'reminder' ? 'STARTS SOON'
     : data.eventType === 'fulltime' ? 'FULL-TIME'
-      : data.minute ? `LIVE · ${data.minute}` : 'KICKED OFF';
+      : data.eventType === 'goal' ? `GOAL${data.minute ? ` · ${data.minute}` : ''}`
+        : data.minute ? `LIVE · ${data.minute}` : 'KICKED OFF';
 
   if (liveBadge) liveBadge.textContent = `⚽ ${eventLabel}`;
   if (data.reminderMinutes && data.eventType === 'reminder') {
@@ -66,8 +68,9 @@ function renderFootballPopup(data) {
   channelName.classList.add('football-popup-meta');
 }
 
-function startProgressAnimation() {
-  const duration = 10000;
+function startProgressAnimation(autoHideDuration) {
+  // Electron payloads carry no duration, so Electron keeps its old 10 s.
+  const duration = autoHideDuration > 0 ? autoHideDuration : 10000;
   progressFill.style.animation = 'none';
   progressFill.offsetHeight;
   progressFill.style.animation = `progressFill ${duration}ms linear forwards`;

@@ -4,7 +4,8 @@
   "version": "2.0.0",
   "identifier": "com.controllernotify.app",
   "build": {
-    "frontendDist": "../src/renderer"
+    "frontendDist": "../src/renderer",
+    "removeUnusedCommands": true
   },
   "app": {
     "withGlobalTauri": true,
@@ -15,7 +16,21 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
-    "icon": ["../assets/icon.ico", "../assets/icon.png"]
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "../assets/icon.ico",
+      "../assets/icon.png"
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "minimumWebview2Version": "110.0.1587.40"
+      }
+    }
   }
 }

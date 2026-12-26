@@ -23,7 +23,7 @@ pub struct Channel {
 }
 
 impl Channel {
-    fn into_value(self) -> Value {
+    pub fn into_value(self) -> Value {
         serde_json::to_value(self).expect("Channel always serializes")
     }
 }

@@ -13,41 +13,40 @@ const BASE: &str = "https://site.web.api.espn.com/apis/site/v2/sports/soccer";
 
 pub struct League {
     pub code: &'static str,
-    pub name: &'static str,
     pub espn_slug: &'static str,
 }
 
-const fn league(code: &'static str, name: &'static str, espn_slug: &'static str) -> League {
-    League { code, name, espn_slug }
+const fn league(code: &'static str, espn_slug: &'static str) -> League {
+    League { code, espn_slug }
 }
 
 /// The selectable competitions.
 pub const LEAGUES: &[League] = &[
-    league("PL", "Premier League", "eng.1"),
-    league("PD", "La Liga", "esp.1"),
-    league("SA", "Serie A", "ita.1"),
-    league("BL1", "Bundesliga", "ger.1"),
-    league("FL1", "Ligue 1", "fra.1"),
-    league("CL", "Champions League", "uefa.champions"),
-    league("WC", "World Cup", "fifa.world"),
-    league("EC", "European Championship", "uefa.euro"),
-    league("ELC", "Championship", "eng.2"),
-    league("DED", "Eredivisie", "ned.1"),
-    league("PPL", "Primeira Liga", "por.1"),
-    league("BSA", "Brasileirão Série A", "bra.1"),
-    league("UNL", "UEFA Nations League", "uefa.nations"),
-    league("INT-FR", "International Friendly", "fifa.friendly"),
+    league("PL", "eng.1"),
+    league("PD", "esp.1"),
+    league("SA", "ita.1"),
+    league("BL1", "ger.1"),
+    league("FL1", "fra.1"),
+    league("CL", "uefa.champions"),
+    league("WC", "fifa.world"),
+    league("EC", "uefa.euro"),
+    league("ELC", "eng.2"),
+    league("DED", "ned.1"),
+    league("PPL", "por.1"),
+    league("BSA", "bra.1"),
+    league("UNL", "uefa.nations"),
+    league("INT-FR", "fifa.friendly"),
 ];
 
 /// Domestic cups of the big five countries.
 pub const EXTRA_LEAGUES: &[League] = &[
-    league("ENG-FA", "FA Cup", "eng.fa"),
-    league("ENG-LC", "Carabao Cup", "eng.league_cup"),
-    league("ESP-CDR", "Copa del Rey", "esp.copa_del_rey"),
-    league("ITA-CI", "Coppa Italia", "ita.coppa_italia"),
-    league("GER-PK", "DFB-Pokal", "ger.dfb_pokal"),
-    league("GER-SC", "DFL-Supercup", "ger.super_cup"),
-    league("FRA-TC", "Trophée des Champions", "fra.super_cup"),
+    league("ENG-FA", "eng.fa"),
+    league("ENG-LC", "eng.league_cup"),
+    league("ESP-CDR", "esp.copa_del_rey"),
+    league("ITA-CI", "ita.coppa_italia"),
+    league("GER-PK", "ger.dfb_pokal"),
+    league("GER-SC", "ger.super_cup"),
+    league("FRA-TC", "fra.super_cup"),
 ];
 
 fn all_leagues() -> impl Iterator<Item = &'static League> {
@@ -213,9 +212,11 @@ fn has_day(events: &[Value], day: &str) -> bool {
     events.iter().any(|e| e["date"].as_str().is_some_and(|d| compact_day(d) == day))
 }
 
-/// JS `Number(score)`, with `NaN` (as JSON shows it) and a missing score as `None`.
+/// JS `Number(score)`, with `NaN` (as JSON shows it) and a missing score as `None`. Team schedules
+/// send `{ "value": 2.0, "displayValue": "2" }`.
 fn score(v: &Value) -> Option<i64> {
     match v {
+        Value::Object(o) => o.get("displayValue").and_then(score),
         Value::Number(n) => n.as_i64(),
         Value::String(s) if s.trim().is_empty() => Some(0),
         Value::String(s) => s.trim().parse().ok(),
@@ -262,7 +263,8 @@ fn team(competitor: &Value) -> Team {
 
 fn event_to_fixture(event: &Value, code: &str, league_name: &str) -> Option<Fixture> {
     let (home, away) = home_and_away(event)?;
-    let status = &event["status"];
+    // bug 18: team schedules put the status under `competitions[0]` only.
+    let status = if event["status"].is_null() { &event["competitions"][0]["status"] } else { &event["status"] };
     let code = if code.is_empty() { code_for_espn_slug(&text(&event["league"], "slug")) } else { code };
     Some(Fixture {
         id: format!("espn:{}", js_string(&event["id"]).unwrap_or_default()),
@@ -299,16 +301,19 @@ fn scoreboard_fixtures(events: &[Value], code: &str, league_name: &str) -> Vec<F
     fixtures
 }
 
-// shortcut: like the JS, status is read from `event.status`, which this endpoint leaves out (it
-// sits under `competitions[0]`), and every fixture takes the requested slug's code. Fix both when
-// team schedules need to show live matches or the right cup.
+/// bug 19: each event names its own competition, so a cup match isn't labelled as the league.
 fn parse_team_schedule(data: &Value, slug: &str) -> Vec<Fixture> {
-    let league_slug = Some(text(&data["league"], "slug")).filter(|s| !s.is_empty());
-    let code = code_for_espn_slug(league_slug.as_deref().unwrap_or(slug));
-    let name = Some(text(&data["league"], "name"))
-        .filter(|n| !n.is_empty())
-        .unwrap_or_else(|| text(&data["season"], "displayName"));
-    array(&data["events"]).iter().filter_map(|e| event_to_fixture(e, code, &name)).collect()
+    let fallback_name = text(&data["season"], "displayName");
+    array(&data["events"])
+        .iter()
+        .filter_map(|e| {
+            let league = &e["league"];
+            let event_slug = text(league, "slug");
+            let code = code_for_espn_slug(if event_slug.is_empty() { slug } else { &event_slug });
+            let name = Some(text(league, "name")).filter(|n| !n.is_empty()).unwrap_or_else(|| fallback_name.clone());
+            event_to_fixture(e, code, &name)
+        })
+        .collect()
 }
 
 fn parse_team_directory(data: &Value, slug: &str) -> Vec<DirectoryTeam> {
@@ -404,10 +409,27 @@ mod tests {
         }
         let schedule = parse_team_schedule(&fixture_file("espn-team-schedule.json"), "eng.1");
         assert!(!schedule.is_empty());
-        assert_eq!(json!(schedule), expected["schedule"]);
+        // bug 19: the name now comes from each event's league, not the season.
+        let mut want = expected["schedule"].clone();
+        for f in want.as_array_mut().unwrap() {
+            f["competition"]["name"] = json!("English Premier League");
+        }
+        assert_eq!(json!(schedule), want);
         let directory = parse_team_directory(&fixture_file("espn-team-directory.json"), "eng.1");
         assert_eq!(directory.len(), 20);
         assert_eq!(json!(directory), expected["directory"]);
+    }
+
+    #[test]
+    fn team_schedule_reads_status_and_competition_from_each_event() {
+        let schedule = parse_team_schedule(&fixture_file("espn-team-schedule-live.json"), "eng.1");
+        let cup = &schedule[0];
+        assert_eq!((cup.status.as_str(), cup.minute.as_deref()), ("live", Some("67'")), "bug 18");
+        assert_eq!((cup.competition.code.as_str(), cup.competition.name.as_str()), ("ENG-FA", "English FA Cup"), "bug 19");
+        assert_eq!((cup.score.home, cup.score.away), (Some(1), Some(2)));
+        let europa = &schedule[1];
+        assert_eq!((europa.status.as_str(), europa.competition.code.as_str()), ("scheduled", ""), "unregistered cup is not PL");
+        assert_eq!(europa.competition.name, "UEFA Europa League");
     }
 
     #[test]

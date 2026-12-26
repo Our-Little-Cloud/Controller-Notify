@@ -3,6 +3,7 @@
 pub mod dates;
 pub mod espn;
 pub mod manager;
+pub mod monitor;
 
 use serde_json::Value;
 
@@ -18,7 +19,7 @@ fn js_string(v: &Value) -> Option<String> {
 }
 
 /// JS truthiness.
-fn truthy(v: &Value) -> bool {
+pub(crate) fn truthy(v: &Value) -> bool {
     match v {
         Value::Null => false,
         Value::Bool(b) => *b,

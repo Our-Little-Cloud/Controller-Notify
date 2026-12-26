@@ -1,3 +1,40 @@
 fn main() {
-    tauri_build::build()
+    // Listing the app's commands makes each one need an `allow-*` permission from a
+    // capability, so windows without one (the YouTube player) can call none of them.
+    let manifest = tauri_build::AppManifest::new().commands(&[
+        "popup_ready",
+        "close_popup",
+        "click_popup",
+        "get_settings",
+        "save_settings",
+        "test_api",
+        "resolve_channel_id",
+        "close_settings",
+        "minimize_settings",
+        "get_history",
+        "clear_history",
+        "delete_history_item",
+        "mark_history_clicked",
+        "get_live_status",
+        "check_live_now",
+        "open_stream_url",
+        "open_external_url",
+        "get_channels",
+        "add_channel",
+        "remove_channel",
+        "toggle_channel",
+        "import_subscriptions_csv",
+        "test_notification",
+        "get_football_state",
+        "get_football_schedule",
+        "search_football_teams",
+        "add_favorite_team",
+        "remove_favorite_team",
+        "toggle_pin_fixture",
+        "set_football_leagues",
+        "set_football_enabled",
+        "check_football_now",
+        "test_football_notification",
+    ]);
+    tauri_build::try_build(tauri_build::Attributes::new().app_manifest(manifest)).expect("tauri build script failed");
 }

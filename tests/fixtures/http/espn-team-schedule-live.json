@@ -1,0 +1,36 @@
+{
+  "season": { "year": 2026, "displayName": "2026-27 English Premier League" },
+  "team": { "id": "359", "displayName": "Arsenal" },
+  "events": [
+    {
+      "id": "401900001",
+      "date": "2027-01-10T15:00Z",
+      "name": "Arsenal at Portsmouth",
+      "league": { "id": "40", "name": "English FA Cup", "slug": "eng.fa" },
+      "competitions": [{
+        "id": "401900001",
+        "date": "2027-01-10T15:00Z",
+        "competitors": [
+          { "id": "385", "homeAway": "home", "team": { "id": "385", "displayName": "Portsmouth", "logos": [{ "href": "https://a.espncdn.com/i/teamlogos/soccer/500/385.png" }] }, "score": { "value": 1.0, "displayValue": "1" } },
+          { "id": "359", "homeAway": "away", "team": { "id": "359", "displayName": "Arsenal", "logos": [{ "href": "https://a.espncdn.com/i/teamlogos/soccer/500/359.png" }] }, "score": { "value": 2.0, "displayValue": "2" } }
+        ],
+        "status": { "clock": 4020, "displayClock": "67'", "period": 2, "type": { "id": "2", "name": "STATUS_SECOND_HALF", "state": "in", "completed": false, "detail": "67'", "shortDetail": "67'" } }
+      }]
+    },
+    {
+      "id": "401900002",
+      "date": "2027-01-14T20:00Z",
+      "name": "Arsenal at Ajax",
+      "league": { "id": "2310", "name": "UEFA Europa League", "slug": "uefa.europa" },
+      "competitions": [{
+        "id": "401900002",
+        "date": "2027-01-14T20:00Z",
+        "competitors": [
+          { "id": "139", "homeAway": "home", "team": { "id": "139", "displayName": "AFC Ajax" } },
+          { "id": "359", "homeAway": "away", "team": { "id": "359", "displayName": "Arsenal" } }
+        ],
+        "status": { "clock": 0, "displayClock": "0'", "period": 0, "type": { "id": "1", "name": "STATUS_SCHEDULED", "state": "pre", "completed": false, "detail": "Thu, January 14th at 3:00 PM EST", "shortDetail": "1/14 - 3:00 PM EST" } }
+      }]
+    }
+  ]
+}
