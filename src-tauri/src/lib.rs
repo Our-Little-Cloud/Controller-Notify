@@ -69,6 +69,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![popup::popup_ready, popup::close_popup, popup::click_popup])
         .setup(|app| {
             build_tray(app.handle())?;
+            eprintln!("[app] tray ready");
             // shortcut: Phase 1 measurement hook (RAM after N popups); remove in Phase 2.
             if let Some(n) = std::env::var("CONTROLLER_NOTIFY_SMOKE").ok().and_then(|v| v.parse::<u64>().ok()) {
                 for i in 0..n {

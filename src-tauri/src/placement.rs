@@ -126,6 +126,9 @@ pub fn classify(state: NotificationState, fg: Option<Foreground>) -> Fullscreen 
         }
     }
     match state {
+        // Busy is also raised by click-through overlays (seen: cua-driver's cursor overlay over
+        // both monitors), so it only blocks when the foreground check above couldn't run.
+        NotificationState::Busy if fg.is_some() => Fullscreen::None,
         NotificationState::Busy
         | NotificationState::D3dFullscreen
         | NotificationState::Presentation
@@ -270,9 +273,11 @@ mod tests {
     }
 
     #[test]
-    fn busy_with_a_normal_foreground_is_still_unknown() {
+    fn busy_from_an_overlay_with_a_normal_foreground_does_not_block() {
         let small = Rect { x: 100, y: 100, w: 800, h: 600 };
-        assert_eq!(classify(NotificationState::Busy, Some(fg(small, PRIMARY_FULL))), Fullscreen::Unknown);
+        assert_eq!(classify(NotificationState::Busy, Some(fg(small, PRIMARY_FULL))), Fullscreen::None);
+        // A fullscreen foreground still wins over Busy.
+        assert_eq!(classify(NotificationState::Busy, Some(fg(PRIMARY_FULL, PRIMARY_FULL))), Fullscreen::OnMonitor(PRIMARY_FULL));
     }
 
     #[test]
