@@ -8,7 +8,7 @@
 use crate::channels::migrate_channels_store;
 use crate::events::{Emit, Event};
 use crate::store::{lock, Settings, SharedStore, Store};
-use crate::youtube::{self, LiveStatus, Unified, YoutubeError};
+use crate::youtube::{self, LiveStatus, YoutubeError};
 use chrono::{DateTime, TimeDelta, Utc};
 use serde_json::{json, Map, Value};
 use std::collections::{HashMap, VecDeque};
@@ -28,15 +28,15 @@ const LATE: TimeDelta = TimeDelta::minutes(1);
 
 /// The YouTube check and the pause between checks, so tests run without network or real sleeps.
 pub trait Provider: Send + Sync {
-    fn check(&self, api_key: &str, channel_id: &str, channel_url: &str) -> impl Future<Output = Result<Unified, YoutubeError>> + Send;
+    fn check(&self, channel_id: &str, channel_url: &str) -> impl Future<Output = Result<LiveStatus, YoutubeError>> + Send;
     fn sleep(&self, d: Duration) -> impl Future<Output = ()> + Send;
 }
 
 pub struct YouTube;
 
 impl Provider for YouTube {
-    async fn check(&self, api_key: &str, channel_id: &str, channel_url: &str) -> Result<Unified, YoutubeError> {
-        youtube::check_live_status_unified(api_key, channel_id, channel_url).await
+    async fn check(&self, channel_id: &str, channel_url: &str) -> Result<LiveStatus, YoutubeError> {
+        youtube::check(channel_id, channel_url).await
     }
     async fn sleep(&self, d: Duration) {
         tokio::time::sleep(d).await
@@ -56,7 +56,6 @@ struct State {
     last_checked: Option<i64>,
     status: &'static str,
     error: Option<&'static str>,
-    api_blocked_until: Option<DateTime<Utc>>,
 }
 
 /// An upcoming stream's start, and its title and channel title until the reminder fires. Kept
@@ -73,10 +72,10 @@ pub struct LiveMonitor<P> {
 }
 
 /// Holds `busy` for one sweep step, so ticks and `check_now` never overlap.
-struct Busy<'a>(&'a AtomicBool);
+pub(crate) struct Busy<'a>(&'a AtomicBool);
 
 impl<'a> Busy<'a> {
-    fn take(flag: &'a AtomicBool) -> Option<Self> {
+    pub(crate) fn take(flag: &'a AtomicBool) -> Option<Self> {
         (!flag.swap(true, Ordering::AcqRel)).then_some(Busy(flag))
     }
 }
@@ -93,16 +92,9 @@ fn spacing(span: TimeDelta, n: usize) -> TimeDelta {
 }
 
 /// 300 ms plus up to 300 ms of jitter, so requests don't arrive on a fixed beat.
-fn pace() -> Duration {
+pub(crate) fn pace() -> Duration {
     let r = std::collections::hash_map::RandomState::new().hash_one(());
     MIN_PACE + MIN_PACE.mul_f64((r % 1000) as f64 / 1000.0)
-}
-
-/// The API quota resets at midnight Pacific time. 08:00 UTC is midnight PST, an hour late in
-/// summer, so the API is never retried before the reset.
-fn next_quota_reset(now: DateTime<Utc>) -> DateTime<Utc> {
-    let reset = now.date_naive().and_time(chrono::NaiveTime::MIN).and_utc() + TimeDelta::hours(8);
-    if reset > now { reset } else { reset + TimeDelta::days(1) }
 }
 
 fn history(s: &mut Settings) -> &mut Vec<Value> {
@@ -116,7 +108,7 @@ fn history(s: &mut Settings) -> &mut Vec<Value> {
     }
 }
 
-fn add_to_history(s: &mut Settings, stream: &Value, now: DateTime<Utc>) {
+pub(crate) fn add_to_history(s: &mut Settings, stream: &Value, now: DateTime<Utc>) {
     let h = history(s);
     if h.iter().any(|item| item["videoId"] == stream["videoId"]) {
         return;
@@ -149,7 +141,6 @@ impl<P: Provider> LiveMonitor<P> {
                 last_checked: None,
                 status: "idle",
                 error: None,
-                api_blocked_until: None,
             }),
             reminders: Mutex::new(HashMap::new()),
         }
@@ -255,31 +246,22 @@ impl<P: Provider> LiveMonitor<P> {
     async fn process(&self, now: DateTime<Utc>) {
         let mut first = true;
         loop {
-            let (id, manual, api_ok) = {
-                let mut st = self.state();
-                if st.api_blocked_until.is_some_and(|t| now >= t) {
-                    st.api_blocked_until = None;
-                }
-                let api_ok = st.api_blocked_until.is_none();
+            let (id, manual) = {
+                let st = self.state();
                 match &st.sweep {
                     Some(sw) if sw.next_at <= now => match sw.queue.front() {
-                        Some(id) => (id.clone(), sw.manual, api_ok),
+                        Some(id) => (id.clone(), sw.manual),
                         None => return,
                     },
                     _ => return,
                 }
             };
-            let args = {
-                let store = self.store();
-                let s = &store.settings;
-                s.channels.iter().find(|c| c["id"] == id.as_str()).map(|c| {
-                    let url = [&c["url"], &c["handle"]].into_iter().filter_map(Value::as_str).find(|u| !u.is_empty());
-                    let key = if api_ok { s.api_key.clone() } else { String::new() };
-                    (url.unwrap_or_default().to_string(), key)
-                })
-            };
+            let url = self.store().settings.channels.iter().find(|c| c["id"] == id.as_str()).map(|c| {
+                let url = [&c["url"], &c["handle"]].into_iter().filter_map(Value::as_str).find(|u| !u.is_empty());
+                url.unwrap_or_default().to_string()
+            });
             // Removed mid-sweep: skip it without a request.
-            let Some((url, api_key)) = args else {
+            let Some(url) = url else {
                 self.advance();
                 continue;
             };
@@ -288,11 +270,8 @@ impl<P: Provider> LiveMonitor<P> {
                 self.provider.sleep(pace()).await;
             }
             first = false;
-            match self.provider.check(&api_key, &id, &url).await {
-                Ok(Unified { status, api_error }) => {
-                    if api_error == Some(YoutubeError::QuotaExceeded) {
-                        self.state().api_blocked_until = Some(next_quota_reset(now));
-                    }
+            match self.provider.check(&id, &url).await {
+                Ok(status) => {
                     if let LiveStatus::Throttled { retry_after } = status {
                         let wait = retry_after.and_then(|d| TimeDelta::from_std(d).ok()).unwrap_or(THROTTLE_BACKOFF);
                         eprintln!("[live] YouTube is throttling; pausing the sweep for {} s", wait.num_seconds());
@@ -463,19 +442,19 @@ mod tests {
     use crate::youtube::{LiveStream, UpcomingStream};
     use std::sync::{mpsc, Arc};
 
-    type CheckFn = dyn Fn(&str, &str) -> Result<Unified, YoutubeError> + Send + Sync;
+    type CheckFn = dyn Fn(&str) -> Result<LiveStatus, YoutubeError> + Send + Sync;
 
-    /// Answers each check with `check(api_key, channel_id)` and records sleeps instead of sleeping.
+    /// Answers each check with `check(channel_id)` and records sleeps instead of sleeping.
     struct Fake {
         check: Box<CheckFn>,
         slept: Mutex<Vec<Duration>>,
-        calls: Mutex<Vec<(String, String)>>,
+        calls: Mutex<Vec<String>>,
     }
 
     impl Provider for Fake {
-        fn check(&self, api_key: &str, channel_id: &str, _url: &str) -> impl Future<Output = Result<Unified, YoutubeError>> + Send {
-            lock(&self.calls).push((api_key.into(), channel_id.into()));
-            std::future::ready((self.check)(api_key, channel_id))
+        fn check(&self, channel_id: &str, _url: &str) -> impl Future<Output = Result<LiveStatus, YoutubeError>> + Send {
+            lock(&self.calls).push(channel_id.into());
+            std::future::ready((self.check)(channel_id))
         }
         fn sleep(&self, d: Duration) -> impl Future<Output = ()> + Send {
             lock(&self.slept).push(d);
@@ -496,15 +475,14 @@ mod tests {
         fn channels(&self) -> Vec<Value> {
             lock(&self.store).settings.channels.clone()
         }
-        fn calls(&self) -> Vec<(String, String)> {
+        fn calls(&self) -> Vec<String> {
             lock(&self.m.provider.calls).clone()
         }
     }
 
-    fn harness(channels: Value, check: impl Fn(&str, &str) -> Result<Unified, YoutubeError> + Send + Sync + 'static) -> Harness {
+    fn harness(channels: Value, check: impl Fn(&str) -> Result<LiveStatus, YoutubeError> + Send + Sync + 'static) -> Harness {
         let dir = std::env::temp_dir().join("cn-live-monitor-test-never-saved");
         let mut s = Store::load(&dir, &[]);
-        s.settings.api_key = String::new();
         s.settings.channels = channels.as_array().cloned().unwrap_or_default();
         let store: SharedStore = Arc::new(Mutex::new(s));
         let events = Arc::new(Mutex::new(Vec::new()));
@@ -514,11 +492,11 @@ mod tests {
         Harness { m: Arc::new(LiveMonitor::new(store.clone(), fake, emit)), events, store }
     }
 
-    fn ok(status: LiveStatus) -> Result<Unified, YoutubeError> {
-        Ok(Unified { status, api_error: None })
+    fn ok(status: LiveStatus) -> Result<LiveStatus, YoutubeError> {
+        Ok(status)
     }
 
-    fn live(video_id: &str, title: &str) -> Result<Unified, YoutubeError> {
+    fn live(video_id: &str, title: &str) -> Result<LiveStatus, YoutubeError> {
         ok(LiveStatus::Live(LiveStream {
             video_id: video_id.into(),
             title: title.into(),
@@ -543,7 +521,7 @@ mod tests {
     #[test]
     fn tick_future_is_send() {
         fn assert_send<T: Send>(_: T) {}
-        let h = harness(one_channel(), |_, _| ok(LiveStatus::Offline));
+        let h = harness(one_channel(), |_| ok(LiveStatus::Offline));
         assert_send(h.m.tick(t0()));
         assert_send(h.m.check_now(true, t0()));
     }
@@ -551,7 +529,7 @@ mod tests {
     // liveMonitor.test.js 1
     #[test]
     fn new_live_stream_pops_up_and_enters_history() {
-        let h = harness(one_channel(), |_, _| live("vid999", "Championship Live Match"));
+        let h = harness(one_channel(), |_| live("vid999", "Championship Live Match"));
         let status = run(h.m.check_now(false, t0()));
         let popups = h.popups();
         assert_eq!(popups.len(), 1);
@@ -571,7 +549,7 @@ mod tests {
     // liveMonitor.test.js 1
     #[test]
     fn same_video_id_pops_up_once() {
-        let h = harness(one_channel(), |_, _| live("vid999", "Championship Live Match"));
+        let h = harness(one_channel(), |_| live("vid999", "Championship Live Match"));
         run(h.m.check_now(false, t0()));
         run(h.m.check_now(false, t0()));
         assert_eq!(h.popups().len(), 1);
@@ -580,7 +558,7 @@ mod tests {
     // liveMonitor.test.js 2
     #[test]
     fn history_mark_clicked_delete_and_clear() {
-        let h = harness(one_channel(), |_, _| live("videoA", "Stream A"));
+        let h = harness(one_channel(), |_| live("videoA", "Stream A"));
         run(h.m.check_now(false, t0()));
         assert_eq!(h.m.get_history()[0]["clicked"], false);
         h.m.mark_history_clicked("videoA");
@@ -597,7 +575,7 @@ mod tests {
     // liveMonitor.test.js 3
     #[test]
     fn no_channels_reports_not_configured() {
-        let h = harness(json!([]), |_, _| ok(LiveStatus::Offline));
+        let h = harness(json!([]), |_| ok(LiveStatus::Offline));
         let status = run(h.m.check_now(false, t0()));
         assert_eq!(status["status"], "not_configured");
         assert_eq!(status["isLive"], false);
@@ -606,17 +584,17 @@ mod tests {
 
     #[test]
     fn legacy_channel_id_is_migrated_and_checked() {
-        let h = harness(json!([]), |_, _| ok(LiveStatus::Offline));
+        let h = harness(json!([]), |_| ok(LiveStatus::Offline));
         lock(&h.store).settings.channel_id = "UCaaaaaaaaaaaaaaaaaaaaaa".into();
         let status = run(h.m.check_now(false, t0()));
         assert_eq!(status["status"], "offline");
-        assert_eq!(h.calls(), [(String::new(), "UCaaaaaaaaaaaaaaaaaaaaaa".to_string())]);
+        assert_eq!(h.calls(), ["UCaaaaaaaaaaaaaaaaaaaaaa"]);
     }
 
     // liveMonitor.test.js 3
     #[test]
     fn offline_channel_reports_offline() {
-        let h = harness(json!([{ "id": "UC123", "handle": "@offlineStreamer", "enabled": true }]), |_, _| ok(LiveStatus::Offline));
+        let h = harness(json!([{ "id": "UC123", "handle": "@offlineStreamer", "enabled": true }]), |_| ok(LiveStatus::Offline));
         let status = run(h.m.check_now(false, t0()));
         assert_eq!(status["status"], "offline");
         assert_eq!(status["isLive"], false);
@@ -626,7 +604,7 @@ mod tests {
     // liveCheckRefresh.test.js 1
     #[test]
     fn manual_check_resends_popup_for_live_channel() {
-        let h = harness(json!([{ "id": "UC123", "title": "Streamer One", "lastLiveVideoId": "newVid123" }]), |_, _| live("newVid123", "New Live Broadcast"));
+        let h = harness(json!([{ "id": "UC123", "title": "Streamer One", "lastLiveVideoId": "newVid123" }]), |_| live("newVid123", "New Live Broadcast"));
         let status = run(h.m.check_now(true, t0()));
         assert_eq!(h.popups().len(), 1);
         assert_eq!(status["isLive"], true);
@@ -636,7 +614,7 @@ mod tests {
 
     #[test]
     fn show_notifications_off_means_no_popup() {
-        let h = harness(one_channel(), |_, _| live("vid1", "Live"));
+        let h = harness(one_channel(), |_| live("vid1", "Live"));
         lock(&h.store).settings.show_notifications = false;
         run(h.m.check_now(true, t0()));
         assert!(h.popups().is_empty());
@@ -649,7 +627,7 @@ mod tests {
         let store_slot: Arc<Mutex<Option<SharedStore>>> = Arc::new(Mutex::new(None));
         let slot = store_slot.clone();
         let channels = json!([{ "id": "UC1", "title": "One" }, { "id": "UC2", "title": "Two" }, { "id": "UC3", "title": "Three" }]);
-        let h = harness(channels, move |_, id| {
+        let h = harness(channels, move |id| {
             if id == "UC1" {
                 // The user adds UC4 and removes UC3 while the sweep's request is in flight.
                 let store = lock(&slot).clone().unwrap();
@@ -664,7 +642,7 @@ mod tests {
         let ids: Vec<Value> = h.channels().iter().map(|c| c["id"].clone()).collect();
         assert_eq!(ids, [json!("UC1"), json!("UC2"), json!("UC4")]);
         assert_eq!(h.channels()[0]["isLive"], true);
-        assert!(h.calls().iter().all(|(_, id)| id != "UC3"), "a removed channel is not requested");
+        assert!(h.calls().iter().all(|id| id != "UC3"), "a removed channel is not requested");
     }
 
     #[test]
@@ -672,7 +650,7 @@ mod tests {
         let (release_tx, release_rx) = mpsc::channel::<()>();
         let (started_tx, started_rx) = mpsc::channel::<()>();
         let rx = Mutex::new(release_rx);
-        let h = harness(one_channel(), move |_, _| {
+        let h = harness(one_channel(), move |_| {
             started_tx.send(()).unwrap();
             lock(&rx).recv().unwrap();
             live("vid1", "Live")
@@ -691,7 +669,7 @@ mod tests {
     // Bug 3
     #[test]
     fn muted_channel_is_polled_without_popup() {
-        let h = harness(json!([{ "id": "UC1", "title": "Muted", "enabled": false }]), |_, _| live("vid1", "Live"));
+        let h = harness(json!([{ "id": "UC1", "title": "Muted", "enabled": false }]), |_| live("vid1", "Live"));
         let status = run(h.m.check_now(false, t0()));
         assert_eq!(h.calls().len(), 1);
         assert_eq!(status["channels"][0]["isLive"], true);
@@ -702,7 +680,7 @@ mod tests {
     // Bug 4
     #[test]
     fn live_channels_carry_channel_and_stream() {
-        let h = harness(json!([{ "id": "UC1", "title": "Channel Name", "handle": "@chan", "url": "https://www.youtube.com/@chan" }]), |_, _| live("vid1", "Stream Title"));
+        let h = harness(json!([{ "id": "UC1", "title": "Channel Name", "handle": "@chan", "url": "https://www.youtube.com/@chan" }]), |_| live("vid1", "Stream Title"));
         let status = run(h.m.check_now(false, t0()));
         let ch = &status["liveChannels"][0];
         assert_eq!(ch["title"], "Channel Name");
@@ -716,7 +694,7 @@ mod tests {
     #[test]
     fn paces_after_every_channel_even_on_error() {
         let channels = json!([{ "id": "UC1" }, { "id": "UC2" }, { "id": "UC3" }]);
-        let h = harness(channels, |_, id| if id == "UC1" { Err(YoutubeError::Timeout) } else { ok(LiveStatus::Offline) });
+        let h = harness(channels, |id| if id == "UC1" { Err(YoutubeError::Timeout) } else { ok(LiveStatus::Offline) });
         run(h.m.check_now(false, t0()));
         let slept = lock(&h.m.provider.slept).clone();
         assert_eq!(slept.len(), 2);
@@ -728,7 +706,7 @@ mod tests {
     fn throttle_pauses_sweep_until_retry_after() {
         let throttled = Arc::new(AtomicBool::new(true));
         let flag = throttled.clone();
-        let h = harness(json!([{ "id": "UC1" }, { "id": "UC2" }]), move |_, id| {
+        let h = harness(json!([{ "id": "UC1" }, { "id": "UC2" }]), move |id| {
             if id == "UC2" && flag.load(Ordering::SeqCst) {
                 return ok(LiveStatus::Throttled { retry_after: Some(Duration::from_secs(120)) });
             }
@@ -740,29 +718,14 @@ mod tests {
         run(h.m.tick(t0() + TimeDelta::seconds(119)));
         assert_eq!(h.calls().len(), 2, "still backing off");
         run(h.m.tick(t0() + TimeDelta::seconds(120)));
-        assert_eq!(h.calls().iter().map(|c| c.1.as_str()).collect::<Vec<_>>(), ["UC1", "UC2", "UC2"]);
+        assert_eq!(h.calls(), ["UC1", "UC2", "UC2"]);
         assert_eq!(h.m.get_status()["status"], "offline");
-    }
-
-    // Bug 14
-    #[test]
-    fn quota_exceeded_skips_api_until_reset() {
-        let h = harness(json!([{ "id": "UC1" }]), |key, _| {
-            Ok(Unified { status: LiveStatus::Offline, api_error: (!key.is_empty()).then_some(YoutubeError::QuotaExceeded) })
-        });
-        lock(&h.store).settings.api_key = "k".into();
-        run(h.m.check_now(false, t0()));
-        run(h.m.check_now(false, t0() + TimeDelta::hours(1)));
-        // t0 is 10:00 UTC, so the reset is 08:00 UTC the next day.
-        run(h.m.check_now(false, "2026-12-27T08:00:00Z".parse().unwrap()));
-        let keys: Vec<String> = h.calls().into_iter().map(|c| c.0).collect();
-        assert_eq!(keys, ["k", "", "k"]);
     }
 
     #[test]
     fn sweep_is_spread_across_the_interval() {
         let channels = json!([{ "id": "UC1" }, { "id": "UC2" }, { "id": "UC3" }, { "id": "UC4" }]);
-        let h = harness(channels, |_, _| ok(LiveStatus::Offline));
+        let h = harness(channels, |_| ok(LiveStatus::Offline));
         // Four channels: one due every 5 minutes.
         run(h.m.tick(t0()));
         assert_eq!(h.calls().len(), 1);
@@ -782,7 +745,7 @@ mod tests {
     #[test]
     fn upcoming_stream_reminds_once_before_start() {
         let start = t0() + TimeDelta::minutes(40);
-        let h = harness(json!([{ "id": "UC1", "title": "Channel" }]), move |_, _| {
+        let h = harness(json!([{ "id": "UC1", "title": "Channel" }]), move |_| {
             ok(LiveStatus::Upcoming(UpcomingStream { video_id: "up1".into(), title: "Big Stream".into(), start_time: start }))
         });
         run(h.m.tick(t0()));
@@ -802,7 +765,7 @@ mod tests {
     #[test]
     fn huge_reminder_minutes_does_not_panic() {
         let start = t0() + TimeDelta::minutes(40);
-        let h = harness(json!([{ "id": "UC1", "title": "Channel" }]), move |_, _| {
+        let h = harness(json!([{ "id": "UC1", "title": "Channel" }]), move |_| {
             ok(LiveStatus::Upcoming(UpcomingStream { video_id: "up1".into(), title: "Big Stream".into(), start_time: start }))
         });
         lock(&h.store).settings.match_reminder_minutes = u64::MAX;
@@ -814,7 +777,7 @@ mod tests {
     #[test]
     fn sweep_late_after_sleep_is_spread_again() {
         let channels = json!([{ "id": "UC1" }, { "id": "UC2" }, { "id": "UC3" }, { "id": "UC4" }]);
-        let h = harness(channels, |_, _| ok(LiveStatus::Offline));
+        let h = harness(channels, |_| ok(LiveStatus::Offline));
         run(h.m.tick(t0()));
         // Asleep from minute 0 to 12: UC2 and UC3 are overdue, but only one is checked now.
         run(h.m.tick(t0() + TimeDelta::minutes(12)));
@@ -824,11 +787,5 @@ mod tests {
         assert_eq!(h.calls().len(), 2);
         run(h.m.tick(t0() + TimeDelta::minutes(14) + TimeDelta::seconds(40)));
         assert_eq!(h.calls().len(), 3);
-    }
-
-    #[test]
-    fn quota_reset_is_next_0800_utc() {
-        assert_eq!(next_quota_reset("2026-12-26T07:59:59Z".parse().unwrap()), "2026-12-26T08:00:00Z".parse::<DateTime<Utc>>().unwrap());
-        assert_eq!(next_quota_reset("2026-12-26T08:00:00Z".parse().unwrap()), "2026-12-27T08:00:00Z".parse::<DateTime<Utc>>().unwrap());
     }
 }

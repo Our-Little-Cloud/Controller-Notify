@@ -132,7 +132,7 @@ Controller Notify runs unobtrusively in your system tray. Right-click the 🎮 i
 <details>
 <summary><strong>Do I need a YouTube API key?</strong></summary>
 <br>
-Nope! Controller Notify works 100% out of the box with zero setup required using our free 0-quota background monitoring engine. Providing an API key is completely optional.
+Nope! Controller Notify works 100% out of the box with zero setup required using our free 0-quota background monitoring engine. There is no API key setting at all.
 </details>
 
 <details>
@@ -152,38 +152,6 @@ Not at all! Controller Notify uses under 50MB RAM when minimized to tray and 0% 
 <br>
 All preferences and watchlists are stored locally on your PC in encrypted system app storage. No account registration or external tracking servers required.
 </details>
-
----
-
-## 🧰 Developer & Building from Source
-
-For open-source contributors and developers interested in running or building Controller Notify locally:
-
-### Prerequisites
-- Windows 10 or 11 with WebView2.
-- Node.js 20+ and the Rust stable toolchain (MSVC).
-
-The app lives in `src-tauri/` (Rust) and `src/renderer/` (the Settings and popup pages).
-
-### Quick Commands
-```bash
-# Clone the repository
-git clone https://github.com/your-repo/controller-notify.git
-cd controller-notify
-
-# Install dependencies
-npm install
-
-# Run the app in development mode (rebuilds on change)
-npm start
-
-# Run the tests
-npm test
-cd src-tauri && cargo test && cd ..
-
-# Build the Windows installer (src-tauri/target/release/bundle/nsis/)
-npm run build
-```
 
 ---
 

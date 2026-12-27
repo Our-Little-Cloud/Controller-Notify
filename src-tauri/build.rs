@@ -7,8 +7,6 @@ fn main() {
         "click_popup",
         "get_settings",
         "save_settings",
-        "test_api",
-        "resolve_channel_id",
         "close_settings",
         "minimize_settings",
         "get_history",
@@ -23,6 +21,7 @@ fn main() {
         "add_channel",
         "remove_channel",
         "toggle_channel",
+        "toggle_channel_videos",
         "import_subscriptions_csv",
         "test_notification",
         "get_football_state",
@@ -37,6 +36,9 @@ fn main() {
         "test_football_notification",
         "music_now",
         "music_control",
+        "get_new_videos",
+        "mark_new_videos_seen",
+        "clear_new_videos",
     ]);
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(manifest)).expect("tauri build script failed");
 }

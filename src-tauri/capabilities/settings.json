@@ -7,8 +7,6 @@
     "core:default",
     "allow-get-settings",
     "allow-save-settings",
-    "allow-test-api",
-    "allow-resolve-channel-id",
     "allow-close-settings",
     "allow-minimize-settings",
     "allow-get-history",
@@ -37,6 +35,10 @@
     "allow-check-football-now",
     "allow-test-football-notification",
     "allow-music-now",
-    "allow-music-control"
+    "allow-music-control",
+    "allow-toggle-channel-videos",
+    "allow-get-new-videos",
+    "allow-mark-new-videos-seen",
+    "allow-clear-new-videos"
   ]
 }

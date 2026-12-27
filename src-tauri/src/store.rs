@@ -1,8 +1,10 @@
 //! The settings and data file, `config.json`. It holds the user's API key, so never
 //! log a value from it: log key names and paths only.
 
+use crate::videos::{NewVideo, VideoChannel};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
+use std::collections::BTreeMap;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -13,7 +15,6 @@ use std::sync::{Arc, Mutex, MutexGuard};
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Settings {
-    pub api_key: String,
     pub channels: Vec<Value>,
     pub channel_id: String,
     pub channel_url: String,
@@ -40,6 +41,14 @@ pub struct Settings {
     /// Seconds. Untrusted: read it through `music_popup_ms()`.
     pub music_popup_duration: u64,
     pub music_players: MusicPlayers,
+    /// Tauri only, like the four below: new uploads from 🎬 channels (docs/new_videos_plan.md).
+    pub video_popups: bool,
+    /// Untrusted: read it through `video_check_interval()`.
+    pub video_check_minutes: u64,
+    pub new_videos: Vec<NewVideo>,
+    /// Milliseconds. Videos found after it are unseen.
+    pub new_videos_seen_at: i64,
+    pub video_channels: BTreeMap<String, VideoChannel>,
     /// Not an Electron default: readers fall back to "pink".
     #[serde(skip_serializing_if = "Option::is_none")]
     pub theme: Option<String>,
@@ -50,7 +59,6 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Settings {
-            api_key: std::env::var("YOUTUBE_API_KEY").unwrap_or_default(),
             channels: Vec::new(),
             channel_id: String::new(),
             channel_url: String::new(),
@@ -74,6 +82,11 @@ impl Default for Settings {
             music_popups: true,
             music_popup_duration: 5,
             music_players: MusicPlayers::default(),
+            video_popups: false,
+            video_check_minutes: 60,
+            new_videos: Vec::new(),
+            new_videos_seen_at: 0,
+            video_channels: BTreeMap::new(),
             theme: None,
             extra: Map::new(),
         }
@@ -86,11 +99,13 @@ impl Default for Settings {
 pub struct MusicPlayers {
     pub chrome: bool,
     pub spotify: bool,
+    /// The Apple Music Windows app.
+    pub apple: bool,
 }
 
 impl Default for MusicPlayers {
     fn default() -> Self {
-        MusicPlayers { chrome: true, spotify: true }
+        MusicPlayers { chrome: true, spotify: true, apple: true }
     }
 }
 
@@ -98,6 +113,11 @@ impl Settings {
     /// `musicPopupDuration` in milliseconds, kept between 2 and 60 seconds.
     pub fn music_popup_ms(&self) -> u64 {
         self.music_popup_duration.clamp(2, 60) * 1000
+    }
+
+    /// `videoCheckMinutes`, kept between 20 and 180 minutes.
+    pub fn video_check_interval(&self) -> chrono::TimeDelta {
+        chrono::TimeDelta::minutes(self.video_check_minutes.clamp(20, 180) as i64)
     }
 
     pub fn theme(&self) -> &str {
@@ -210,6 +230,10 @@ impl Store {
                 }
             }
             Err(e) => eprintln!("[store] cannot read {}: {e}", store.path.display()),
+        }
+        // The YouTube API key is no longer used: drop a stored one so it leaves the file.
+        if store.settings.extra.remove("apiKey").is_some() {
+            store.mark_dirty();
         }
         store
     }
@@ -357,7 +381,7 @@ mod tests {
         assert_eq!(s.music_popup_ms(), 5000);
         let mut s = Settings::default();
         s.merge(json!({"musicPlayers": {"chrome": false}, "musicPopupDuration": 0}).as_object().unwrap().clone());
-        assert_eq!(s.music_players, MusicPlayers { chrome: false, spotify: true });
+        assert_eq!(s.music_players, MusicPlayers { chrome: false, spotify: true, apple: true });
         assert_eq!(s.music_popup_ms(), 2000);
         s.music_popup_duration = u64::MAX;
         assert_eq!(s.music_popup_ms(), 60_000);

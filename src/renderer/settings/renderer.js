@@ -1,6 +1,3 @@
-const apiKeyInput = document.getElementById('apiKey');
-const channelUrlInput = document.getElementById('channelUrl');
-const channelIdInput = document.getElementById('channelId');
 const themeSelect = document.getElementById('themeSelect');
 const popupCornerSelect = document.getElementById('popupCorner');
 const autoHideDurationInput = document.getElementById('autoHideDuration');
@@ -8,12 +5,10 @@ const controllerImageInput = document.getElementById('controllerImage');
 const showNotificationsCheckbox = document.getElementById('showNotifications');
 const openInBrowserCheckbox = document.getElementById('openInBrowser');
 const launchAtStartupCheckbox = document.getElementById('launchAtStartup');
-const testApiBtn = document.getElementById('testApiBtn');
 const saveBtn = document.getElementById('saveBtn');
 const cancelBtn = document.getElementById('cancelBtn');
 const closeBtn = document.getElementById('closeBtn');
 const minimizeBtn = document.getElementById('minimizeBtn');
-const testResult = document.getElementById('testResult');
 const saveResult = document.getElementById('saveResult');
 const form = document.getElementById('settingsForm');
 
@@ -47,9 +42,6 @@ async function loadSettings() {
   try {
     const settings = await window.api.getSettings();
     
-    apiKeyInput.value = settings.apiKey || '';
-    channelUrlInput.value = settings.channelUrl || '';
-    channelIdInput.value = settings.channelId || '';
     if (themeSelect) {
       themeSelect.value = settings.theme || 'pink';
     }
@@ -85,9 +77,6 @@ if (testPopupBtn) {
       const selectedTheme = themeSelect ? themeSelect.value : 'pink';
       applyTheme(selectedTheme);
       const currentSettings = {
-        apiKey: apiKeyInput.value.trim(),
-        channelUrl: channelUrlInput.value.trim(),
-        channelId: channelIdInput.value.trim(),
         theme: selectedTheme,
         popupCorner: popupCornerSelect.value,
         autoHideDuration: Math.max(1, parseInt(autoHideDurationInput.value) || 10) * 1000,
@@ -118,9 +107,6 @@ async function autoSavePopupPreferences() {
     const selectedTheme = themeSelect ? themeSelect.value : 'pink';
     applyTheme(selectedTheme);
     const currentSettings = {
-      apiKey: apiKeyInput.value.trim(),
-      channelUrl: channelUrlInput.value.trim(),
-      channelId: channelIdInput.value.trim(),
       theme: selectedTheme,
       popupCorner: popupCornerSelect.value,
       autoHideDuration: Math.max(1, parseInt(autoHideDurationInput.value) || 10) * 1000,
@@ -197,6 +183,9 @@ subTabBtns.forEach(btn => {
     if (targetPanel) {
       targetPanel.classList.add('active');
       targetPanel.style.display = 'block';
+      if (targetSubtab === 'new-videos') {
+        openNewVideos();
+      }
       if (targetSubtab === 'add-import') {
         const newChannelInput = document.getElementById('newChannelInput');
         if (newChannelInput) {
@@ -303,6 +292,7 @@ function filterAndRenderChannels() {
     if (activeFilter === 'offline') return !c.isLive;
     if (activeFilter === 'enabled') return c.enabled !== false;
     if (activeFilter === 'muted') return c.enabled === false;
+    if (activeFilter === 'videos') return c.videos === true;
 
     return true; // 'all'
   });
@@ -387,6 +377,9 @@ function renderChannelsList(channels) {
         <button type="button" class="icon-btn open-url" title="Open Channel in Web Browser" data-action="open-url" data-url="${escapeHtml(channelUrl)}">
           🔗
         </button>
+        <button type="button" class="icon-btn ${c.videos === true ? 'active-bell' : 'videos-off'}" title="${c.videos === true ? 'New videos on' : 'New videos off'}" aria-pressed="${c.videos === true}" data-action="videos">
+          🎬
+        </button>
         <button type="button" class="icon-btn ${c.enabled !== false ? 'active-bell' : ''}" title="${c.enabled !== false ? 'Notifications Enabled' : 'Notifications Muted'}" data-action="toggle">
           ${c.enabled !== false ? '🔔' : '🔕'}
         </button>
@@ -406,7 +399,7 @@ function renderChannelsList(channels) {
     // Card click & chain icon click: open in browser
     card.addEventListener('click', (e) => {
       // If clicked toggle or delete buttons, don't open URL
-      if (e.target.closest('[data-action="toggle"]') || e.target.closest('[data-action="delete"]')) {
+      if (e.target.closest('[data-action="toggle"]') || e.target.closest('[data-action="videos"]') || e.target.closest('[data-action="delete"]')) {
         return;
       }
       if (url && window.api && typeof window.api.openExternalUrl === 'function') {
@@ -424,6 +417,21 @@ function renderChannelsList(channels) {
           await window.api.toggleChannel({ channelId: id, enabled: newEnabled });
         } catch (err) {
           console.error('Failed to toggle channel:', err);
+        } finally {
+          loadChannels();
+        }
+      });
+    }
+
+    const videosBtn = card.querySelector('[data-action="videos"]');
+    if (videosBtn) {
+      videosBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        try {
+          const channel = allChannels.find(c => String(c.id) === String(id));
+          await window.api.toggleChannelVideos({ channelId: id, videos: !(channel && channel.videos === true) });
+        } catch (err) {
+          console.error('Failed to toggle new videos:', err);
         } finally {
           loadChannels();
         }
@@ -712,16 +720,6 @@ if (refreshLiveBtn) {
   });
 }
 
-function showTestResult(message, isError = false) {
-  testResult.textContent = message;
-  testResult.className = 'test-result ' + (isError ? 'error' : 'success');
-  testResult.style.display = 'block';
-}
-
-function hideTestResult() {
-  testResult.style.display = 'none';
-}
-
 function showSaveResult(message, isError = false) {
   saveResult.textContent = message;
   saveResult.className = 'save-result ' + (isError ? 'error' : 'success');
@@ -735,73 +733,14 @@ function hideSaveResult() {
 function setLoading(loading) {
   isLoading = loading;
   saveBtn.disabled = loading;
-  testApiBtn.disabled = loading;
   saveBtn.querySelector('.btn-text').style.display = loading ? 'none' : 'inline';
   saveBtn.querySelector('.btn-loading').style.display = loading ? 'inline' : 'none';
 }
-
-testApiBtn.addEventListener('click', async () => {
-  const apiKey = apiKeyInput.value.trim();
-  const channelUrl = channelUrlInput.value.trim();
-  const channelId = channelIdInput.value.trim();
-  const targetChannel = channelUrl || channelId;
-  
-  if (!targetChannel) {
-    showTestResult('Please enter a channel URL, @handle, or ID first', true);
-    return;
-  }
-  
-  setLoading(true);
-  hideTestResult();
-  
-  try {
-    const result = await window.api.testApi({ apiKey, channelId: targetChannel, channelUrl });
-    if (result.success) {
-      if (result.channelId && !result.channelId.startsWith('http')) {
-        channelIdInput.value = result.channelId;
-      }
-      const warningText = result.warning ? ` (${result.warning})` : '';
-      const modeText = apiKey ? 'API Mode' : 'Free 0-Quota Mode';
-      showTestResult(`✅ Connected via ${modeText}!${warningText}${result.isLive ? ` — Currently LIVE: "${result.title}"` : ' — Channel is offline'}`, false);
-    } else {
-      showTestResult(`❌ Test failed: ${result.error}`, true);
-    }
-  } catch (error) {
-    showTestResult(`❌ Test failed: ${error.message}`, true);
-  } finally {
-    setLoading(false);
-  }
-});
-
-channelUrlInput.addEventListener('input', () => {
-  hideTestResult();
-});
-
-channelUrlInput.addEventListener('blur', async () => {
-  const apiKey = apiKeyInput.value.trim();
-  const channelUrl = channelUrlInput.value.trim();
-  
-  if (apiKey && channelUrl) {
-    try {
-      const result = await window.api.resolveChannelId({ apiKey, channelUrl });
-      if (result.success && result.channelId) {
-        channelIdInput.value = result.channelId;
-        showTestResult(`✅ Resolved channel ID: ${result.channelId}`, false);
-        setTimeout(hideTestResult, 3000);
-      }
-    } catch (error) {
-      console.error('Failed to resolve channel ID:', error);
-    }
-  }
-});
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   
   const settings = {
-    apiKey: apiKeyInput.value.trim(),
-    channelUrl: channelUrlInput.value.trim(),
-    channelId: channelIdInput.value.trim(),
     theme: themeSelect ? themeSelect.value : 'pink',
     popupCorner: popupCornerSelect.value,
     autoHideDuration: parseInt(autoHideDurationInput.value) * 1000,
@@ -824,10 +763,7 @@ form.addEventListener('submit', async (e) => {
   hideSaveResult();
   
   try {
-    const res = await window.api.saveSettings(settings);
-    if (res && res.channelId) {
-      channelIdInput.value = res.channelId;
-    }
+    await window.api.saveSettings(settings);
     showSaveResult('✅ Settings saved successfully!', false);
   } catch (error) {
     showSaveResult(`❌ Failed to save: ${error.message}`, true);
@@ -871,6 +807,7 @@ tabBtns.forEach(btn => {
       loadLiveStatus();
     } else if (tab === 'channels') {
       loadChannels();
+      document.querySelector('.sub-tab-btn[data-subtab="new-videos"]')?.click();
     } else if (tab === 'football') {
       loadFootballTab();
     } else if (tab === 'music') {
@@ -1774,11 +1711,12 @@ document.addEventListener('keydown', (e) => {
 });
 
 // Music tab.
-const PLAYER_NAMES = { chrome: 'Chrome', spotify: 'Spotify' };
+const PLAYER_NAMES = { chrome: 'Chrome', spotify: 'Spotify', apple: 'Apple Music' };
 const musicPopupsCheckbox = document.getElementById('musicPopups');
 const musicPopupDurationInput = document.getElementById('musicPopupDuration');
 const musicChromeCheckbox = document.getElementById('musicChrome');
 const musicSpotifyCheckbox = document.getElementById('musicSpotify');
+const musicAppleCheckbox = document.getElementById('musicApple');
 
 function renderMusicTrack(track) {
   const art = document.getElementById('musicArt');
@@ -1815,6 +1753,7 @@ async function loadMusicTab() {
     musicPopupDurationInput.value = settings.musicPopupDuration || 5;
     musicChromeCheckbox.checked = settings.musicPlayers?.chrome !== false;
     musicSpotifyCheckbox.checked = settings.musicPlayers?.spotify !== false;
+    musicAppleCheckbox.checked = settings.musicPlayers?.apple !== false;
   } catch (error) {
     console.error('Failed to load the Music tab:', error);
   }
@@ -1827,7 +1766,7 @@ async function saveMusicSettings() {
     await window.api.saveSettings({
       musicPopups: musicPopupsCheckbox.checked,
       musicPopupDuration: seconds,
-      musicPlayers: { chrome: musicChromeCheckbox.checked, spotify: musicSpotifyCheckbox.checked },
+      musicPlayers: { chrome: musicChromeCheckbox.checked, spotify: musicSpotifyCheckbox.checked, apple: musicAppleCheckbox.checked },
     });
   } catch (error) {
     console.error('Failed to save music settings:', error);
@@ -1840,10 +1779,108 @@ if (window.api) {
       window.api.musicControl(btn.dataset.action).catch((error) => console.error(`Music ${btn.dataset.action} failed:`, error));
     });
   });
-  [musicPopupsCheckbox, musicPopupDurationInput, musicChromeCheckbox, musicSpotifyCheckbox].forEach((input) => {
+  [musicPopupsCheckbox, musicPopupDurationInput, musicChromeCheckbox, musicSpotifyCheckbox, musicAppleCheckbox].forEach((input) => {
     input.addEventListener('change', saveMusicSettings);
   });
   window.api.onMusicTrack(renderMusicTrack);
+}
+
+// New Videos sub-tab and its Behavior settings.
+const newVideosList = document.getElementById('newVideosList');
+const newVideoCount = document.getElementById('newVideoCount');
+const newVideoChannelFilter = document.getElementById('newVideoChannelFilter');
+const videoPopupsCheckbox = document.getElementById('videoPopups');
+const videoCheckMinutesInput = document.getElementById('videoCheckMinutes');
+let newVideos = [];
+
+function renderNewVideos(view) {
+  newVideos = view.videos || [];
+  newVideoCount.textContent = view.unseen || 0;
+
+  const counts = new Map();
+  newVideos.forEach(v => counts.set(v.channelId, { title: v.channelTitle, n: (counts.get(v.channelId)?.n || 0) + 1 }));
+  const selected = counts.has(newVideoChannelFilter.value) ? newVideoChannelFilter.value : '';
+  const channels = [...counts].sort((a, b) => a[1].title.localeCompare(b[1].title));
+  newVideoChannelFilter.innerHTML = `<option value="">All channels (${newVideos.length})</option>`
+    + channels.map(([id, c]) => `<option value="${escapeHtml(id)}">${escapeHtml(c.title)} (${c.n})</option>`).join('');
+  newVideoChannelFilter.value = selected;
+
+  const shown = selected ? newVideos.filter(v => v.channelId === selected) : newVideos;
+  if (shown.length === 0) {
+    newVideosList.innerHTML = `
+      <div class="offline-card" style="grid-column: 1 / -1;">
+        <div class="offline-icon">🎬</div>
+        <div class="offline-title">No new videos</div>
+        <div class="offline-subtitle">Turn on 🎬 for a channel in Monitored Channels to get its new uploads here.</div>
+      </div>`;
+    return;
+  }
+  newVideosList.innerHTML = shown.map(v => `
+    <div class="live-card">
+      <div class="live-thumbnail-wrapper" data-video-id="${escapeHtml(v.videoId)}">
+        <img src="${escapeHtml(v.thumbnail)}" alt="${escapeHtml(v.title)}">
+        <div class="live-play-overlay"><div class="live-play-icon">▶</div></div>
+      </div>
+      <div class="live-stream-title">${escapeHtml(v.title)}</div>
+      <div class="live-channel-info">
+        <span class="live-channel-name">👾 ${escapeHtml(v.channelTitle)}</span>
+        <span class="live-time-meta">Published: ${formatTime(new Date(v.publishedAt).getTime())}</span>
+      </div>
+      <button type="button" class="btn btn-primary live-action-btn" data-video-id="${escapeHtml(v.videoId)}">▶ Watch Video</button>
+    </div>`).join('');
+  newVideosList.querySelectorAll('[data-video-id]').forEach(el => {
+    el.addEventListener('click', () => window.api.openStreamUrl(el.dataset.videoId));
+  });
+}
+
+async function loadNewVideos() {
+  try {
+    renderNewVideos(await window.api.getNewVideos());
+  } catch (error) {
+    console.error('Failed to load new videos:', error);
+  }
+}
+
+// Opening the sub-tab marks its videos seen, which clears the tray count.
+async function openNewVideos() {
+  try {
+    renderNewVideos(await window.api.markNewVideosSeen());
+  } catch (error) {
+    console.error('Failed to open new videos:', error);
+  }
+}
+
+async function saveVideoSettings() {
+  const minutes = Math.min(180, Math.max(20, parseInt(videoCheckMinutesInput.value, 10) || 60));
+  videoCheckMinutesInput.value = minutes;
+  try {
+    await window.api.saveSettings({ videoPopups: videoPopupsCheckbox.checked, videoCheckMinutes: minutes });
+  } catch (error) {
+    console.error('Failed to save new video settings:', error);
+  }
+}
+
+if (window.api) {
+  newVideoChannelFilter.addEventListener('change', () => renderNewVideos({ videos: newVideos, unseen: newVideoCount.textContent }));
+  document.getElementById('clearNewVideosBtn').addEventListener('click', async () => {
+    try {
+      renderNewVideos(await window.api.clearNewVideos());
+    } catch (error) {
+      console.error('Failed to clear new videos:', error);
+    }
+  });
+  [videoPopupsCheckbox, videoCheckMinutesInput].forEach((input) => input.addEventListener('change', saveVideoSettings));
+  window.api.onNewVideosUpdated((view) => {
+    // While the sub-tab is open, new arrivals count as seen.
+    const open = document.getElementById('subtab-new-videos').classList.contains('active')
+      && document.getElementById('tab-channels').classList.contains('active');
+    if (open && view.unseen > 0) openNewVideos(); else renderNewVideos(view);
+  });
+  window.api.getSettings().then((settings) => {
+    videoPopupsCheckbox.checked = settings.videoPopups === true;
+    videoCheckMinutesInput.value = settings.videoCheckMinutes || 60;
+  }).catch((error) => console.error('Failed to load new video settings:', error));
+  loadNewVideos();
 }
 
 if (window.api && typeof window.api.onSelectTab === 'function') {

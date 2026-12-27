@@ -91,11 +91,13 @@ impl MusicState {
     }
 }
 
-/// `chrome`, `spotify` (desktop or Store app) or `other`.
+/// `chrome`, `spotify` (desktop or Store app), `apple` (the Apple Music Windows app) or `other`.
 pub fn player_of(app_id: &str) -> &'static str {
     let id = app_id.to_ascii_lowercase();
     if id.contains("spotify") {
         "spotify"
+    } else if id.contains("applemusic") {
+        "apple"
     } else if id.contains("chrome") {
         "chrome"
     } else {
@@ -108,6 +110,7 @@ pub fn popup_wanted(s: &Settings, player: &str, foreground_exe: Option<&str>) ->
     let (ticked, exe) = match player {
         "chrome" => (s.music_players.chrome, "chrome.exe"),
         "spotify" => (s.music_players.spotify, "spotify.exe"),
+        "apple" => (s.music_players.apple, "AppleMusic.exe"),
         _ => return false,
     };
     s.show_notifications && s.music_popups && ticked && !foreground_exe.is_some_and(|f| f.eq_ignore_ascii_case(exe))
@@ -350,6 +353,8 @@ mod tests {
         assert_eq!(player_of("Spotify.exe"), "spotify");
         assert_eq!(player_of("SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify"), "spotify");
         assert_eq!(player_of("Chrome"), "chrome");
+        assert_eq!(player_of("AppleInc.AppleMusicWin_nzyj5cx40ttqa!App"), "apple");
+        assert_eq!(player_of("AppleMusic.exe"), "apple");
         assert_eq!(player_of("Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic"), "other");
         assert_eq!(player_of(""), "other");
     }
@@ -369,6 +374,8 @@ mod tests {
         let on = Settings::default();
         assert!(popup_wanted(&on, "spotify", Some("Code.exe")));
         assert!(popup_wanted(&on, "chrome", None));
+        assert!(popup_wanted(&on, "apple", Some("chrome.exe")));
+        assert!(!popup_wanted(&on, "apple", Some("AppleMusic.exe")), "Apple Music in front");
         assert!(!popup_wanted(&on, "other", None), "only listed players");
 
         let off = Settings { music_popups: false, ..Settings::default() };

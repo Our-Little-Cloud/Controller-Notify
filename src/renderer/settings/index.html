@@ -39,9 +39,9 @@
           <h2 class="section-title">⚙️ Behavior</h2>
           <div class="form-group checkbox-group">
             <label class="checkbox-label">
-              <input type="checkbox" id="showNotifications">
+              <input type="checkbox" id="launchAtStartup">
               <span class="checkmark"></span>
-              Show popup notification when stream goes live
+              Launch at Windows startup
             </label>
           </div>
           <div class="form-group checkbox-group">
@@ -53,9 +53,9 @@
           </div>
           <div class="form-group checkbox-group">
             <label class="checkbox-label">
-              <input type="checkbox" id="launchAtStartup">
+              <input type="checkbox" id="showNotifications">
               <span class="checkmark"></span>
-              Launch at Windows startup
+              Show popup notification when stream goes live
             </label>
           </div>
           <div class="form-group checkbox-group">
@@ -64,6 +64,17 @@
               <span class="checkmark"></span>
               Show Football features (match notifications &amp; schedule)
             </label>
+          </div>
+          <div class="form-group checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="videoPopups">
+              <span class="checkmark"></span>
+              Show popup for new videos (channels with 🎬 on, published in the last 24 h)
+            </label>
+          </div>
+          <div class="form-group">
+            <label for="videoCheckMinutes">Check new videos every (minutes)</label>
+            <input type="number" id="videoCheckMinutes" min="20" max="180" step="5">
           </div>
         </div>
 
@@ -104,26 +115,6 @@
           </div>
         </div>
 
-        <div class="section">
-          <h2 class="section-title">🔑 YouTube API (Optional)</h2>
-          <div class="form-group">
-            <label for="apiKey">API Key (Optional)</label>
-            <input type="password" id="apiKey" placeholder="Leave empty for free 0-quota monitoring" autocomplete="off">
-            <span class="help-text">Optional. Free live monitoring works automatically without an API key!</span>
-          </div>
-          <div class="form-group">
-            <label for="channelUrl">Default Channel URL or @Handle</label>
-            <input type="text" id="channelUrl" placeholder="https://youtube.com/@VanTung or @VanTung" autocomplete="off">
-            <span class="help-text">Supports channel URL, @handle, or channel ID</span>
-          </div>
-          <div class="form-group">
-            <label for="channelId">Channel ID (auto-filled)</label>
-            <input type="text" id="channelId" readonly placeholder="Will be resolved from URL">
-          </div>
-          <button type="button" class="btn btn-secondary" id="testApiBtn">🧪 Test Connection</button>
-          <div id="testResult" class="test-result" style="display: none;"></div>
-        </div>
-
         <div class="form-actions">
           <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
           <button type="submit" class="btn btn-primary" id="saveBtn">
@@ -138,7 +129,10 @@
     <div class="tab-panel" id="tab-channels" role="tabpanel" aria-hidden="true">
       <!-- Sub-Tabs Bar -->
       <div class="sub-tabs-bar" role="tablist">
-        <button type="button" class="sub-tab-btn active" data-subtab="monitored" role="tab" aria-selected="true">
+        <button type="button" class="sub-tab-btn active" data-subtab="new-videos" role="tab" aria-selected="true">
+          🎬 New Videos (<span id="newVideoCount">0</span>)
+        </button>
+        <button type="button" class="sub-tab-btn" data-subtab="monitored" role="tab" aria-selected="false">
           📋 Monitored Channels (<span id="channelCount">0</span>)
         </button>
         <button type="button" class="sub-tab-btn" data-subtab="add-import" role="tab" aria-selected="false">
@@ -146,8 +140,19 @@
         </button>
       </div>
 
-      <!-- Sub-Tab 1: Monitored Channels -->
-      <div class="sub-tab-panel active" id="subtab-monitored" role="tabpanel">
+      <!-- Sub-Tab: New Videos -->
+      <div class="sub-tab-panel active" id="subtab-new-videos" role="tabpanel">
+        <div class="section">
+          <div class="monitored-header">
+            <select id="newVideoChannelFilter" aria-label="Filter by channel"></select>
+            <button type="button" class="btn btn-secondary btn-sm" id="clearNewVideosBtn">🗑️ Clear</button>
+          </div>
+          <div id="newVideosList" class="live-grid"></div>
+        </div>
+      </div>
+
+      <!-- Sub-Tab: Monitored Channels -->
+      <div class="sub-tab-panel" id="subtab-monitored" role="tabpanel" style="display: none;">
         <div class="section">
           <div class="monitored-header">
             <h2 class="section-title" style="margin-bottom: 0;">📋 Monitored Watchlist</h2>
@@ -166,6 +171,7 @@
               <button type="button" class="filter-pill" data-filter="offline">💤 Offline</button>
               <button type="button" class="filter-pill" data-filter="enabled">🔔 Enabled</button>
               <button type="button" class="filter-pill" data-filter="muted">🔕 Muted</button>
+              <button type="button" class="filter-pill" data-filter="videos">🎬 Videos</button>
             </div>
           </div>
           <div id="filterStatusText" class="filter-status-text" style="display: none;"></div>
@@ -359,6 +365,13 @@
             Spotify
           </label>
         </div>
+        <div class="form-group checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="musicApple">
+            <span class="checkmark"></span>
+            Apple Music (Windows app)
+          </label>
+        </div>
       </div>
     </div>
 
@@ -400,37 +413,6 @@
             <div class="guide-step">
               <div class="step-badge">4</div>
               <div class="step-desc">Click <strong>"Next step"</strong> ➔ <strong>"Create export"</strong>, download the <code>.zip</code>, and drag <code>subscriptions.csv</code> into the <strong>👥 Channels</strong> tab!</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Section 2: Optional API Key -->
-        <div class="guide-card">
-          <div class="guide-card-header">
-            <h2 class="guide-card-title">🔑 YouTube API Key (Optional)</h2>
-            <button type="button" class="btn btn-secondary btn-sm external-link-btn" data-url="https://console.cloud.google.com/">
-              🔗 Open Cloud Console
-            </button>
-          </div>
-          <div class="guide-free-badge">✨ Optional! Controller Notify works 100% free without any API key.</div>
-          <p class="guide-card-subtitle">If you wish to configure your own Google Cloud API quota:</p>
-          
-          <div class="guide-steps">
-            <div class="guide-step">
-              <div class="step-badge">1</div>
-              <div class="step-desc">Go to <strong>console.cloud.google.com</strong> and create a new project.</div>
-            </div>
-            <div class="guide-step">
-              <div class="step-badge">2</div>
-              <div class="step-desc">In the search bar, look for <strong>"YouTube Data API v3"</strong> and click <strong>Enable</strong>.</div>
-            </div>
-            <div class="guide-step">
-              <div class="step-badge">3</div>
-              <div class="step-desc">Go to <strong>APIs & Services ➔ Credentials</strong> and click <strong>"Create Credentials" ➔ "API key"</strong>.</div>
-            </div>
-            <div class="guide-step">
-              <div class="step-badge">4</div>
-              <div class="step-desc">Copy your API key and paste it into the <strong>⚙️ General</strong> tab.</div>
             </div>
           </div>
         </div>

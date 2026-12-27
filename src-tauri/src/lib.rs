@@ -9,10 +9,11 @@ mod media;
 mod placement;
 mod popup;
 mod store;
+mod videos;
 mod youtube;
 
 use chrono::{Local, Utc};
-use commands::{Football, Live};
+use commands::{Football, Live, Videos};
 use events::{Emit, Event};
 use football::espn::Espn;
 use football::monitor::FootballMonitor;
@@ -25,6 +26,7 @@ use tauri::image::Image;
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, RunEvent, Wry};
+use videos::VideoMonitor;
 use tokio::time::MissedTickBehavior;
 
 const TRAY: &str = "main";
@@ -37,6 +39,11 @@ const AUTOSTART_ARG: &str = "--autostart";
 fn spawn_open_settings(app: &AppHandle) {
     let app = app.clone();
     tauri::async_runtime::spawn(async move { commands::open_settings(&app, None) });
+}
+
+fn spawn_open_tab(app: &AppHandle, tab: &'static str) {
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move { commands::open_settings(&app, Some(tab)) });
 }
 
 /// Applies `launchAtStartup`, then deletes Electron's startup entry so the app never starts
@@ -76,6 +83,7 @@ fn emitter(app: AppHandle) -> Emit {
             Event::MusicTrack(track) => return commands::emit_to_settings(&app, "music-track", track),
             Event::LiveStatus(s) => ("live-status-updated", s),
             Event::FootballStatus(s) => ("football-status-updated", s),
+            Event::NewVideos(v) => ("new-videos-updated", v),
         };
         commands::emit_to_settings(&app, name, status);
         // Off the monitor's call stack, so it never waits on a lock the monitor holds.
@@ -84,11 +92,12 @@ fn emitter(app: AppHandle) -> Emit {
     })
 }
 
-/// One scheduler ticks both monitors, each in its own task so a long sweep never delays the
-/// other; each drops a tick that overlaps its running one. A flusher writes monitor changes to disk.
+/// One scheduler ticks the monitors, each in its own task so a long sweep never delays another;
+/// each drops a tick that overlaps its running one. A flusher writes monitor changes to disk.
 fn start_background(app: &AppHandle, store: SharedStore) {
     let live = app.state::<Live>().inner().clone();
     let football = app.state::<Football>().inner().clone();
+    let videos = app.state::<Videos>().inner().clone();
     let flush_store = store.clone();
     tauri::async_runtime::spawn(async move {
         let mut interval = tokio::time::interval(TICK);
@@ -104,6 +113,8 @@ fn start_background(app: &AppHandle, store: SharedStore) {
             last = Utc::now();
             let live = live.clone();
             tauri::async_runtime::spawn(async move { live.tick(Utc::now()).await });
+            let videos = videos.clone();
+            tauri::async_runtime::spawn(async move { videos.tick(Utc::now()).await });
             if lock(&store).settings.football_enabled {
                 let football = football.clone();
                 tauri::async_runtime::spawn(async move { football.tick(Utc::now()).await });
@@ -148,19 +159,39 @@ fn tray_tooltip(live: &Value, football: Option<&Value>, channels: &[Value]) -> S
     }
 }
 
-/// Sets the tray icon and tooltip from both monitors' status.
+/// The menu's count lines: unseen new videos and channels live now.
+struct TrayCounts {
+    videos: MenuItem<Wry>,
+    live: MenuItem<Wry>,
+}
+
+fn count_label(n: usize, one: &str, many: &str) -> String {
+    format!("{n} {}", if n == 1 { one } else { many })
+}
+
+/// Sets the tray icon, tooltip and count lines from the monitors' status.
 pub fn refresh_tray(app: &AppHandle) {
     let (Some(tray), Some(live), Some(football)) = (app.tray_by_id(TRAY), app.try_state::<Live>(), app.try_state::<Football>()) else {
         return;
     };
     let status = live.get_status();
-    let tooltip = {
+    let (tooltip, unseen) = {
         let store = lock(app.state::<SharedStore>().inner());
         let s = &store.settings;
         // Lock order: store, then the monitor.
         let fb = s.football_enabled.then(|| football.status(s));
-        tray_tooltip(&status, fb.as_ref(), &s.channels)
+        (tray_tooltip(&status, fb.as_ref(), &s.channels), videos::unseen(s))
     };
+    if let Some(counts) = app.try_state::<TrayCounts>() {
+        let live_n = status["liveChannels"].as_array().map_or(0, Vec::len);
+        let set = counts
+            .videos
+            .set_text(format!("🎬 {}", count_label(unseen, "new video", "new videos")))
+            .and_then(|_| counts.live.set_text(format!("🔴 {} live now", live_n)));
+        if let Err(e) = set {
+            eprintln!("[tray] failed to update the counts: {e:?}");
+        }
+    }
     let icon: &[u8] = if status["isLive"] == true {
         include_bytes!("../../assets/tray-icon-live.png")
     } else {
@@ -192,8 +223,10 @@ fn toggle_notifications(app: &AppHandle) {
     commands::emit_to_settings(app, "notification-setting-changed", on);
 }
 
-/// Electron's tray Check Now: a manual check, and a popup when nobody is live.
+/// Electron's tray Check Now: a manual check, and a popup when nobody is live. Also checks new videos.
 fn check_now(app: &AppHandle) {
+    let videos = app.state::<Videos>().inner().clone();
+    tauri::async_runtime::spawn(async move { videos.check_now(Utc::now()).await });
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         let live = app.state::<Live>().inner().clone();
@@ -209,9 +242,17 @@ fn check_now(app: &AppHandle) {
 fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     let show = lock(app.state::<SharedStore>().inner()).settings.show_notifications;
     let notifications = CheckMenuItem::with_id(app, "notifications", "Show Notifications", true, show, None::<&str>)?;
+    // refresh_tray fills in the counts.
+    let counts = TrayCounts {
+        videos: MenuItem::with_id(app, "videos", "🎬 0 new videos", true, None::<&str>)?,
+        live: MenuItem::with_id(app, "live", "🔴 0 live now", true, None::<&str>)?,
+    };
     let menu = Menu::with_items(
         app,
         &[
+            &counts.videos,
+            &counts.live,
+            &PredefinedMenuItem::separator(app)?,
             &MenuItem::with_id(app, "check", "Check Now", true, None::<&str>)?,
             &PredefinedMenuItem::separator(app)?,
             &notifications,
@@ -221,6 +262,7 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
         ],
     )?;
     app.manage(notifications);
+    app.manage(counts);
     TrayIconBuilder::with_id(TRAY)
         .icon(Image::from_bytes(include_bytes!("../../assets/tray-icon.png"))?)
         .menu(&menu)
@@ -232,6 +274,8 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
             _ => {}
         })
         .on_menu_event(|app, event| match event.id.as_ref() {
+            "videos" => spawn_open_tab(app, "channels"),
+            "live" => spawn_open_tab(app, "live"),
             "check" => check_now(app),
             "notifications" => toggle_notifications(app),
             "settings" => spawn_open_settings(app),
@@ -255,8 +299,6 @@ pub fn run() {
             popup::click_popup,
             commands::get_settings,
             commands::save_settings,
-            commands::test_api,
-            commands::resolve_channel_id,
             commands::close_settings,
             commands::minimize_settings,
             commands::get_history,
@@ -271,6 +313,7 @@ pub fn run() {
             commands::add_channel,
             commands::remove_channel,
             commands::toggle_channel,
+            commands::toggle_channel_videos,
             commands::import_subscriptions_csv,
             commands::test_notification,
             commands::get_football_state,
@@ -285,6 +328,9 @@ pub fn run() {
             commands::test_football_notification,
             commands::music_now,
             commands::music_control,
+            commands::get_new_videos,
+            commands::mark_new_videos_seen,
+            commands::clear_new_videos,
         ])
         .setup(|app| {
             let dir = app.path().app_config_dir()?;
@@ -293,6 +339,7 @@ pub fn run() {
             let emit = emitter(app.handle().clone());
             app.manage::<Live>(Arc::new(LiveMonitor::new(store.clone(), YouTube, emit.clone())));
             app.manage::<Football>(Arc::new(FootballMonitor::new(Espn, store.clone(), emit.clone())));
+            app.manage::<Videos>(Arc::new(VideoMonitor::new(store.clone(), emit.clone())));
             let music = media::Music::default();
             app.manage(music.clone());
             media::start(store.clone(), music, emit);

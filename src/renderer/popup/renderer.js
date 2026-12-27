@@ -36,7 +36,8 @@ window.popupApi.onStreamData((data) => {
   if (data.videoId) currentVideoId = data.videoId;
   if (data.title) streamTitle.textContent = data.title;
   if (data.channelTitle) channelName.textContent = data.channelTitle;
-  
+  if (data.type === 'video') liveBadge.textContent = '🎬 NEW VIDEO';
+
   // The app fills in the stored image (possibly empty); music popups send it empty so the art shows.
   const customImage = data.controllerImage;
   setPopupImage(customImage || data.thumbnail, customImage ? 'Custom controller' : 'Stream thumbnail');

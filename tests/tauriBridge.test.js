@@ -12,8 +12,6 @@ const settle = () => new Promise((resolve) => setImmediate(resolve));
 const REQUESTS = [
   ['getSettings', 'get_settings'],
   ['saveSettings', 'save_settings', 'settings'],
-  ['testApi', 'test_api', 'params'],
-  ['resolveChannelId', 'resolve_channel_id', 'params'],
   ['getHistory', 'get_history'],
   ['clearHistory', 'clear_history'],
   ['deleteHistoryItem', 'delete_history_item', 'item'],
@@ -24,6 +22,7 @@ const REQUESTS = [
   ['addChannel', 'add_channel', 'channelInput'],
   ['removeChannel', 'remove_channel', 'channelId'],
   ['toggleChannel', 'toggle_channel', 'params'],
+  ['toggleChannelVideos', 'toggle_channel_videos', 'params'],
   ['importSubscriptionsCsv', 'import_subscriptions_csv', 'csvContent'],
   ['testNotification', 'test_notification', 'params'],
   ['getFootballState', 'get_football_state'],
@@ -38,6 +37,9 @@ const REQUESTS = [
   ['testFootballNotification', 'test_football_notification'],
   ['musicNow', 'music_now'],
   ['musicControl', 'music_control', 'action'],
+  ['getNewVideos', 'get_new_videos'],
+  ['markNewVideosSeen', 'mark_new_videos_seen'],
+  ['clearNewVideos', 'clear_new_videos'],
 ];
 
 // [method, arguments passed in, expected invoke arguments]
@@ -59,6 +61,7 @@ const LISTENERS = [
   ['onFootballStatusUpdated', 'football-status-updated'],
   ['onSelectTab', 'select-tab'],
   ['onMusicTrack', 'music-track'],
+  ['onNewVideosUpdated', 'new-videos-updated'],
 ];
 
 function load({ invoke, listen, window = {}, tauri = true } = {}) {
@@ -87,8 +90,8 @@ function load({ invoke, listen, window = {}, tauri = true } = {}) {
 }
 
 describe('tauri-bridge', () => {
-  it('exposes 41 settings methods', () => {
-    assert.equal(Object.keys(load().window.api).length, 41);
+  it('exposes 44 settings methods', () => {
+    assert.equal(Object.keys(load().window.api).length, 44);
   });
 
   it('covers every window.api method in the tables below', () => {

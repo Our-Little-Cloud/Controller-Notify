@@ -435,7 +435,8 @@ body {
 }
 
 .form-group input,
-.form-group select {
+.form-group select,
+#newVideoChannelFilter {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--input-border);
@@ -448,11 +449,18 @@ body {
 }
 
 .form-group input:focus,
-.form-group select:focus {
+.form-group select:focus,
+#newVideoChannelFilter:focus {
   outline: none;
   border-color: var(--input-focus-border);
   box-shadow: 0 0 0 3px rgba(233, 30, 99, 0.15);
   background: var(--section-bg);
+}
+
+#newVideoChannelFilter {
+  width: auto;
+  min-width: 220px;
+  cursor: pointer;
 }
 
 .form-group input[readonly] {
@@ -1453,6 +1461,24 @@ body {
 
 .icon-btn.active-bell {
   color: var(--text-accent);
+}
+
+/* 🎬 off: the same icon with a red cross over it, like 🔔 / 🔕. */
+.icon-btn.videos-off {
+  position: relative;
+}
+
+.icon-btn.videos-off::after {
+  content: '✕';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #e53935;
+  font-size: 18px;
+  font-weight: 900;
+  pointer-events: none;
 }
 
 .badge-live-mini {

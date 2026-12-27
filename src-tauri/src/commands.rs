@@ -10,7 +10,7 @@ use crate::live_monitor::{LiveMonitor, YouTube};
 use crate::media::{Music, Track};
 use crate::popup;
 use crate::store::{lock, Settings, SharedStore, Store};
-use crate::youtube::{self, LiveStatus, YoutubeError};
+use crate::videos::{self, VideoMonitor};
 use chrono::Utc;
 use serde_json::{json, Map, Value};
 use std::collections::HashMap;
@@ -22,6 +22,7 @@ use tauri_plugin_autostart::ManagerExt;
 
 pub type Live = Arc<LiveMonitor<YouTube>>;
 pub type Football = Arc<FootballMonitor<Espn>>;
+pub type Videos = Arc<VideoMonitor>;
 
 const SETTINGS: &str = "settings";
 /// Loads YouTube, so it has no capability and can call no command.
@@ -106,35 +107,15 @@ pub fn get_settings(app: AppHandle) -> Value {
     Value::Object(store(&app).settings.to_map())
 }
 
-/// Merges a partial patch of known keys. Resolves a changed `channelUrl` to its id, and
-/// re-checks channels only when the patch changes `apiKey` or `channelId` (bug 9).
+/// Merges a partial patch of known keys.
 #[tauri::command]
 pub async fn save_settings(app: AppHandle, settings: Value) -> Result<Value, String> {
     let Value::Object(mut patch) = settings else {
         return Err("save_settings: settings must be an object".into());
     };
     retain_known_keys(&mut patch);
-    let (old_key, old_id, old_url) = {
-        let s = &store(&app).settings;
-        (s.api_key.clone(), s.channel_id.clone(), s.channel_url.clone())
-    };
-    let text = |patch: &Map<String, Value>, key: &str| patch.get(key).and_then(Value::as_str).unwrap_or("").to_string();
-    let url = text(&patch, "channelUrl");
-    if !url.is_empty() && (url != old_url || text(&patch, "channelId").is_empty()) {
-        let key = Some(text(&patch, "apiKey")).filter(|k| !k.is_empty()).unwrap_or_else(|| old_key.clone());
-        // On failure Electron keeps the given or stored channelId.
-        match youtube::get_channel_id_from_url(&key, &url).await {
-            Ok(id) => {
-                patch.insert("channelId".into(), id.into());
-            }
-            Err(e) => eprintln!("[settings] keeping the channelId, channelUrl did not resolve: {e}"),
-        }
-    }
-    let recheck = needs_recheck(&patch, &old_key, &old_id);
     let notifications = patch.get("showNotifications").and_then(Value::as_bool);
     let launch_at_startup = patch.get("launchAtStartup").and_then(Value::as_bool);
-    // Electron echoes the patch's channelId, not the stored one.
-    let channel_id = patch.get("channelId").cloned().unwrap_or(Value::Null);
     {
         let mut s = store(&app);
         s.settings.merge(patch);
@@ -146,10 +127,7 @@ pub async fn save_settings(app: AppHandle, settings: Value) -> Result<Value, Str
     if let Some(on) = notifications {
         crate::set_tray_notifications(&app, on);
     }
-    if recheck {
-        spawn_live_check(&app);
-    }
-    Ok(json!({ "success": true, "channelId": channel_id }))
+    Ok(json!({ "success": true }))
 }
 
 /// Drops keys the store doesn't know, so a stray renderer key never lands in config.json.
@@ -164,71 +142,8 @@ fn retain_known_keys(patch: &mut Map<String, Value>) {
     });
 }
 
-/// Bug 9: only a patch that changes `apiKey` or `channelId` re-checks the channels.
-fn needs_recheck(patch: &Map<String, Value>, old_key: &str, old_id: &str) -> bool {
-    let changed = |key: &str, old: &str| patch.get(key).is_some_and(|v| v.as_str() != Some(old));
-    changed("apiKey", old_key) || changed("channelId", old_id)
-}
-
-fn param(params: &Value, key: &str) -> String {
-    params[key].as_str().unwrap_or("").trim().to_string()
-}
-
-fn test_result(status: &LiveStatus, channel_id: &str, warning: Option<&str>) -> Value {
-    let (is_live, title) = match status {
-        LiveStatus::Live(s) => (true, json!(s.title)),
-        _ => (false, Value::Null),
-    };
-    let mut result = json!({ "success": true, "isLive": is_live, "title": title, "channelId": channel_id });
-    if let Some(w) = warning {
-        result["warning"] = w.into();
-    }
-    result
-}
-
 fn failure(e: impl std::fmt::Display) -> Value {
     json!({ "success": false, "error": e.to_string() })
-}
-
-/// Checks one channel with the API key, falling back to the free probe when the API fails.
-#[tauri::command]
-pub async fn test_api(params: Value) -> Value {
-    let api_key = param(&params, "apiKey");
-    let input = Some(param(&params, "channelUrl")).filter(|s| !s.is_empty()).unwrap_or_else(|| param(&params, "channelId"));
-    if input.is_empty() {
-        return failure("Channel URL, handle, or ID is required");
-    }
-    if !api_key.is_empty() {
-        let id = youtube::get_channel_id_from_url(&api_key, &input).await.unwrap_or_else(|e| {
-            eprintln!("[settings] test: channel did not resolve, trying it as an id: {e}");
-            input.clone()
-        });
-        let api_error = match youtube::check_live_status(&api_key, &id).await {
-            Ok(status) => return test_result(&status, &id, None),
-            Err(e) => e,
-        };
-        let limited = matches!(api_error, YoutubeError::QuotaExceeded | YoutubeError::Api { status: 403 | 429, .. });
-        let warning = limited.then_some("API key rate-limited (429) — Connected via Free Mode!");
-        return match youtube::check_free(&input).await {
-            Ok(status) => test_result(&status, &input, warning),
-            Err(e) => {
-                eprintln!("[settings] test: the free probe failed too: {e}");
-                failure(api_error)
-            }
-        };
-    }
-    match youtube::check_free(&input).await {
-        Ok(status) => test_result(&status, &input, None),
-        Err(e) => failure(e),
-    }
-}
-
-#[tauri::command]
-pub async fn resolve_channel_id(params: Value) -> Value {
-    match youtube::get_channel_id_from_url(&param(&params, "apiKey"), &param(&params, "channelUrl")).await {
-        Ok(id) => json!({ "success": true, "channelId": id }),
-        Err(e) => failure(e),
-    }
 }
 
 #[tauri::command]
@@ -289,17 +204,9 @@ pub async fn add_channel(app: AppHandle, channel_input: Value) -> Value {
     let Some(input) = channel_input.as_str().map(str::trim) else {
         return failure("Channel handle or URL is required");
     };
-    let api_key = store(&app).settings.api_key.clone();
-    let mut id = input.to_string();
-    if !api_key.is_empty() {
-        match youtube::get_channel_id_from_url(&api_key, input).await {
-            Ok(resolved) => id = resolved,
-            Err(e) => eprintln!("[channels] adding unresolved, the live check resolves it later: {e}"),
-        }
-    }
     // JS: input.replace(/^.*[@/]/, '')
     let title = input.rsplit(['@', '/']).next().unwrap_or(input);
-    let channel = json!({ "id": id, "url": input, "title": title });
+    let channel = json!({ "id": input, "url": input, "title": title });
     match update_channels(&app, |current| channels::add_channel_to_list(current, &channel)) {
         Ok(updated) => json!({ "success": true, "channels": updated }),
         Err(e) => failure(e),
@@ -309,6 +216,14 @@ pub async fn add_channel(app: AppHandle, channel_input: Value) -> Value {
 #[tauri::command]
 pub fn remove_channel(app: AppHandle, channel_id: String) -> Value {
     let updated = update_channels(&app, |current| Ok(channels::remove_channel_from_list(current, &channel_id)));
+    let view = {
+        let mut s = store(&app);
+        if videos::prune(&mut s.settings) {
+            save(&mut s);
+        }
+        videos::view(&s.settings)
+    };
+    emit_to_settings(&app, "new-videos-updated", view);
     crate::refresh_tray(&app);
     json!({ "success": true, "channels": updated.unwrap_or_default() })
 }
@@ -318,6 +233,31 @@ pub fn toggle_channel(app: AppHandle, params: Value) -> Value {
     let id = params["channelId"].as_str().unwrap_or("");
     let updated = update_channels(&app, |current| Ok(channels::toggle_channel_enabled(current, id, params["enabled"].as_bool())));
     json!({ "success": true, "channels": updated.unwrap_or_default() })
+}
+
+/// Turns a channel's 🎬 on or off. Off drops its videos at once; on checks right away, so the
+/// tab fills without waiting for the next check.
+#[tauri::command]
+pub fn toggle_channel_videos(app: AppHandle, params: Value) -> Value {
+    let id = params["channelId"].as_str().unwrap_or("");
+    let on = params["videos"].as_bool().unwrap_or(false);
+    let (channels, view) = {
+        let mut s = store(&app);
+        let Some(ch) = s.settings.channels.iter_mut().find(|c| c["id"] == id).and_then(Value::as_object_mut) else {
+            return failure("Channel not found");
+        };
+        ch.insert("videos".into(), on.into());
+        videos::prune(&mut s.settings);
+        save(&mut s);
+        (s.settings.channels.clone(), videos::view(&s.settings))
+    };
+    emit_to_settings(&app, "new-videos-updated", view);
+    crate::refresh_tray(&app);
+    if on {
+        let videos = app.state::<Videos>().inner().clone();
+        tauri::async_runtime::spawn(async move { videos.check_now(Utc::now()).await });
+    }
+    json!({ "success": true, "channels": channels })
 }
 
 #[tauri::command]
@@ -484,6 +424,38 @@ pub fn mark_history_clicked(app: AppHandle, video_id: String) -> Value {
     live(&app).mark_history_clicked(&video_id);
     save(&mut store(&app));
     json!({ "success": true })
+}
+
+// --- New Videos --------------------------------------------------------------
+
+#[tauri::command]
+pub fn get_new_videos(app: AppHandle) -> Value {
+    videos::view(&store(&app).settings)
+}
+
+/// The New Videos tab was opened: its videos are no longer unseen.
+#[tauri::command]
+pub fn mark_new_videos_seen(app: AppHandle) -> Value {
+    let view = {
+        let mut s = store(&app);
+        s.settings.new_videos_seen_at = Utc::now().timestamp_millis();
+        save(&mut s);
+        videos::view(&s.settings)
+    };
+    crate::refresh_tray(&app);
+    view
+}
+
+#[tauri::command]
+pub fn clear_new_videos(app: AppHandle) -> Value {
+    let view = {
+        let mut s = store(&app);
+        s.settings.new_videos.clear();
+        save(&mut s);
+        videos::view(&s.settings)
+    };
+    crate::refresh_tray(&app);
+    view
 }
 
 // --- Popups ------------------------------------------------------------------
@@ -780,14 +752,5 @@ mod tests {
         s.merge(patch);
         assert_eq!((s.auto_hide_duration, s.theme.as_deref(), s.channel_id.as_str()), (5000, Some("blue"), "UC1"));
         assert!(!s.extra.contains_key("bogus"));
-    }
-
-    #[test]
-    fn only_a_changed_api_key_or_channel_id_rechecks() {
-        let patch = |v: Value| v.as_object().unwrap().clone();
-        assert!(!needs_recheck(&patch(json!({ "autoHideDuration": 1 })), "k", "UC1"));
-        assert!(!needs_recheck(&patch(json!({ "apiKey": "k", "channelId": "UC1" })), "k", "UC1"));
-        assert!(needs_recheck(&patch(json!({ "apiKey": "k2" })), "k", "UC1"));
-        assert!(needs_recheck(&patch(json!({ "channelId": "UC2" })), "k", "UC1"));
     }
 }

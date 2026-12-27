@@ -1,16 +1,12 @@
 //! Ported from src/main/youtube.js (Phases 3-4).
 //!
-//! Parsing is pure (`live_url`, `parse_live_page`, `throttle_status`, `parse_search_response`,
-//! `parse_api_error`, `channel_lookups`) and tested from fixtures; the `async fn`s only do I/O.
-//! Never log an API key: reqwest errors are logged `without_url()`, and URLs through `redact_key`.
+//! Parsing is pure (`live_url`, `parse_live_page`, `throttle_status`) and tested from fixtures;
+//! the `async fn`s only do I/O. Live checks use the free `/live` probe only: no API key.
 
 use crate::http;
 use chrono::{DateTime, TimeZone, Utc};
-use serde_json::Value;
 use std::fmt;
 use std::time::Duration;
-
-const YOUTUBE_API_BASE: &str = "https://www.googleapis.com/youtube/v3";
 
 // ---------- Phase 3: string helpers ----------
 
@@ -134,25 +130,16 @@ pub enum LiveStatus {
 pub enum YoutubeError {
     /// A required argument was empty; carries the JS error message.
     MissingInput(&'static str),
-    /// The API's daily quota is spent (bug 14: skip the API until the reset).
-    QuotaExceeded,
-    /// Any other API error, with Google's `reason` and `message`.
-    Api { status: u16, reason: String, message: String },
     Timeout,
     Network(String),
-    /// `getChannelIdFromUrl` found no channel.
-    Unresolved,
 }
 
 impl fmt::Display for YoutubeError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::MissingInput(msg) => f.write_str(msg),
-            Self::QuotaExceeded => f.write_str("YouTube API quota exceeded"),
-            Self::Api { status, reason, message } => write!(f, "YouTube API error {status} ({reason}): {message}"),
             Self::Timeout => f.write_str("Request timeout"),
             Self::Network(msg) => write!(f, "Network error: {msg}"),
-            Self::Unresolved => f.write_str("Could not resolve channel ID from URL"),
         }
     }
 }
@@ -163,20 +150,8 @@ fn network_error(e: reqwest::Error) -> YoutubeError {
     if e.is_timeout() {
         YoutubeError::Timeout
     } else {
-        // without_url: the URL may carry the API key.
         YoutubeError::Network(e.without_url().to_string())
     }
-}
-
-/// Replaces the `key=` query value so a URL is safe to log.
-pub fn redact_key(url: &str) -> String {
-    // Every `?key=`/`&key=` parameter, not just the first "key=" text (`monkey=` must not stop it).
-    let Some((base, query)) = url.split_once('?') else { return url.to_string() };
-    let query: Vec<String> = query
-        .split('&')
-        .map(|p| if p.starts_with("key=") { "key=REDACTED".to_string() } else { p.to_string() })
-        .collect();
-    format!("{base}?{}", query.join("&"))
 }
 
 // ---------- Phase 4: pure parsing ----------
@@ -186,7 +161,7 @@ fn is_id_char(c: char) -> bool {
 }
 
 /// JS `/^UC[a-zA-Z0-9_-]{22}$/`.
-fn is_uc_channel_id(s: &str) -> bool {
+pub(crate) fn is_uc_channel_id(s: &str) -> bool {
     s.len() == 24 && s.starts_with("UC") && s.chars().all(is_id_char)
 }
 
@@ -293,57 +268,6 @@ pub fn parse_live_page(html: &str, identifier: &str, now: DateTime<Utc>) -> Live
     LiveStatus::Offline
 }
 
-/// A `search.list` success body.
-pub fn parse_search_response(body: &Value) -> Result<LiveStatus, YoutubeError> {
-    let Some(video) = body["items"].as_array().and_then(|items| items.first()) else {
-        return Ok(LiveStatus::Offline);
-    };
-    let s = |v: &Value| v.as_str().unwrap_or_default().to_string();
-    let video_id = video["id"]["videoId"]
-        .as_str()
-        .ok_or_else(|| YoutubeError::Network("search result without id.videoId".into()))?;
-    let snippet = &video["snippet"];
-    let thumbs = &snippet["thumbnails"];
-    let thumbnail = thumbs["high"]["url"].as_str().filter(|u| !u.is_empty()).or_else(|| thumbs["default"]["url"].as_str());
-    Ok(LiveStatus::Live(LiveStream {
-        video_id: video_id.to_string(),
-        title: sanitize_string(&s(&snippet["title"])),
-        channel_title: sanitize_string(&s(&snippet["channelTitle"])),
-        thumbnail: thumbnail.unwrap_or_default().to_string(),
-        published_at: s(&snippet["publishedAt"]),
-    }))
-}
-
-/// A non-2xx API body. `quotaExceeded`/`dailyLimitExceeded` become `QuotaExceeded`.
-pub fn parse_api_error(status: u16, body: &str) -> YoutubeError {
-    let json: Value = serde_json::from_str(body).unwrap_or(Value::Null);
-    let err = &json["error"];
-    let reason = err["errors"][0]["reason"].as_str().unwrap_or("unknown").to_string();
-    if matches!(reason.as_str(), "quotaExceeded" | "dailyLimitExceeded") {
-        return YoutubeError::QuotaExceeded;
-    }
-    let message = err["message"].as_str().map_or_else(|| format!("HTTP {status}"), String::from);
-    YoutubeError::Api { status, reason, message }
-}
-
-/// `getChannelIdFromUrl`'s patterns, in order: each match as the `channels.list` parameter to
-/// query and its value.
-pub fn channel_lookups(url: &str) -> Vec<(&'static str, String)> {
-    let handle_char = |c: char| is_id_char(c) || c == '.';
-    let t = js_trim(url);
-    let bare_handle = t.strip_prefix('@').filter(|h| !h.is_empty() && h.chars().all(handle_char));
-    [
-        ("id", capture(t, "youtube.com/channel/", is_id_char, "")),
-        ("forHandle", capture(t, "youtube.com/@", handle_char, "")),
-        ("forHandle", bare_handle),
-        ("forUsername", capture(t, "youtube.com/c/", handle_char, "")),
-        ("forUsername", capture(t, "youtube.com/user/", handle_char, "")),
-    ]
-    .into_iter()
-    .filter_map(|(param, v)| v.map(|v| (param, v.to_string())))
-    .collect()
-}
-
 // ---------- Phase 4: I/O ----------
 
 /// `checkLiveStatusFree`: probe the channel's `/live` page. No API quota.
@@ -376,102 +300,19 @@ pub async fn check_free(identifier: &str) -> Result<LiveStatus, YoutubeError> {
     Ok(parse_live_page(&html, js_trim(identifier), Utc::now()))
 }
 
-/// GET an API endpoint; non-2xx bodies become a `YoutubeError`.
-async fn api_get(endpoint: &str, params: &[(&str, &str)]) -> Result<Value, YoutubeError> {
-    let url = reqwest::Url::parse_with_params(&format!("{YOUTUBE_API_BASE}/{endpoint}"), params)
-        .map_err(|e| YoutubeError::Network(format!("bad API URL: {e}")))?;
-    let safe_url = redact_key(url.as_str());
-    let resp = http::client().get(url).send().await.map_err(|e| {
-        let err = network_error(e);
-        eprintln!("[youtube] {safe_url} failed: {err}");
-        err
-    })?;
-    let status = resp.status();
-    let body = resp.text().await.map_err(network_error)?;
-    if !status.is_success() {
-        let err = parse_api_error(status.as_u16(), &body);
-        eprintln!("[youtube] {safe_url}: {err}");
-        return Err(err);
-    }
-    serde_json::from_str(&body).map_err(|e| YoutubeError::Network(format!("bad JSON from {endpoint}: {e}")))
-}
-
-/// `checkLiveStatus`: one `search.list` call (100 quota units).
-pub async fn check_live_status(api_key: &str, channel_id: &str) -> Result<LiveStatus, YoutubeError> {
-    if api_key.is_empty() || channel_id.is_empty() {
-        return Err(YoutubeError::MissingInput("API key and channel ID are required"));
-    }
-    let params = [
-        ("part", "snippet"),
-        ("channelId", channel_id),
-        ("eventType", "live"),
-        ("type", "video"),
-        ("key", api_key),
-        ("maxResults", "1"),
-    ];
-    parse_search_response(&api_get("search", &params).await?)
-}
-
-fn first_item_id(body: &Value) -> Option<String> {
-    body["items"][0]["id"].as_str().map(String::from)
-}
-
-/// `getChannelIdFromUrl`: a UC id, channel URL, @handle, /c/ or /user/ URL to a channel id.
-pub async fn get_channel_id_from_url(api_key: &str, channel_url: &str) -> Result<String, YoutubeError> {
-    if api_key.is_empty() || channel_url.is_empty() {
-        return Err(YoutubeError::Unresolved);
-    }
-    let trimmed = js_trim(channel_url);
-    if is_uc_channel_id(trimmed) {
-        // JS returns the id itself whenever the lookup fails or comes back empty.
-        let found = api_get("channels", &[("part", "id"), ("id", trimmed), ("key", api_key)]).await;
-        return Ok(found.ok().and_then(|b| first_item_id(&b)).unwrap_or_else(|| trimmed.to_string()));
-    }
-    for (param, value) in channel_lookups(trimmed) {
-        match api_get("channels", &[("part", "id"), (param, &value), ("key", api_key)]).await {
-            Ok(body) => {
-                if let Some(id) = first_item_id(&body) {
-                    return Ok(id);
-                }
-            }
-            // Already logged by api_get; JS moves on to the next pattern.
-            Err(_) => continue,
-        }
-    }
-    Err(YoutubeError::Unresolved)
-}
-
-/// What `check_live_status_unified` found, plus the API error that sent it to the free probe.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Unified {
-    pub status: LiveStatus,
-    /// `Some(QuotaExceeded)` tells the caller to skip the API until the reset (bug 14).
-    pub api_error: Option<YoutubeError>,
-}
-
-/// `checkLiveStatusUnified`: the API when a key and a plain channel id are given, else (or on
-/// any API error) the free probe.
-pub async fn check_live_status_unified(api_key: &str, channel_id: &str, channel_url: &str) -> Result<Unified, YoutubeError> {
+/// Checks a channel's `/live` page, by its URL when known, else its id.
+pub async fn check(channel_id: &str, channel_url: &str) -> Result<LiveStatus, YoutubeError> {
     let target = if channel_url.is_empty() { channel_id } else { channel_url };
-    if !api_key.is_empty() && !channel_id.is_empty() && !channel_id.starts_with('@') && !channel_id.contains("youtube.com") {
-        match check_live_status(api_key, channel_id).await {
-            Ok(status) => return Ok(Unified { status, api_error: None }),
-            Err(err) => {
-                eprintln!("[youtube] API check for {channel_id} failed ({err}); using the free probe");
-                return Ok(Unified { status: check_free(target).await?, api_error: Some(err) });
-            }
-        }
-    }
     if target.is_empty() {
         return Err(YoutubeError::MissingInput("Channel URL or ID is required"));
     }
-    Ok(Unified { status: check_free(target).await?, api_error: None })
+    check_free(target).await
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::json;
+    use serde_json::Value;
 
     fn fixture(name: &str) -> String {
         let path = format!("{}/../tests/fixtures/http/{name}", env!("CARGO_MANIFEST_DIR"));
@@ -600,67 +441,8 @@ mod tests {
     }
 
     #[test]
-    fn search_response_parsing() {
-        let live = json!({ "items": [{ "id": { "videoId": "live_vid_999" }, "snippet": {
-            "title": "Speedrunning &amp; Elden Ring Live!", "channelTitle": "Gamer Channel",
-            "thumbnails": { "high": { "url": "https://i.ytimg.com/vi/live_vid_999/hqdefault.jpg" }, "default": { "url": "d.jpg" } },
-            "publishedAt": "2026-08-18T12:00:00Z" } }] });
-        let LiveStatus::Live(s) = parse_search_response(&live).unwrap() else { panic!("not live") };
-        assert_eq!(s.title, "Speedrunning & Elden Ring Live!");
-        assert_eq!(s.thumbnail, "https://i.ytimg.com/vi/live_vid_999/hqdefault.jpg");
-        assert_eq!(s.published_at, "2026-08-18T12:00:00Z");
-
-        let default_thumb = json!({ "items": [{ "id": { "videoId": "v" }, "snippet": { "thumbnails": { "default": { "url": "d.jpg" } } } }] });
-        let LiveStatus::Live(s) = parse_search_response(&default_thumb).unwrap() else { panic!("not live") };
-        assert_eq!(s.thumbnail, "d.jpg");
-
-        assert_eq!(parse_search_response(&json!({ "items": [] })).unwrap(), LiveStatus::Offline);
-        assert_eq!(parse_search_response(&json!({})).unwrap(), LiveStatus::Offline);
-        assert!(parse_search_response(&json!({ "items": [{ "id": {} }] })).is_err());
-    }
-
-    #[test]
-    fn api_errors_from_fixtures() {
-        let bad_key = parse_api_error(400, &fixture("youtube-api-bad-key.json"));
-        assert_eq!(bad_key, YoutubeError::Api { status: 400, reason: "badRequest".into(), message: "API key not valid. Please pass a valid API key.".into() });
-        let forbidden = parse_api_error(403, &fixture("youtube-api-forbidden.json"));
-        assert!(matches!(forbidden, YoutubeError::Api { status: 403, ref reason, .. } if reason == "forbidden"));
-
-        // Hand-written from Google's documented error shape: no key is used to capture it.
-        let quota = r#"{"error":{"code":403,"message":"The request cannot be completed because you have exceeded your <a href=\"/youtube/v3/getting-started#quota\">quota</a>.","errors":[{"message":"...","domain":"youtube.quota","reason":"quotaExceeded"}]}}"#;
-        assert_eq!(parse_api_error(403, quota), YoutubeError::QuotaExceeded);
-        assert_eq!(parse_api_error(502, "<html>bad gateway</html>"), YoutubeError::Api { status: 502, reason: "unknown".into(), message: "HTTP 502".into() });
-    }
-
-    #[test]
-    fn channel_lookup_patterns() {
-        let l = |s| channel_lookups(s);
-        assert_eq!(l("https://www.youtube.com/channel/UC_x5XG1OV2P6uZZ5FSM9Ttw"), vec![("id", "UC_x5XG1OV2P6uZZ5FSM9Ttw".to_string())]);
-        assert_eq!(l("youtube.com/@Some.One-9/videos"), vec![("forHandle", "Some.One-9".to_string())]);
-        assert_eq!(l("@handle_1"), vec![("forHandle", "handle_1".to_string())]);
-        assert_eq!(l("@bad handle"), vec![]);
-        assert_eq!(l("https://youtube.com/c/OldName"), vec![("forUsername", "OldName".to_string())]);
-        assert_eq!(l("http://www.youtube.com/user/legacy.user"), vec![("forUsername", "legacy.user".to_string())]);
-        assert_eq!(l("https://example.com/@x"), vec![]);
-        assert_eq!(l("youtube.com/channel/"), vec![]);
-    }
-
-    #[test]
-    fn redacts_api_key() {
-        assert_eq!(redact_key("https://x/search?part=a&key=SECRET&maxResults=1"), "https://x/search?part=a&key=REDACTED&maxResults=1");
-        assert_eq!(redact_key("https://x/channels?key=SECRET"), "https://x/channels?key=REDACTED");
-        assert_eq!(redact_key("https://x/?monkey=1"), "https://x/?monkey=1");
-        assert_eq!(redact_key("https://x/?monkey=1&key=SECRET"), "https://x/?monkey=1&key=REDACTED");
-    }
-
-    #[test]
     fn missing_inputs_fail_before_any_request() {
-        assert_eq!(tauri::async_runtime::block_on(check_live_status("", "UC1")),Err(YoutubeError::MissingInput("API key and channel ID are required")));
-        assert_eq!(tauri::async_runtime::block_on(get_channel_id_from_url("", "@x")), Err(YoutubeError::Unresolved));
-        assert_eq!(
-            tauri::async_runtime::block_on(check_live_status_unified("", "", "")),
-            Err(YoutubeError::MissingInput("Channel URL or ID is required"))
-        );
+        assert_eq!(tauri::async_runtime::block_on(check("", "")), Err(YoutubeError::MissingInput("Channel URL or ID is required")));
     }
 
     /// Hits the real `/live` endpoints through the shared client.

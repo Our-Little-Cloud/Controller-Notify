@@ -2,6 +2,21 @@
 
 All notable changes to Controller Notify are documented here.
 
+## [2.0.2] — New Videos, Apple Music
+
+### Added
+- 🎬 **New Videos:** turn on 🎬 for a channel to get its new long-form uploads (no Shorts, no lives) in a new **Channels → New Videos** tab. Filter by channel, clear the list, and open a video like a stream. The first check lists the last 7 days.
+- Optional popups for new videos published in the last 24 hours (General → Behavior, off by default), and an adjustable check interval (20–180 min, default 60).
+- The tray's right-click menu shows `🎬 N new videos` and `🔴 N live now`; Check Now also checks new videos.
+- A `🎬 Videos` filter in Monitored Channels.
+- 🍎 **Apple Music (Windows app)** as a music player for song popups, with its own tick in the Music tab.
+
+### Changed
+- Behavior order: Launch at startup, Open stream in browser, then the popup switches.
+
+### Removed
+- The YouTube API key and its Settings section. Live checks always use the free check; a stored key is deleted from the settings file.
+
 ## [2.0.1] — G7 Pro Wuchang Theme
 
 ### Added

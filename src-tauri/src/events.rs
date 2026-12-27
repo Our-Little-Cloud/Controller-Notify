@@ -13,6 +13,8 @@ pub enum Event {
     LiveStatus(Value),
     /// Sent to Settings as `football-status-updated`.
     FootballStatus(Value),
+    /// The New Videos tab's videos and unseen count. Sent to Settings as `new-videos-updated`.
+    NewVideos(Value),
     /// The current track, or null. Sent to Settings as `music-track`.
     MusicTrack(Value),
     /// A song popup payload. It waits behind a stream or football popup.

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+ <link rel="self" href="http://www.youtube.com/feeds/videos.xml?playlist_id=UULFBR8-60-B28hp2BmDPdntcQ"/>
+ <id>yt:playlist:UULFBR8-60-B28hp2BmDPdntcQ</id>
+ <yt:playlistId>UULFBR8-60-B28hp2BmDPdntcQ</yt:playlistId>
+ <yt:channelId>UCBR8-60-B28hp2BmDPdntcQ</yt:channelId>
+ <title>Videos</title>
+ <published>2021-10-13T07:10:08+00:00</published>
+ <entry>
+  <id>yt:video:89N5SRdfMGA</id>
+  <yt:videoId>89N5SRdfMGA</yt:videoId>
+  <yt:channelId>UCBR8-60-B28hp2BmDPdntcQ</yt:channelId>
+  <title>Q&amp;A: &quot;42&quot; questions</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=89N5SRdfMGA"/>
+  <published>2026-12-17T17:00:06+00:00</published>
+  <updated>2026-12-23T20:33:02+00:00</updated>
+  <media:group>
+   <media:title>Q&amp;A: &quot;42&quot; questions</media:title>
+   <media:thumbnail url="https://i1.ytimg.com/vi/89N5SRdfMGA/hqdefault.jpg" width="480" height="360"/>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:YSLgx38227U</id>
+  <yt:videoId>YSLgx38227U</yt:videoId>
+  <yt:channelId>UCBR8-60-B28hp2BmDPdntcQ</yt:channelId>
+  <title>Second video</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=YSLgx38227U"/>
+  <published>2026-12-15T17:00:00+00:00</published>
+  <updated>2026-12-16T10:00:00+00:00</updated>
+ </entry>
+</feed>
