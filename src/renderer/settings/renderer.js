@@ -1790,6 +1790,7 @@ const newVideosList = document.getElementById('newVideosList');
 const newVideoCount = document.getElementById('newVideoCount');
 const newVideoChannelFilter = document.getElementById('newVideoChannelFilter');
 const videoPopupsCheckbox = document.getElementById('videoPopups');
+const newChannelVideosCheckbox = document.getElementById('newChannelVideos');
 const videoCheckMinutesInput = document.getElementById('videoCheckMinutes');
 let newVideos = [];
 
@@ -1854,7 +1855,11 @@ async function saveVideoSettings() {
   const minutes = Math.min(180, Math.max(20, parseInt(videoCheckMinutesInput.value, 10) || 60));
   videoCheckMinutesInput.value = minutes;
   try {
-    await window.api.saveSettings({ videoPopups: videoPopupsCheckbox.checked, videoCheckMinutes: minutes });
+    await window.api.saveSettings({
+      videoPopups: videoPopupsCheckbox.checked,
+      newChannelVideos: newChannelVideosCheckbox.checked,
+      videoCheckMinutes: minutes,
+    });
   } catch (error) {
     console.error('Failed to save new video settings:', error);
   }
@@ -1869,7 +1874,7 @@ if (window.api) {
       console.error('Failed to clear new videos:', error);
     }
   });
-  [videoPopupsCheckbox, videoCheckMinutesInput].forEach((input) => input.addEventListener('change', saveVideoSettings));
+  [videoPopupsCheckbox, newChannelVideosCheckbox, videoCheckMinutesInput].forEach((input) => input.addEventListener('change', saveVideoSettings));
   window.api.onNewVideosUpdated((view) => {
     // While the sub-tab is open, new arrivals count as seen.
     const open = document.getElementById('subtab-new-videos').classList.contains('active')
@@ -1878,6 +1883,7 @@ if (window.api) {
   });
   window.api.getSettings().then((settings) => {
     videoPopupsCheckbox.checked = settings.videoPopups === true;
+    newChannelVideosCheckbox.checked = settings.newChannelVideos === true;
     videoCheckMinutesInput.value = settings.videoCheckMinutes || 60;
   }).catch((error) => console.error('Failed to load new video settings:', error));
   loadNewVideos();

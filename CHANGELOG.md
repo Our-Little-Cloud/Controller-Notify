@@ -9,6 +9,7 @@ All notable changes to Controller Notify are documented here.
 - Optional popups for new videos published in the last 24 hours (General → Behavior, off by default), and an adjustable check interval (20–180 min, default 60).
 - The tray's right-click menu shows `🎬 N new videos` and `🔴 N live now`; Check Now also checks new videos.
 - A `🎬 Videos` filter in Monitored Channels.
+- A Behavior setting to turn 🎬 on for channels you add (by hand or CSV import); off by default.
 - 🍎 **Apple Music (Windows app)** as a music player for song popups, with its own tick in the Music tab.
 
 ### Changed

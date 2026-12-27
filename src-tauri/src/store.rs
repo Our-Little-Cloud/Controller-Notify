@@ -43,6 +43,8 @@ pub struct Settings {
     pub music_players: MusicPlayers,
     /// Tauri only, like the four below: new uploads from 🎬 channels (docs/new_videos_plan.md).
     pub video_popups: bool,
+    /// Channels added later start with 🎬 on.
+    pub new_channel_videos: bool,
     /// Untrusted: read it through `video_check_interval()`.
     pub video_check_minutes: u64,
     pub new_videos: Vec<NewVideo>,
@@ -83,6 +85,7 @@ impl Default for Settings {
             music_popup_duration: 5,
             music_players: MusicPlayers::default(),
             video_popups: false,
+            new_channel_videos: false,
             video_check_minutes: 60,
             new_videos: Vec::new(),
             new_videos_seen_at: 0,

@@ -100,6 +100,19 @@ pub fn prune(s: &mut Settings) -> bool {
     before != (s.video_channels.len(), s.new_videos.len())
 }
 
+/// Turns 🎬 on for the channels in `after` whose id isn't in `before`. `true` when any was.
+pub fn turn_on_for_new(before: &[Value], after: &mut [Value]) -> bool {
+    let old: HashSet<&str> = before.iter().filter_map(|c| c["id"].as_str()).collect();
+    let mut any = false;
+    for ch in after.iter_mut().filter(|c| c["id"].as_str().is_some_and(|id| !old.contains(id))) {
+        if let Some(map) = ch.as_object_mut() {
+            map.insert("videos".into(), true.into());
+            any = true;
+        }
+    }
+    any
+}
+
 pub fn unseen(s: &Settings) -> usize {
     s.new_videos.iter().filter(|v| v.found_at > s.new_videos_seen_at).count()
 }
@@ -354,6 +367,16 @@ mod tests {
         s.channels[0]["videos"] = json!(false);
         assert!(prune(&mut s));
         assert!(s.new_videos.is_empty() && s.video_channels.is_empty());
+    }
+
+    #[test]
+    fn only_added_channels_get_videos_on() {
+        let before = [json!({ "id": "UC1" })];
+        let mut after = vec![json!({ "id": "UC1" }), json!({ "id": "@new" })];
+        assert!(turn_on_for_new(&before, &mut after));
+        assert_eq!(after, [json!({ "id": "UC1" }), json!({ "id": "@new", "videos": true })]);
+        let mut same = before.to_vec();
+        assert!(!turn_on_for_new(&before, &mut same));
     }
 
     #[test]

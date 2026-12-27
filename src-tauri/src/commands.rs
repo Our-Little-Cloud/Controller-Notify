@@ -186,16 +186,21 @@ pub fn get_channels(app: AppHandle) -> Value {
 }
 
 /// Changes the stored channels under one lock, so a concurrent change is never lost, then
-/// re-checks them in the background.
+/// re-checks them in the background. With `newChannelVideos` on, added channels start with 🎬 on.
 fn update_channels(app: &AppHandle, change: impl FnOnce(&[Value]) -> Result<Vec<Value>, String>) -> Result<Vec<Value>, String> {
-    let updated = {
+    let (updated, videos_on) = {
         let mut s = store(app);
-        let updated = change(&s.settings.channels)?;
+        let mut updated = change(&s.settings.channels)?;
+        let videos_on = s.settings.new_channel_videos && videos::turn_on_for_new(&s.settings.channels, &mut updated);
         s.settings.channels = updated.clone();
         save(&mut s);
-        updated
+        (updated, videos_on)
     };
     spawn_live_check(app);
+    if videos_on {
+        let videos = app.state::<Videos>().inner().clone();
+        tauri::async_runtime::spawn(async move { videos.check_now(Utc::now()).await });
+    }
     Ok(updated)
 }
 
