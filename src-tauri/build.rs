@@ -5,6 +5,7 @@ fn main() {
         "popup_ready",
         "close_popup",
         "click_popup",
+        "battery_ready",
         "get_settings",
         "save_settings",
         "close_settings",

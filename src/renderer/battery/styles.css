@@ -1,0 +1,73 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* Heights match PANEL_* in taskbar.rs, which sizes the window: 8px around, 32px a row. */
+.panel {
+  height: 100vh;
+  padding: 7px 13px;
+  list-style: none;
+  color: var(--popup-text);
+  background: var(--popup-bg);
+  border: 1px solid var(--popup-border);
+  border-radius: 10px;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.device {
+  display: grid;
+  grid-template-columns: 18px 1fr 56px 56px;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  font-size: 12px;
+}
+
+.symbol {
+  font-family: 'Segoe Fluent Icons', 'Segoe MDL2 Assets';
+  font-size: 16px;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar {
+  height: 6px;
+  overflow: hidden;
+  border: 1px solid var(--popup-border);
+  border-radius: 3px;
+}
+
+.fill {
+  height: 100%;
+  background: var(--popup-bar);
+}
+
+.fill.low {
+  background: #ff9f0a;
+}
+
+.fill.critical {
+  background: #ff453a;
+}
+
+.level {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

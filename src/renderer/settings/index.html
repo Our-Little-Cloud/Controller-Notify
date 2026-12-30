@@ -85,6 +85,27 @@
           </div>
         </div>
 
+        <div class="section" id="battery">
+          <h2 class="section-title">🔋 Battery</h2>
+          <div class="form-group">
+            <label for="batteryDisplay">Battery display</label>
+            <select id="batteryDisplay">
+              <option value="one">One number (the lowest)</option>
+              <option value="separate">Separate (controller, headphones, mouse)</option>
+              <option value="off">Off</option>
+            </select>
+            <span class="help-text">Works with Flydigi controllers (needs Space Station), Bluetooth headphones and the MCHOSE A5 Pro</span>
+          </div>
+          <div class="form-group checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="batteryPopup">
+              <span class="checkmark"></span>
+              Show a popup when a battery is low (20% or less)
+            </label>
+          </div>
+          <button type="button" class="btn btn-secondary" id="testBatteryPopupBtn">🧪 Test Low Battery Popup</button>
+        </div>
+
         <div class="section">
           <h2 class="section-title">🎨 Popup Appearance</h2>
           <div class="form-group">
@@ -440,6 +461,30 @@
             <div class="guide-tip-item">
               <span class="tip-icon">🔄</span>
               <span><strong>Automated Background Sweeps:</strong> Scans run automatically every 20 minutes with zero impact on CPU or RAM.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Battery levels -->
+        <div class="guide-card">
+          <h2 class="guide-card-title" style="margin-bottom: 8px;">🔋 Battery Levels</h2>
+          <p class="guide-card-subtitle">The number on the taskbar, left of the ^:</p>
+          <div class="guide-tips-list">
+            <div class="guide-tip-item">
+              <span class="tip-icon">👆</span>
+              <span><strong>Use it:</strong> Point at the number to see every device. Left-click opens its settings, right-click the tray menu.</span>
+            </div>
+            <div class="guide-tip-item">
+              <span class="tip-icon">🎮</span>
+              <span><strong>Flydigi controllers:</strong> Install Flydigi Space Station. Levels come in 20% steps, so they show as <code>~80%</code>. Close Space Station's window afterwards: while it is open, no other app can read the level.</span>
+            </div>
+            <div class="guide-tip-item">
+              <span class="tip-icon">❔</span>
+              <span><strong>A question mark:</strong> The device is connected but gives no level. The GameSir G7 Pro always shows it.</span>
+            </div>
+            <div class="guide-tip-item">
+              <span class="tip-icon">🙈</span>
+              <span><strong>Number missing?</strong> It hides during fullscreen games and videos, and when the taskbar is full. Right-click the tray icon to see the levels.</span>
             </div>
           </div>
         </div>

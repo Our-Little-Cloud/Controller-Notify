@@ -181,6 +181,17 @@ describe('tauri-bridge', () => {
     assert.equal(errors.length, 3);
   });
 
+  it('batteryApi.onLevels pulls the levels, then follows updates', async () => {
+    const { window, calls, listeners } = load({ invoke: () => Promise.resolve({ devices: [1] }) });
+    const received = [];
+    window.batteryApi.onLevels((value) => received.push(value));
+    await settle();
+    assert.deepEqual(calls, [['battery_ready']]);
+    assert.deepEqual(listeners.map((l) => l.event), ['battery-update']);
+    listeners[0].handler({ payload: { devices: [2] } });
+    assert.deepEqual(received.map((v) => v.devices[0]), [1, 2]);
+  });
+
   it('defines nothing without __TAURI__', () => {
     const { window } = load({ tauri: false });
     assert.deepEqual(Object.keys(window), []);

@@ -320,7 +320,7 @@ pub async fn close_popup(app: AppHandle, window: WebviewWindow) {
     slide_out_and_destroy(app, window).await;
 }
 
-/// Football and song popups open their Settings tab; stream popups open the stream. Settings' History
+/// Football, song and battery popups open their Settings tab; stream popups open the stream. Settings' History
 /// calls it too, with a video id: only the active popup slides out, so its window is untouched.
 #[tauri::command]
 pub async fn click_popup(app: AppHandle, window: WebviewWindow, video_id: Option<String>, kind: Option<String>) {
@@ -328,6 +328,8 @@ pub async fn click_popup(app: AppHandle, window: WebviewWindow, video_id: Option
         commands::open_settings(&app, Some("football"));
     } else if kind.as_deref() == Some("music") {
         commands::open_settings(&app, Some("music"));
+    } else if kind.as_deref() == Some("battery") {
+        commands::open_settings(&app, Some(crate::BATTERY_SETTINGS));
     } else if let Some(id) = video_id.as_deref().filter(|id| !id.is_empty() && *id != "live") {
         if let Err(e) = commands::open_stream(&app, id) {
             eprintln!("[popup] failed to open stream {id}: {e}");

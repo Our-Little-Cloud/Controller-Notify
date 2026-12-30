@@ -33,6 +33,12 @@ window.popupApi.onStreamData((data) => {
     return;
   }
 
+  if (data.type === 'battery') {
+    renderBatteryPopup(data);
+    startProgressAnimation(data.autoHideDuration);
+    return;
+  }
+
   if (data.videoId) currentVideoId = data.videoId;
   if (data.title) streamTitle.textContent = data.title;
   if (data.channelTitle) channelName.textContent = data.channelTitle;
@@ -94,6 +100,14 @@ function renderFootballPopup(data) {
   const score = data.scoreHome != null ? ` ${data.scoreHome} - ${data.scoreAway} ` : '';
   channelName.textContent = `${data.competitionCode || 'FOOTBALL'}${score}`;
   channelName.classList.add('football-popup-meta');
+}
+
+function renderBatteryPopup(data) {
+  currentVideoId = null;
+  liveBadge.textContent = '🔋 LOW BATTERY';
+  controllerImage.classList.add('battery');
+  streamTitle.textContent = data.title || '';
+  channelName.textContent = data.channelTitle || '';
 }
 
 function startProgressAnimation(autoHideDuration) {

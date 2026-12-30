@@ -29,6 +29,19 @@ A charming, ultra-lightweight Windows desktop companion that quietly sits in you
 - The **Music** tab shows the current song with Previous, Play/Pause and Next, and lets you pick which players pop up and for how long.
 - Popups stay quiet while the player is the window in front, and never interrupt a live or goal popup.
 
+### 🔋 Battery Levels on the Taskbar
+- See the battery of your controller, headphones and mouse next to the clock: the lowest one only, or one number per type.
+- Point at the number for a small panel with every device, or right-click the tray icon for the same levels.
+- Optional popup when a battery drops to 20%.
+
+| Device | Battery level |
+| :--- | :--- |
+| Flydigi Vader 4 Pro, Direwolf 4 | ✅ In 20% steps. Needs Flydigi Space Station installed, with its window closed |
+| Flydigi Apex 4 | Should work the same way, not tested yet |
+| Bluetooth headphones (tested: Sony WH-1000XM5) | ✅ If they report their level to Windows |
+| MCHOSE A5 Pro (2.4 GHz receiver) | ✅ |
+| GameSir G7 Pro | Shown as `?`: it doesn't share its level |
+
 ### ⚡ 0-Quota Free Monitoring
 - Watch **unlimited channels** without creating Google Cloud developer projects or pasting API keys.
 - Intelligent background checking with zero impact on network pacing or quota limits.
@@ -120,6 +133,7 @@ You can add channels individually or import your whole YouTube watchlist at once
 
 Controller Notify runs unobtrusively in your system tray. Right-click the 🎮 icon near your Windows clock for quick controls:
 
+- 🔋 **Battery levels**: One line per connected device. Click one to open the battery settings.
 - 🔄 **Check Now**: Trigger an instant check across all monitored channels.
 - 🔔 **Show Notifications**: Global toggle to pause or resume popup popups.
 - ⚙️ **Settings**: Open the spacious customization window.
@@ -145,6 +159,12 @@ Go to <strong>👥 Channels > 📋 Monitored Channels</strong> and click the �
 <summary><strong>Does this app use a lot of RAM or lag my games?</strong></summary>
 <br>
 Not at all! Controller Notify uses under 50MB RAM when minimized to tray and 0% background GPU resources. It is optimized specifically for low overhead while gaming.
+</details>
+
+<details>
+<summary><strong>Why is my battery number missing?</strong></summary>
+<br>
+It hides during fullscreen games and videos, when the taskbar has no free space, and when no supported device is on. The levels are still listed when you right-click the tray icon. For Flydigi controllers, install Flydigi Space Station and close its window, which blocks other apps while it is open. To turn the number on or off, go to <strong>⚙️ General > 🔋 Battery</strong>.
 </details>
 
 <details>

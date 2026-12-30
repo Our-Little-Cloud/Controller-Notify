@@ -1,5 +1,7 @@
+mod battery;
 mod channels;
 mod commands;
+mod dashboard;
 mod events;
 mod football;
 mod fullscreen;
@@ -9,9 +11,11 @@ mod media;
 mod placement;
 mod popup;
 mod store;
+mod taskbar;
 mod videos;
 mod youtube;
 
+use battery::BatteryMonitor;
 use chrono::{Local, Utc};
 use commands::{Football, Live, Videos};
 use events::{Emit, Event};
@@ -30,6 +34,8 @@ use videos::VideoMonitor;
 use tokio::time::MissedTickBehavior;
 
 const TRAY: &str = "main";
+/// The Battery section of Settings, for `open_settings`.
+const BATTERY_SETTINGS: &str = "general#battery";
 /// How often the scheduler ticks both monitors.
 const TICK: Duration = Duration::from_secs(30);
 const FLUSH_EVERY: Duration = Duration::from_millis(1500);
@@ -84,6 +90,10 @@ fn emitter(app: AppHandle) -> Emit {
             Event::LiveStatus(s) => ("live-status-updated", s),
             Event::FootballStatus(s) => ("football-status-updated", s),
             Event::NewVideos(v) => ("new-videos-updated", v),
+            Event::Battery(devices) => {
+                dashboard::update(&app);
+                return set_battery_lines(&app, devices);
+            }
         };
         commands::emit_to_settings(&app, name, status);
         // Off the monitor's call stack, so it never waits on a lock the monitor holds.
@@ -98,6 +108,8 @@ fn start_background(app: &AppHandle, store: SharedStore) {
     let live = app.state::<Live>().inner().clone();
     let football = app.state::<Football>().inner().clone();
     let videos = app.state::<Videos>().inner().clone();
+    let battery = app.state::<Arc<BatteryMonitor>>().inner().clone();
+    battery::watch(battery.clone());
     let flush_store = store.clone();
     tauri::async_runtime::spawn(async move {
         let mut interval = tokio::time::interval(TICK);
@@ -115,6 +127,8 @@ fn start_background(app: &AppHandle, store: SharedStore) {
             tauri::async_runtime::spawn(async move { live.tick(Utc::now()).await });
             let videos = videos.clone();
             tauri::async_runtime::spawn(async move { videos.tick(Utc::now()).await });
+            let battery = battery.clone();
+            tauri::async_runtime::spawn(async move { battery.tick(Utc::now()).await });
             if lock(&store).settings.football_enabled {
                 let football = football.clone();
                 tauri::async_runtime::spawn(async move { football.tick(Utc::now()).await });
@@ -159,6 +173,9 @@ fn tray_tooltip(live: &Value, football: Option<&Value>, channels: &[Value]) -> S
     }
 }
 
+/// How many lines `TrayCounts` puts at the top of the menu.
+const COUNT_LINES: usize = 2;
+
 /// The menu's count lines: unseen new videos and channels live now.
 struct TrayCounts {
     videos: MenuItem<Wry>,
@@ -200,6 +217,80 @@ pub fn refresh_tray(app: &AppHandle) {
     if let Err(e) = Image::from_bytes(icon).and_then(|i| tray.set_icon(Some(i))).and_then(|_| tray.set_tooltip(Some(tooltip))) {
         eprintln!("[tray] failed to update: {e:?}");
     }
+}
+
+/// The tray menu and its battery lines, which sit below the counts.
+struct BatteryLines {
+    menu: Menu<Wry>,
+    /// Between the counts and the lines; in the menu only while there are lines.
+    separator: PredefinedMenuItem<Wry>,
+    items: Mutex<Vec<MenuItem<Wry>>>,
+}
+
+/// Lists one line per device in the tray menu. Everything runs on the main thread, so two updates
+/// never mix, and no lock is held while a menu call waits for that thread.
+fn set_battery_lines(app: &AppHandle, devices: Vec<battery::Device>) {
+    let handle = app.clone();
+    let queued = app.run_on_main_thread(move || {
+        let Some(lines) = handle.try_state::<BatteryLines>() else { return };
+        let old = std::mem::take(&mut *lock(&lines.items));
+        let update = || -> tauri::Result<Vec<MenuItem<Wry>>> {
+            for item in &old {
+                lines.menu.remove(item)?;
+            }
+            if !old.is_empty() {
+                lines.menu.remove(&lines.separator)?;
+            }
+            if !devices.is_empty() {
+                lines.menu.insert(&lines.separator, COUNT_LINES)?;
+            }
+            let mut items = Vec::new();
+            for (i, device) in devices.iter().enumerate() {
+                // A single & in a menu underlines the next letter instead of showing.
+                let text = device.label().replace('&', "&&");
+                let item = MenuItem::with_id(&handle, format!("battery-{i}"), text, true, None::<&str>)?;
+                lines.menu.insert(&item, COUNT_LINES + 1 + i)?;
+                items.push(item);
+            }
+            Ok(items)
+        };
+        match update() {
+            Ok(items) => *lock(&lines.items) = items,
+            Err(e) => eprintln!("[tray] failed to update the battery lines: {e:?}"),
+        }
+    });
+    if let Err(e) = queued {
+        eprintln!("[tray] failed to queue the battery lines: {e:?}");
+    }
+}
+
+/// The battery number on the taskbar: left click opens its settings, right click the tray menu,
+/// and pointing at it the dashboard.
+fn start_battery_number(app: &AppHandle, store: SharedStore) {
+    let battery = app.state::<Arc<BatteryMonitor>>().inner().clone();
+    let read = move || {
+        let display = lock(&store).settings.battery_display.clone();
+        let devices = battery.devices();
+        taskbar::View { numbers: taskbar::numbers(&devices, &display), rows: devices.len() }
+    };
+    let app = app.clone();
+    taskbar::start(read, move |action| match action {
+        taskbar::Action::OpenPanel(rect, scale) => dashboard::open(&app, rect, scale),
+        taskbar::Action::ClosePanel => dashboard::close(&app),
+        taskbar::Action::LeftClick => spawn_open_tab(&app, BATTERY_SETTINGS),
+        taskbar::Action::RightClick => {
+            let handle = app.clone();
+            // Queued, since the call returns only when the menu closes.
+            let queued = app.run_on_main_thread(move || {
+                if let Some(Err(e)) = handle.tray_by_id(TRAY).map(|tray| tray.show_menu()) {
+                    eprintln!("[tray] failed to open the menu: {e:?}");
+                }
+            });
+            if let Err(e) = queued {
+                eprintln!("[tray] failed to queue the menu: {e:?}");
+            }
+        }
+    });
 }
 
 /// Reflects `showNotifications` in the tray checkbox, after a save from Settings.
@@ -263,6 +354,7 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     )?;
     app.manage(notifications);
     app.manage(counts);
+    app.manage(BatteryLines { menu: menu.clone(), separator: PredefinedMenuItem::separator(app)?, items: Mutex::default() });
     TrayIconBuilder::with_id(TRAY)
         .icon(Image::from_bytes(include_bytes!("../../assets/tray-icon.png"))?)
         .menu(&menu)
@@ -280,6 +372,7 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
             "notifications" => toggle_notifications(app),
             "settings" => spawn_open_settings(app),
             "quit" => app.exit(0),
+            id if id.starts_with("battery-") => spawn_open_tab(app, BATTERY_SETTINGS),
             _ => {}
         })
         .build(app)?;
@@ -293,10 +386,12 @@ pub fn run() {
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| spawn_open_settings(app)))
         .plugin(tauri_plugin_autostart::Builder::new().arg(AUTOSTART_ARG).build())
         .manage(popup::PopupState::default())
+        .manage(dashboard::Dashboard::default())
         .invoke_handler(tauri::generate_handler![
             popup::popup_ready,
             popup::close_popup,
             popup::click_popup,
+            dashboard::battery_ready,
             commands::get_settings,
             commands::save_settings,
             commands::close_settings,
@@ -340,10 +435,12 @@ pub fn run() {
             app.manage::<Live>(Arc::new(LiveMonitor::new(store.clone(), YouTube, emit.clone())));
             app.manage::<Football>(Arc::new(FootballMonitor::new(Espn, store.clone(), emit.clone())));
             app.manage::<Videos>(Arc::new(VideoMonitor::new(store.clone(), emit.clone())));
+            app.manage(Arc::new(BatteryMonitor::new(store.clone(), emit.clone())));
             let music = media::Music::default();
             app.manage(music.clone());
             media::start(store.clone(), music, emit);
             build_tray(app.handle())?;
+            start_battery_number(app.handle(), store.clone());
             start_background(app.handle(), store);
             eprintln!("[app] tray ready");
             let handle = app.handle().clone();
@@ -392,12 +489,14 @@ mod tests {
 
     /// The player window loads YouTube: no capability may grant it commands. Every registered
     /// command is in build.rs's manifest (or it is rejected at runtime). Popups get their four
-    /// commands, Settings every other one plus click_popup and music_control.
+    /// commands, the battery dashboard its one, Settings every other one plus click_popup and
+    /// music_control.
     #[test]
-    fn capabilities_cover_only_settings_and_popups() {
+    fn each_window_gets_only_its_commands() {
         let settings: Value = serde_json::from_str(include_str!("../capabilities/settings.json")).expect("valid JSON");
         let popup: Value = serde_json::from_str(include_str!("../capabilities/popup.json")).expect("valid JSON");
-        for (cap, windows) in [(&settings, json!(["settings"])), (&popup, json!(["popup-*"]))] {
+        let battery: Value = serde_json::from_str(include_str!("../capabilities/battery.json")).expect("valid JSON");
+        for (cap, windows) in [(&settings, json!(["settings"])), (&popup, json!(["popup-*"])), (&battery, json!(["battery-*"]))] {
             assert_eq!(cap["windows"], windows);
             assert!(cap.get("remote").is_none(), "no capability may reach remote content");
         }
@@ -416,7 +515,9 @@ mod tests {
         let popup_only: BTreeSet<String> = ["popup_ready", "close_popup"].map(String::from).into();
         let shared: BTreeSet<String> = ["click_popup", "music_control"].map(String::from).into();
         assert_eq!(allowed(&popup), &popup_only | &shared);
-        assert_eq!(allowed(&settings), &handler - &popup_only);
+        let battery_only: BTreeSet<String> = ["battery_ready".to_string()].into();
+        assert_eq!(allowed(&battery), battery_only);
+        assert_eq!(allowed(&settings), &(&handler - &popup_only) - &battery_only);
     }
 
     #[test]

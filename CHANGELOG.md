@@ -2,6 +2,15 @@
 
 All notable changes to Controller Notify are documented here.
 
+## [2.0.3] — Battery Levels
+
+### Added
+- 🔋 **Battery number on the taskbar**, left of the `^`, for your controller, headphones and mouse. Show the lowest level only, one number per type, or nothing (General → Battery). Digits turn orange at 20% and red at 10%, with a bolt while charging. It hides during fullscreen games and videos, and when the taskbar is full.
+- Point at the number for a small panel with every device. Left-click opens the battery settings, right-click the tray menu.
+- The tray's right-click menu lists each device's level.
+- Optional low battery popup at 20% (off by default), with a test button. It warns once, and again only after the device has been above 30%.
+- Works with the Flydigi Vader 4 Pro and Direwolf 4 (needs Flydigi Space Station, with its window closed; levels in 20% steps), Bluetooth headphones that report their level to Windows, and the MCHOSE A5 Pro on its receiver. The Apex 4 should work but is untested. The GameSir G7 Pro shows `?`, because it doesn't share its level.
+
 ## [2.0.2] — New Videos, Apple Music
 
 ### Added

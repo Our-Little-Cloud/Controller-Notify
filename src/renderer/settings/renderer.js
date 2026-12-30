@@ -1889,12 +1889,48 @@ if (window.api) {
   loadNewVideos();
 }
 
+// Battery section of the General tab.
+const batteryDisplaySelect = document.getElementById('batteryDisplay');
+const batteryPopupCheckbox = document.getElementById('batteryPopup');
+
+async function saveBatterySettings() {
+  try {
+    await window.api.saveSettings({
+      batteryDisplay: batteryDisplaySelect.value,
+      batteryPopup: batteryPopupCheckbox.checked,
+    });
+  } catch (error) {
+    console.error('Failed to save battery settings:', error);
+  }
+}
+
+if (window.api) {
+  [batteryDisplaySelect, batteryPopupCheckbox].forEach((input) => input.addEventListener('change', saveBatterySettings));
+  // Made-up data: shows the popup without a low battery, even while the switch is off.
+  document.getElementById('testBatteryPopupBtn').addEventListener('click', () => {
+    window.api.testNotification({
+      type: 'battery',
+      title: 'Vader 4 Pro',
+      channelTitle: 'Battery low: ~20%',
+      controllerImage: '',
+    }).catch((error) => console.error('Failed to test the low battery popup:', error));
+  });
+  window.api.getSettings().then((settings) => {
+    // Any unknown value means the default, as in Rust.
+    batteryDisplaySelect.value = ['off', 'separate'].includes(settings.batteryDisplay) ? settings.batteryDisplay : 'one';
+    batteryPopupCheckbox.checked = settings.batteryPopup === true;
+  }).catch((error) => console.error('Failed to load battery settings:', error));
+}
+
 if (window.api && typeof window.api.onSelectTab === 'function') {
-  window.api.onSelectTab((tabName) => {
+  window.api.onSelectTab((target) => {
+    // "general#battery" opens the tab, then scrolls to the element.
+    const [tabName, elementId] = target.split('#');
     const targetBtn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
     if (targetBtn) {
       targetBtn.click();
     }
+    if (elementId) document.getElementById(elementId)?.scrollIntoView({ block: 'start' });
   });
 }
 

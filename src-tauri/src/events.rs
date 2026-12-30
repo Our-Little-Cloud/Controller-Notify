@@ -1,6 +1,7 @@
 //! What the monitors report. `lib.rs` turns these into popups and window events, so monitors
 //! never touch windows and tests can collect them in a `Vec`.
 
+use crate::battery::Device;
 use crate::media::Song;
 use serde_json::Value;
 use std::sync::Arc;
@@ -19,6 +20,8 @@ pub enum Event {
     MusicTrack(Value),
     /// A song popup payload. It waits behind a stream or football popup.
     MusicPopup(Song, Value),
+    /// The connected devices and their battery levels, for the tray menu.
+    Battery(Vec<Device>),
 }
 
 pub type Emit = Arc<dyn Fn(Event) + Send + Sync>;

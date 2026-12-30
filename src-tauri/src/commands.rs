@@ -1,6 +1,7 @@
 //! The settings page's commands, ported from the `ipcMain` handlers in src/main/main.js with
 //! their return shapes, plus the settings and player windows.
 
+use crate::battery::BatteryMonitor;
 use crate::channels;
 use crate::football::espn::{resolve_espn_identity, DirectoryTeam, Espn, LEAGUES};
 use crate::football::manager::{self, BigClub};
@@ -61,7 +62,8 @@ pub fn emit_to_settings<S: serde::Serialize + Clone>(app: &AppHandle, event: &st
     }
 }
 
-/// Creates the settings window, or shows and focuses the open one, then switches to `tab`.
+/// Creates the settings window, or shows and focuses the open one, then switches to `tab`:
+/// a tab name, or `tab#element` to scroll to an element in it.
 /// Call from an async task: building a window from a synchronous handler deadlocks on Windows.
 pub fn open_settings(app: &AppHandle, tab: Option<&'static str>) {
     // A tray double click sends two events; without this the second one races the first
@@ -114,6 +116,7 @@ pub async fn save_settings(app: AppHandle, settings: Value) -> Result<Value, Str
         return Err("save_settings: settings must be an object".into());
     };
     retain_known_keys(&mut patch);
+    let battery = patch.contains_key("batteryDisplay") || patch.contains_key("batteryPopup");
     let notifications = patch.get("showNotifications").and_then(Value::as_bool);
     let launch_at_startup = patch.get("launchAtStartup").and_then(Value::as_bool);
     {
@@ -123,6 +126,11 @@ pub async fn save_settings(app: AppHandle, settings: Value) -> Result<Value, Str
     }
     if let Some(enabled) = launch_at_startup {
         apply_autostart(&app, enabled);
+    }
+    if battery {
+        // Now, so the tray menu follows the setting at once.
+        let battery = app.state::<Arc<BatteryMonitor>>().inner().clone();
+        tauri::async_runtime::spawn(async move { battery.check_now(Utc::now()).await });
     }
     if let Some(on) = notifications {
         crate::set_tray_notifications(&app, on);

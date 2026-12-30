@@ -1,4 +1,4 @@
-// Tauri bridge: defines window.api and window.popupApi on top of Tauri's invoke
+// Tauri bridge: defines window.api, window.popupApi and window.batteryApi on top of Tauri's invoke
 // and events. Without window.__TAURI__ (a page opened outside the app) it does nothing.
 (function () {
   const tauri = window.__TAURI__;
@@ -32,6 +32,14 @@
       musicControl: (action) => send('music_control', { action }),
     };
   }
+
+  window.batteryApi = {
+    // Like the popup: pull once loaded, then follow the updates.
+    onLevels: (callback) => {
+      invoke('battery_ready').then(callback).catch(report('battery_ready'));
+      subscribe('battery-update', (e) => callback(e.payload));
+    },
+  };
 
   if (window.api) return;
 

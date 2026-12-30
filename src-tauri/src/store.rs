@@ -51,6 +51,9 @@ pub struct Settings {
     /// Milliseconds. Videos found after it are unseen.
     pub new_videos_seen_at: i64,
     pub video_channels: BTreeMap<String, VideoChannel>,
+    /// Tauri only, like the one below (docs/battery_plan.md): "one", "separate" or "off".
+    pub battery_display: String,
+    pub battery_popup: bool,
     /// Not an Electron default: readers fall back to "pink".
     #[serde(skip_serializing_if = "Option::is_none")]
     pub theme: Option<String>,
@@ -90,6 +93,8 @@ impl Default for Settings {
             new_videos: Vec::new(),
             new_videos_seen_at: 0,
             video_channels: BTreeMap::new(),
+            battery_display: "one".into(),
+            battery_popup: false,
             theme: None,
             extra: Map::new(),
         }
@@ -121,6 +126,11 @@ impl Settings {
     /// `videoCheckMinutes`, kept between 20 and 180 minutes.
     pub fn video_check_interval(&self) -> chrono::TimeDelta {
         chrono::TimeDelta::minutes(self.video_check_minutes.clamp(20, 180) as i64)
+    }
+
+    /// Whether anything needs the battery levels. When false, no device is contacted.
+    pub fn battery_on(&self) -> bool {
+        self.battery_display != "off" || self.battery_popup
     }
 
     pub fn theme(&self) -> &str {
@@ -388,6 +398,16 @@ mod tests {
         assert_eq!(s.music_popup_ms(), 2000);
         s.music_popup_duration = u64::MAX;
         assert_eq!(s.music_popup_ms(), 60_000);
+    }
+
+    #[test]
+    fn battery_is_off_only_when_nothing_uses_it() {
+        let mut s = Settings::default();
+        assert!(s.battery_on() && !s.battery_popup);
+        s.battery_display = "off".into();
+        assert!(!s.battery_on());
+        s.battery_popup = true;
+        assert!(s.battery_on());
     }
 
     #[test]

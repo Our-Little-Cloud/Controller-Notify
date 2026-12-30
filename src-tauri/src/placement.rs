@@ -23,6 +23,9 @@ impl Rect {
             && self.right() >= other.right()
             && self.bottom() >= other.bottom()
     }
+    pub fn contains(&self, x: i32, y: i32) -> bool {
+        (self.x..self.right()).contains(&x) && (self.y..self.bottom()).contains(&y)
+    }
     pub fn intersects(&self, other: &Rect) -> bool {
         self.x < other.right()
             && other.x < self.right()

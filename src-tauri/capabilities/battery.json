@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "battery",
+  "description": "The battery dashboard: it can only read the levels.",
+  "windows": ["battery-*"],
+  "permissions": ["core:default", "allow-battery-ready"]
+}
