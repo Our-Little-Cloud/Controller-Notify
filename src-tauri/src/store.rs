@@ -41,6 +41,13 @@ pub struct Settings {
     /// Seconds. Untrusted: read it through `music_popup_ms()`.
     pub music_popup_duration: u64,
     pub music_players: MusicPlayers,
+    /// Song popups: tint them in the cover's colour, and show the buddy.
+    pub music_tint: bool,
+    pub music_buddy: bool,
+    /// Tauri only: which Fixture Events show a popup. History records them all.
+    pub football_popups: FootballPopups,
+    /// Tauri only: "windows" (follow its animation setting), "always" or "off".
+    pub buddy_motion: String,
     /// Tauri only, like the four below: new uploads from 🎬 channels (docs/new_videos_plan.md).
     pub video_popups: bool,
     /// Channels added later start with 🎬 on.
@@ -87,6 +94,10 @@ impl Default for Settings {
             music_popups: true,
             music_popup_duration: 5,
             music_players: MusicPlayers::default(),
+            music_tint: true,
+            music_buddy: true,
+            football_popups: FootballPopups::default(),
+            buddy_motion: "windows".into(),
             video_popups: false,
             new_channel_videos: false,
             video_check_minutes: 60,
@@ -114,6 +125,34 @@ pub struct MusicPlayers {
 impl Default for MusicPlayers {
     fn default() -> Self {
         MusicPlayers { chrome: true, spotify: true, apple: true }
+    }
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(default)]
+pub struct FootballPopups {
+    pub reminder: bool,
+    pub kickoff: bool,
+    pub goal: bool,
+    pub fulltime: bool,
+}
+
+impl Default for FootballPopups {
+    fn default() -> Self {
+        FootballPopups { reminder: true, kickoff: true, goal: true, fulltime: true }
+    }
+}
+
+impl FootballPopups {
+    /// `kind` is a Fixture Event: "reminder", "kickoff", "goal" or "fulltime".
+    pub fn wants(&self, kind: &str) -> bool {
+        match kind {
+            "reminder" => self.reminder,
+            "kickoff" => self.kickoff,
+            "goal" => self.goal,
+            "fulltime" => self.fulltime,
+            _ => true,
+        }
     }
 }
 

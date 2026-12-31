@@ -7,28 +7,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Controller Notify - Live Notification</title>
   <link rel="stylesheet" href="../shared/popup-themes.css">
+  <link rel="stylesheet" href="../shared/buddies.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="popup-container" id="popup">
     <button class="popup-close-btn" id="popupCloseBtn" aria-label="Close notification" title="Close">×</button>
-    <div class="live-badge">🎮 LIVE</div>
     <div class="content">
       <div class="controller-image" id="controllerImage"></div>
       <div class="stream-info">
+        <div class="live-badge live">LIVE</div>
         <h3 class="stream-title" id="streamTitle">Loading...</h3>
-        <p class="channel-name" id="channelName">Controller Buddy</p>
+        <p class="channel-name" id="channelName"></p>
         <div class="music-controls" id="musicControls" hidden>
           <button type="button" class="music-btn" data-action="toggle" title="Play/Pause" aria-label="Play/Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
           <button type="button" class="music-btn" data-action="next" title="Next" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14l10-7z"/><rect x="16" y="5" width="2.5" height="14"/></svg></button>
         </div>
       </div>
     </div>
+    <span class="buddy music popup-buddy" id="musicBuddy" aria-hidden="true" hidden></span>
     <div class="progress-bar" id="progressBar">
       <div class="progress-fill" id="progressFill"></div>
     </div>
   </div>
   <script src="../shared/tauri-bridge.js"></script>
+  <script src="../shared/buddy.js"></script>
   <script src="renderer.js"></script>
 </body>
 </html>

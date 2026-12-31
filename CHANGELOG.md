@@ -2,6 +2,29 @@
 
 All notable changes to Controller Notify are documented here.
 
+## [Unreleased]
+
+### Changed
+- Themes: softer outlines in Pastel Pink, DualSense black, grey and blue in Midnight Dark, a teal and coral tab line in Turquoise, screen green in Game Boy, a pink accent in Atomic Purple, blue and gold buttons in Wuchang.
+- New tab icons, filled in on the open tab, and switches instead of checkboxes.
+- A gamepad buddy for each theme (an Xbox style pad in Pastel Pink, a DualSense in Midnight Dark, an 8BitDo Zero 2 in Turquoise, a Nintendo 64 pad in Atomic Purple), in the header, theme picker and popups without a picture. It naps on empty screens and when a battery is low.
+- The buddy blinks, wears headphones while music plays and cheers on a goal. General → Buddy movement: follow Windows, always or off.
+- Song popups take a soft tint from the album cover. The tint and the buddy each have a switch in the Music tab.
+- Football popups have a switch each for reminder, kick-off, goals and full-time. History still records them all but goals.
+- Test buttons for the goal and song popups.
+- Pick a theme from a row of six small buddies instead of a dropdown.
+- Every setting saves as soon as you change it. The Save and Cancel buttons are gone.
+- One icon style that follows the theme replaces the emoji in Settings and popups. LIVE is the same red in every theme.
+- Pointing at a popup keeps it open. The badge sits above the title instead of over it.
+- Easier to read: stronger text contrast in every theme, fewer text sizes, plainer wording.
+- Clearing new videos asks first, and removing a channel names it.
+
+### Fixed
+- **Album art:** song popups wait up to about two seconds for a cover that arrives after the title, and covers up to 4 MB show (was 1 MB). Without a cover, a music symbol shows instead of a gamepad.
+- The Football tab was blank after opening Channels.
+- Checkboxes, history items, team results and the CSV box work with the keyboard.
+- Esc in a text field leaves the field instead of closing Settings.
+
 ## [2.0.3] — Battery Levels
 
 ### Added

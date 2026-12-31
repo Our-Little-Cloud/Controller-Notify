@@ -8,6 +8,7 @@ use base64::Engine;
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
+use std::future::Future;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 use tokio::sync::mpsc::{unbounded_channel, UnboundedSender};
@@ -21,8 +22,11 @@ use windows::Storage::Streams::DataReader;
 
 /// Players fire several events for one song (the art arrives late): read once they settle.
 const DEBOUNCE: Duration = Duration::from_millis(400);
-/// Bigger art is dropped rather than sent to a window.
-const MAX_ART: u64 = 1024 * 1024;
+/// Bigger art is dropped rather than sent to a window. Full-size covers can pass 1 MB.
+const MAX_ART: u64 = 4 * 1024 * 1024;
+/// How often, and how far apart, a new song's art is read before settling for none.
+const ART_TRIES: usize = 5;
+const ART_WAIT: Duration = Duration::from_millis(400);
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -234,8 +238,8 @@ async fn pass(manager: &Manager, store: &SharedStore, music: &MusicState, emit: 
     let mut playing = Vec::new();
     let mut fresh = Vec::new();
     for s in sessions(manager) {
-        let (track, props) = match read(&s).await {
-            Ok(r) => r,
+        let track = match read(&s).await {
+            Ok((track, _)) => track,
             Err(e) => {
                 eprintln!("[music] failed to read a session: {e:?}");
                 continue;
@@ -247,7 +251,7 @@ async fn pass(manager: &Manager, store: &SharedStore, music: &MusicState, emit: 
         }
         let song = track.song();
         if announced.is_new(&song) && !first {
-            fresh.push((track, props));
+            fresh.push((s, track));
         }
         playing.push(song);
     }
@@ -268,26 +272,78 @@ async fn pass(manager: &Manager, store: &SharedStore, music: &MusicState, emit: 
         },
         Err(_) => None,
     };
-    let changed = {
-        let mut c = lock(&music.current);
-        let changed = *c != current;
-        c.clone_from(&current);
-        changed
-    };
-    if changed {
-        emit(Event::MusicTrack(serde_json::to_value(&current).unwrap_or(Value::Null)));
-    }
+    let new_song = lock(&music.current).as_ref().map(Track::song) != current.as_ref().map(Track::song);
+    set_current(music, emit, current.clone());
 
-    for (mut track, props) in fresh {
+    let mut settled = None;
+    for (s, mut track) in fresh {
         let foreground = fullscreen::foreground_exe();
         let ms = {
             let s = &lock(store).settings;
             popup_wanted(s, track.player, foreground.as_deref()).then(|| s.music_popup_ms())
         };
         let Some(ms) = ms else { continue };
-        track.thumbnail = art(&props).await;
+        // The next pass handles a song that replaced this one meanwhile.
+        let Some(art) = late_art(&s, &track.song()).await else { continue };
+        track.thumbnail = art;
         emit(Event::MusicPopup(track.song(), popup_payload(&track, ms)));
+        settled = Some((track.song(), track.thumbnail));
     }
+
+    // Shown without art above: fill it in once it is there.
+    let Some(mut track) = current.filter(|t| new_song && t.playing && t.thumbnail.is_empty()) else { return };
+    let art = match settled {
+        Some((song, art)) if song == track.song() => Some(art),
+        _ => match manager.GetCurrentSession() {
+            Ok(s) => late_art(&s, &track.song()).await,
+            Err(_) => None,
+        },
+    };
+    if let Some(art) = art.filter(|a| !a.is_empty()) {
+        track.thumbnail = art;
+        set_current(music, emit, Some(track));
+    }
+}
+
+/// Stores the current track, and tells Settings when it changed.
+fn set_current(music: &MusicState, emit: &Emit, track: Option<Track>) {
+    let changed = {
+        let mut c = lock(&music.current);
+        let changed = *c != track;
+        c.clone_from(&track);
+        changed
+    };
+    if changed {
+        emit(Event::MusicTrack(serde_json::to_value(&track).unwrap_or(Value::Null)));
+    }
+}
+
+/// The art of `song`, waiting for players that send it after the title. Empty when none comes,
+/// `None` when the player moved on to another song.
+async fn late_art(s: &Session, song: &Song) -> Option<String> {
+    settle(|| async {
+        match read(s).await {
+            Ok((t, props)) if t.song() == *song => Some(art(&props).await),
+            Ok(_) => None,
+            Err(e) => {
+                eprintln!("[music] failed to read a session for its art: {e:?}");
+                Some(String::new())
+            }
+        }
+    })
+    .await
+}
+
+async fn settle<F: Future<Output = Option<String>>>(read: impl Fn() -> F) -> Option<String> {
+    let mut art = read().await?;
+    for _ in 1..ART_TRIES {
+        if !art.is_empty() {
+            break;
+        }
+        tokio::time::sleep(ART_WAIT).await;
+        art = read().await?;
+    }
+    Some(art)
 }
 
 async fn read(s: &Session) -> windows::core::Result<(Track, Props)> {
@@ -319,6 +375,7 @@ async fn art(props: &Props) -> String {
             (DataReader::CreateDataReader(&stream)?, stream.Size()?, stream.ContentType()?.to_string())
         };
         if size == 0 || size > MAX_ART {
+            eprintln!("[music] album art skipped: {size} bytes");
             return Ok(String::new());
         }
         let n = reader.LoadAsync(size as u32)?.await?;
@@ -367,6 +424,18 @@ mod tests {
         assert!(!a.is_new(&track("Spotify.exe", "One", "data:image/jpeg;base64,AA==").song()), "late thumbnail");
         assert!(a.is_new(&track("Spotify.exe", "Two", "").song()), "new song");
         assert!(a.is_new(&track("Chrome", "Two", "").song()), "same song, other player");
+    }
+
+    #[test]
+    fn art_that_comes_late_is_waited_for() {
+        let run = |answers: &[Option<&str>]| {
+            let left = std::cell::RefCell::new(answers.iter().map(|a| a.map(String::from)).collect::<Vec<_>>().into_iter());
+            tauri::async_runtime::block_on(settle(|| std::future::ready(left.borrow_mut().next().expect("no more reads"))))
+        };
+        assert_eq!(run(&[Some("art")]).as_deref(), Some("art"), "at once");
+        assert_eq!(run(&[Some(""), Some("art")]).as_deref(), Some("art"), "late");
+        assert_eq!(run(&[Some(""), None]), None, "another song started");
+        assert_eq!(run(&[Some(""); ART_TRIES]).as_deref(), Some(""), "never came");
     }
 
     #[test]

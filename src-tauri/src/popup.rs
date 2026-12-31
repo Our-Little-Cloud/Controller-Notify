@@ -156,6 +156,11 @@ fn with_settings(s: &Settings, mut payload: Value) -> Value {
         m.entry("autoHideDuration").or_insert(json!(s.auto_hide_duration));
         m.entry("controllerImage").or_insert(json!(s.controller_image));
         m.entry("theme").or_insert(json!(s.theme()));
+        m.entry("buddyMotion").or_insert(json!(s.buddy_motion));
+        if m.get("type").is_some_and(|t| t == "music") {
+            m.entry("tint").or_insert(json!(s.music_tint));
+            m.entry("buddy").or_insert(json!(s.music_buddy));
+        }
     }
     payload
 }
@@ -379,8 +384,10 @@ mod tests {
     fn with_settings_fills_only_absent_keys() {
         let s = Settings { auto_hide_duration: 5000, controller_image: "pad.png".into(), ..Settings::default() };
         let filled = with_settings(&s, json!({ "title": "t" }));
-        assert_eq!(filled, json!({ "title": "t", "autoHideDuration": 5000, "controllerImage": "pad.png", "theme": "pink" }));
-        let given = json!({ "autoHideDuration": 1, "controllerImage": "", "theme": "blue" });
+        assert_eq!(filled, json!({ "title": "t", "autoHideDuration": 5000, "controllerImage": "pad.png", "theme": "pink", "buddyMotion": "windows" }));
+        let song = with_settings(&Settings { music_tint: false, ..Settings::default() }, json!({ "type": "music" }));
+        assert_eq!((&song["tint"], &song["buddy"]), (&json!(false), &json!(true)));
+        let given = json!({ "autoHideDuration": 1, "controllerImage": "", "theme": "blue", "buddyMotion": "off" });
         assert_eq!(with_settings(&s, given.clone()), given);
     }
 }

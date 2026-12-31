@@ -1,0 +1,69 @@
+/* The gamepad buddy, dressed for each theme. Moods: sleepy (empty
+   screens, low battery), blink, music (a song plays) and cheer (a goal). */
+:root,
+:root[data-theme="pink"] {
+  --buddy: url('../shared/buddies/pink.svg');
+  --buddy-sleepy: url('../shared/buddies/pink-sleepy.svg');
+  --buddy-blink: url('../shared/buddies/pink-blink.svg');
+  --buddy-music: url('../shared/buddies/pink-music.svg');
+  --buddy-cheer: url('../shared/buddies/pink-cheer.svg');
+}
+
+:root[data-theme="dark"] {
+  --buddy: url('../shared/buddies/dark.svg');
+  --buddy-sleepy: url('../shared/buddies/dark-sleepy.svg');
+  --buddy-blink: url('../shared/buddies/dark-blink.svg');
+  --buddy-music: url('../shared/buddies/dark-music.svg');
+  --buddy-cheer: url('../shared/buddies/dark-cheer.svg');
+}
+
+:root[data-theme="turquoise"] {
+  --buddy: url('../shared/buddies/turquoise.svg');
+  --buddy-sleepy: url('../shared/buddies/turquoise-sleepy.svg');
+  --buddy-blink: url('../shared/buddies/turquoise-blink.svg');
+  --buddy-music: url('../shared/buddies/turquoise-music.svg');
+  --buddy-cheer: url('../shared/buddies/turquoise-cheer.svg');
+}
+
+:root[data-theme="gameboy"] {
+  --buddy: url('../shared/buddies/gameboy.svg');
+  --buddy-sleepy: url('../shared/buddies/gameboy-sleepy.svg');
+  --buddy-blink: url('../shared/buddies/gameboy-blink.svg');
+  --buddy-music: url('../shared/buddies/gameboy-music.svg');
+  --buddy-cheer: url('../shared/buddies/gameboy-cheer.svg');
+}
+
+:root[data-theme="atomic-purple"] {
+  --buddy: url('../shared/buddies/atomic-purple.svg');
+  --buddy-sleepy: url('../shared/buddies/atomic-purple-sleepy.svg');
+  --buddy-blink: url('../shared/buddies/atomic-purple-blink.svg');
+  --buddy-music: url('../shared/buddies/atomic-purple-music.svg');
+  --buddy-cheer: url('../shared/buddies/atomic-purple-cheer.svg');
+}
+
+:root[data-theme="wuchang"] {
+  --buddy: url('../shared/buddies/wuchang.svg');
+  --buddy-sleepy: url('../shared/buddies/wuchang-sleepy.svg');
+  --buddy-blink: url('../shared/buddies/wuchang-blink.svg');
+  --buddy-music: url('../shared/buddies/wuchang-music.svg');
+  --buddy-cheer: url('../shared/buddies/wuchang-cheer.svg');
+}
+
+/* buddy.js sets this for a moment. */
+:root.blink {
+  --buddy: var(--buddy-blink);
+}
+
+.buddy {
+  display: inline-block;
+  flex-shrink: 0;
+  background: var(--buddy) center / contain no-repeat;
+}
+
+.buddy.sleepy {
+  background-image: var(--buddy-sleepy);
+}
+
+.buddy.music {
+  background-image: var(--buddy-music);
+}

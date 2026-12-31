@@ -8,16 +8,19 @@
   --popup-subtext: #880e4f;
   --popup-bar: #e91e63;
   --music-btn-bg: #ffffff;
+  --tint-light: 85%;
 }
 
 :root[data-theme="dark"] {
-  --popup-bg: linear-gradient(135deg, #161a29 0%, #0d0f17 100%);
-  --popup-border: #2d354d;
-  --popup-badge-bg: linear-gradient(135deg, #ff007f 0%, #7928ca 100%);
-  --popup-text: #f0f5ff;
-  --popup-subtext: #00f0ff;
-  --popup-bar: #00f0ff;
-  --music-btn-bg: #2d354d;
+  --popup-bg: linear-gradient(135deg, #1e1e24 0%, #0c0c12 100%);
+  --popup-border: #3a3a44;
+  --popup-badge-bg: #4a5cff;
+  --popup-text: #ececf2;
+  --popup-subtext: #9aa7ff;
+  --popup-bar: #8290ff;
+  --music-btn-bg: #2a2a32;
+  --tint-light: 17%;
+  --popup-badge-text: #ffffff;
 }
 
 :root[data-theme="turquoise"] {
@@ -28,6 +31,7 @@
   --popup-subtext: #004d40;
   --popup-bar: #00897b;
   --music-btn-bg: #ffffff;
+  --tint-light: 86%;
 }
 
 :root[data-theme="gameboy"] {
@@ -38,16 +42,20 @@
   --popup-subtext: #8b1d42;
   --popup-bar: #8b1d42;
   --music-btn-bg: #ffffff;
+  --tint-light: 86%;
+  --popup-tile: #a9bf4a;
 }
 
 :root[data-theme="atomic-purple"] {
   --popup-bg: linear-gradient(135deg, #281d45 0%, #17102b 100%);
   --popup-border: #563d82;
-  --popup-badge-bg: linear-gradient(135deg, #ab47bc 0%, #7b1fa2 100%);
+  --popup-badge-bg: #ff9be3;
   --popup-text: #f8f0fc;
   --popup-subtext: #e1bee7;
-  --popup-bar: #d05ce3;
+  --popup-bar: #ff7ad9;
   --music-btn-bg: #17102b;
+  --tint-light: 18%;
+  --popup-badge-text: #2a0f3f;
 }
 
 :root[data-theme="wuchang"] {
@@ -58,4 +66,5 @@
   --popup-subtext: #f1d87f;
   --popup-bar: #1ec7ea;
   --music-btn-bg: #12202f;
+  --tint-light: 20%;
 }

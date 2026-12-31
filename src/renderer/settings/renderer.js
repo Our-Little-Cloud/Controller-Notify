@@ -1,16 +1,21 @@
-const themeSelect = document.getElementById('themeSelect');
+const themePicker = document.getElementById('themePicker');
 const popupCornerSelect = document.getElementById('popupCorner');
 const autoHideDurationInput = document.getElementById('autoHideDuration');
 const controllerImageInput = document.getElementById('controllerImage');
 const showNotificationsCheckbox = document.getElementById('showNotifications');
 const openInBrowserCheckbox = document.getElementById('openInBrowser');
 const launchAtStartupCheckbox = document.getElementById('launchAtStartup');
-const saveBtn = document.getElementById('saveBtn');
-const cancelBtn = document.getElementById('cancelBtn');
+const footballEnabledCheckbox = document.getElementById('footballEnabled');
 const closeBtn = document.getElementById('closeBtn');
 const minimizeBtn = document.getElementById('minimizeBtn');
-const saveResult = document.getElementById('saveResult');
-const form = document.getElementById('settingsForm');
+const saveStatus = document.getElementById('saveStatus');
+const buddyMotionSelect = document.getElementById('buddyMotion');
+const footballPopupInputs = {
+  reminder: document.getElementById('fbPopupReminder'),
+  kickoff: document.getElementById('fbPopupKickoff'),
+  goal: document.getElementById('fbPopupGoal'),
+  fulltime: document.getElementById('fbPopupFulltime'),
+};
 
 const tabBtns = document.querySelectorAll('.tab-btn');
 const tabPanels = document.querySelectorAll('.tab-panel');
@@ -30,9 +35,25 @@ const importResult = document.getElementById('importResult');
 const channelsList = document.getElementById('channelsList');
 const channelCount = document.getElementById('channelCount');
 
-let isLoading = false;
+const icon = (code) => `<span class="icon" aria-hidden="true">&#x${code};</span>`;
+
+let saveStatusTimer = null;
+
+// Every setting saves as soon as it changes; the header says how it went.
+async function save(patch) {
+  clearTimeout(saveStatusTimer);
+  try {
+    await window.api.saveSettings(patch);
+    saveStatus.textContent = 'Saved';
+    saveStatusTimer = setTimeout(() => { saveStatus.textContent = ''; }, 2000);
+  } catch (error) {
+    console.error('Failed to save settings:', error);
+    saveStatus.textContent = "Couldn't save";
+  }
+}
 
 function applyTheme(theme) {
+  document.getElementById('themeName').textContent = themePicker.querySelector(`[data-card="${theme}"]`)?.title ?? '';
   const currentTheme = theme || 'pink';
   document.documentElement.setAttribute('data-theme', currentTheme);
   localStorage.setItem('appTheme', currentTheme);
@@ -42,96 +63,82 @@ async function loadSettings() {
   try {
     const settings = await window.api.getSettings();
     
-    if (themeSelect) {
-      themeSelect.value = settings.theme || 'pink';
-    }
+    const themeInput = [...themePicker.querySelectorAll('input')].find(i => i.value === (settings.theme || 'pink'));
+    if (themeInput) themeInput.checked = true;
     applyTheme(settings.theme || 'pink');
+    buddyMotionSelect.value = ['always', 'off'].includes(settings.buddyMotion) ? settings.buddyMotion : 'windows';
+    setBuddyMotion(buddyMotionSelect.value);
+    for (const [kind, input] of Object.entries(footballPopupInputs)) input.checked = settings.footballPopups?.[kind] !== false;
     popupCornerSelect.value = settings.popupCorner || 'bottom-right';
     autoHideDurationInput.value = (settings.autoHideDuration || 10000) / 1000;
     controllerImageInput.value = settings.controllerImage || '';
     showNotificationsCheckbox.checked = settings.showNotifications !== false;
     openInBrowserCheckbox.checked = settings.openInBrowser !== false;
     launchAtStartupCheckbox.checked = settings.launchAtStartup || false;
-    const footballEnabledCheckbox = document.getElementById('footballEnabled');
-    if (footballEnabledCheckbox) {
-      footballEnabledCheckbox.checked = settings.footballEnabled !== false;
-      applyFootballVisibility(settings.footballEnabled !== false);
-    }
+    footballEnabledCheckbox.checked = settings.footballEnabled !== false;
+    applyFootballVisibility(settings.footballEnabled !== false);
   } catch (error) {
     console.error('Failed to load settings:', error);
   }
 }
 
-const testPopupBtn = document.getElementById('testPopupBtn');
-if (testPopupBtn) {
-  testPopupBtn.addEventListener('click', async () => {
-    const customImg = controllerImageInput ? controllerImageInput.value.trim() : '';
-    if (customImg) {
-      localStorage.setItem('controllerImage', customImg);
-    } else {
-      localStorage.removeItem('controllerImage');
-    }
+document.getElementById('testPopupBtn').addEventListener('click', async () => {
+  // Saved first, so the test shows an image typed just now.
+  await save({ controllerImage: controllerImageInput.value.trim() });
+  window.api.testNotification({
+    videoId: '0muHFBSiybw',
+    title: 'lofi hip hop radio 📚 - beats to relax/study to',
+    channelTitle: 'Lofi Girl',
+    thumbnail: 'https://i.ytimg.com/vi/0muHFBSiybw/hqdefault.jpg'
+  }).catch((error) => console.error('Failed to test the popup:', error));
+});
 
-    // Auto-save settings first so corner, theme & autoHideDuration take effect immediately for test
-    try {
-      const selectedTheme = themeSelect ? themeSelect.value : 'pink';
-      applyTheme(selectedTheme);
-      const currentSettings = {
-        theme: selectedTheme,
-        popupCorner: popupCornerSelect.value,
-        autoHideDuration: Math.max(1, parseInt(autoHideDurationInput.value) || 10) * 1000,
-        controllerImage: customImg,
-        showNotifications: showNotificationsCheckbox.checked,
-        openInBrowser: openInBrowserCheckbox.checked,
-        launchAtStartup: launchAtStartupCheckbox.checked
-      };
-      await window.api.saveSettings(currentSettings);
-    } catch (e) {
-      console.warn('Auto-save before test notification:', e.message);
-    }
-
-    if (window.api && typeof window.api.testNotification === 'function') {
-      await window.api.testNotification({
-        videoId: '0muHFBSiybw',
-        title: 'lofi hip hop radio 📚 - beats to relax/study to',
-        channelTitle: 'Lofi Girl',
-        thumbnail: 'https://i.ytimg.com/vi/0muHFBSiybw/hqdefault.jpg'
-      });
-    }
-  });
-}
-
-// Auto-save on theme, corner or duration change
-async function autoSavePopupPreferences() {
+themePicker.addEventListener('change', (e) => {
+  applyTheme(e.target.value);
+  save({ theme: e.target.value });
+});
+buddyMotionSelect.addEventListener('change', () => {
+  setBuddyMotion(buddyMotionSelect.value);
+  save({ buddyMotion: buddyMotionSelect.value });
+});
+Object.values(footballPopupInputs).forEach((input) => input.addEventListener('change', () => {
+  save({ footballPopups: Object.fromEntries(Object.entries(footballPopupInputs).map(([kind, i]) => [kind, i.checked])) });
+}));
+// Made-up data: shows the popup even while its switch is off.
+document.getElementById('testGoalPopupBtn').addEventListener('click', () => {
+  window.api.testNotification({
+    type: 'football',
+    eventType: 'goal',
+    minute: "67'",
+    homeName: 'Arsenal',
+    awayName: 'Chelsea',
+    scoreHome: 2,
+    scoreAway: 1,
+    competitionCode: 'PL',
+  }).catch((error) => console.error('Failed to test the goal popup:', error));
+});
+popupCornerSelect.addEventListener('change', () => save({ popupCorner: popupCornerSelect.value }));
+autoHideDurationInput.addEventListener('change', () => {
+  const seconds = Math.min(60, Math.max(5, parseInt(autoHideDurationInput.value, 10) || 10));
+  autoHideDurationInput.value = seconds;
+  save({ autoHideDuration: seconds * 1000 });
+});
+controllerImageInput.addEventListener('change', () => save({ controllerImage: controllerImageInput.value.trim() }));
+showNotificationsCheckbox.addEventListener('change', () => save({ showNotifications: showNotificationsCheckbox.checked }));
+openInBrowserCheckbox.addEventListener('change', () => save({ openInBrowser: openInBrowserCheckbox.checked }));
+launchAtStartupCheckbox.addEventListener('change', () => save({ launchAtStartup: launchAtStartupCheckbox.checked }));
+footballEnabledCheckbox.addEventListener('change', async () => {
+  const enabled = footballEnabledCheckbox.checked;
+  applyFootballVisibility(enabled);
+  // Its own command also updates the tray.
   try {
-    const selectedTheme = themeSelect ? themeSelect.value : 'pink';
-    applyTheme(selectedTheme);
-    const currentSettings = {
-      theme: selectedTheme,
-      popupCorner: popupCornerSelect.value,
-      autoHideDuration: Math.max(1, parseInt(autoHideDurationInput.value) || 10) * 1000,
-      controllerImage: controllerImageInput ? controllerImageInput.value.trim() : '',
-      showNotifications: showNotificationsCheckbox.checked,
-      openInBrowser: openInBrowserCheckbox.checked,
-      launchAtStartup: launchAtStartupCheckbox.checked
-    };
-    await window.api.saveSettings(currentSettings);
-  } catch (e) {
-    console.error('Failed to auto-save popup preferences:', e);
+    await window.api.setFootballEnabled(enabled);
+  } catch (error) {
+    console.error('Failed to turn football on or off:', error);
   }
-}
-
-if (themeSelect) {
-  themeSelect.addEventListener('change', autoSavePopupPreferences);
-}
-
-if (popupCornerSelect) {
-  popupCornerSelect.addEventListener('change', autoSavePopupPreferences);
-}
-
-if (autoHideDurationInput) {
-  autoHideDurationInput.addEventListener('change', autoSavePopupPreferences);
-}
+  await save({ footballEnabled: enabled });
+});
+document.getElementById('settingsForm').addEventListener('submit', (e) => e.preventDefault());
 
 // Listen for notification setting changed from tray menu
 if (window.api.onNotificationSettingChanged) {
@@ -162,17 +169,18 @@ const clearSearchBtn = document.getElementById('clearSearchBtn');
 const filterPills = document.querySelectorAll('.filter-pill');
 const filterStatusText = document.getElementById('filterStatusText');
 const subTabBtns = document.querySelectorAll('.sub-tab-btn');
-const subTabPanels = document.querySelectorAll('.sub-tab-panel');
 
 // Sub-Tab Switching Logic
 subTabBtns.forEach(btn => {
   btn.addEventListener('click', () => {
     const targetSubtab = btn.dataset.subtab;
-    subTabBtns.forEach(b => {
+    // Only this tab's: Channels and Football each keep their own open sub-tab.
+    const tabPanel = btn.closest('.tab-panel');
+    tabPanel.querySelectorAll('.sub-tab-btn').forEach(b => {
       b.classList.remove('active');
       b.setAttribute('aria-selected', 'false');
     });
-    subTabPanels.forEach(p => {
+    tabPanel.querySelectorAll('.sub-tab-panel').forEach(p => {
       p.classList.remove('active');
       p.style.display = 'none';
     });
@@ -227,7 +235,7 @@ const refreshChannelsBtn = document.getElementById('refreshChannelsBtn');
 if (refreshChannelsBtn) {
   refreshChannelsBtn.addEventListener('click', async () => {
     refreshChannelsBtn.disabled = true;
-    refreshChannelsBtn.textContent = '🔄 Checking...';
+    refreshChannelsBtn.textContent = 'Checking...';
     try {
       if (window.api && typeof window.api.checkLiveNow === 'function') {
         await window.api.checkLiveNow();
@@ -237,7 +245,7 @@ if (refreshChannelsBtn) {
       console.error('Failed to refresh channels status:', err);
     } finally {
       refreshChannelsBtn.disabled = false;
-      refreshChannelsBtn.textContent = '🔄 Refresh Status';
+      refreshChannelsBtn.textContent = 'Refresh status';
     }
   });
 }
@@ -353,7 +361,7 @@ function renderChannelsList(channels) {
   if (!channels || channels.length === 0) {
     channelsList.innerHTML = `
       <div class="channels-empty">
-        🔍 No channels match your search or status filter.
+        No channels match your search or status filter.
       </div>
     `;
     return;
@@ -364,7 +372,7 @@ function renderChannelsList(channels) {
     return `
     <div class="channel-card ${c.enabled === false ? 'disabled' : ''}" data-channel-id="${escapeHtml(c.id)}" data-channel-url="${escapeHtml(channelUrl)}" title="Click to open channel in browser">
       <div class="channel-card-left" data-action="open-url" data-url="${escapeHtml(channelUrl)}">
-        <div class="channel-icon-badge">${c.isLive ? '🔴' : '🎮'}</div>
+        <div class="channel-icon-badge">${icon(c.isLive ? 'E93E' : 'E77B')}</div>
         <div class="channel-card-info">
           <div class="channel-card-name">
             ${escapeHtml(c.title || c.handle || c.id)}
@@ -375,16 +383,16 @@ function renderChannelsList(channels) {
       </div>
       <div class="channel-card-actions">
         <button type="button" class="icon-btn open-url" title="Open Channel in Web Browser" data-action="open-url" data-url="${escapeHtml(channelUrl)}">
-          🔗
+          ${icon('E8A7')}
         </button>
         <button type="button" class="icon-btn ${c.videos === true ? 'active-bell' : 'videos-off'}" title="${c.videos === true ? 'New videos on' : 'New videos off'}" aria-pressed="${c.videos === true}" data-action="videos">
-          🎬
+          ${icon('E714')}
         </button>
         <button type="button" class="icon-btn ${c.enabled !== false ? 'active-bell' : ''}" title="${c.enabled !== false ? 'Notifications Enabled' : 'Notifications Muted'}" data-action="toggle">
-          ${c.enabled !== false ? '🔔' : '🔕'}
+          ${icon(c.enabled !== false ? 'EA8F' : 'E7ED')}
         </button>
         <button type="button" class="icon-btn delete" title="Remove Channel" data-action="delete">
-          🗑️
+          ${icon('E74D')}
         </button>
       </div>
     </div>
@@ -439,10 +447,11 @@ function renderChannelsList(channels) {
     }
 
     const deleteBtn = card.querySelector('[data-action="delete"]');
+    const name = card.querySelector('.channel-card-handle').textContent;
     if (deleteBtn) {
       deleteBtn.addEventListener('click', async (e) => {
         e.stopPropagation();
-        if (confirm(`Remove channel from watchlist?`)) {
+        if (confirm(`Remove ${name} from the watchlist?`)) {
           try {
             await window.api.removeChannel(id);
           } catch (err) {
@@ -473,19 +482,19 @@ if (addChannelForm) {
         const added = (res.channels || []).find(c => !allChannels.some(p => p.id === c.id));
         const name = added ? (added.title || added.handle || added.id) : input;
         newChannelInput.value = '';
-        addChannelResult.textContent = `✅ ${name} added`;
+        addChannelResult.textContent = `${name} added`;
         addChannelResult.className = 'test-result success';
         addChannelResult.style.display = 'block';
         setTimeout(() => { addChannelResult.style.display = 'none'; }, 3000);
         // Stay on the Add tab so several channels can be added in a row.
         await loadChannels();
       } else {
-        addChannelResult.textContent = `❌ ${res.error || 'Failed to add channel'}`;
+        addChannelResult.textContent = `${res.error || 'Failed to add channel'}`;
         addChannelResult.className = 'test-result error';
         addChannelResult.style.display = 'block';
       }
     } catch (err) {
-      addChannelResult.textContent = `❌ ${err.message}`;
+      addChannelResult.textContent = `${err.message}`;
       addChannelResult.className = 'test-result error';
       addChannelResult.style.display = 'block';
     } finally {
@@ -523,7 +532,7 @@ if (csvDropZone && csvFileInput) {
 
 function processCsvFile(file) {
   if (!file.name.endsWith('.csv')) {
-    importResult.textContent = '❌ Please select a valid .csv file from Google Takeout';
+    importResult.textContent = 'Please select a valid .csv file from Google Takeout';
     importResult.className = 'test-result error';
     importResult.style.display = 'block';
     return;
@@ -535,18 +544,18 @@ function processCsvFile(file) {
     try {
       const res = await window.api.importSubscriptionsCsv(csvContent);
       if (res.success) {
-        importResult.textContent = `✅ Successfully imported ${res.count} channel(s)!`;
+        importResult.textContent = `Imported ${res.count} channel(s)`;
         importResult.className = 'test-result success';
         importResult.style.display = 'block';
         await loadChannels();
         switchToMonitoredSubTab();
       } else {
-        importResult.textContent = `❌ ${res.error || 'Failed to import CSV'}`;
+        importResult.textContent = `${res.error || 'Failed to import CSV'}`;
         importResult.className = 'test-result error';
         importResult.style.display = 'block';
       }
     } catch (err) {
-      importResult.textContent = `❌ Import failed: ${err.message}`;
+      importResult.textContent = `Import failed: ${err.message}`;
       importResult.className = 'test-result error';
       importResult.style.display = 'block';
     }
@@ -563,7 +572,7 @@ async function loadLiveStatus(forceRefresh = false) {
   
   if (forceRefresh) {
     refreshLiveBtn.disabled = true;
-    refreshLiveBtn.textContent = '🔄 Checking...';
+    refreshLiveBtn.textContent = 'Checking...';
   }
   
   try {
@@ -573,7 +582,7 @@ async function loadLiveStatus(forceRefresh = false) {
     console.error('Failed to load live status:', error);
     liveStatusContainer.innerHTML = `
       <div class="offline-card">
-        <div class="offline-icon">⚠️</div>
+        <div class="offline-icon">${icon('E7BA')}</div>
         <div class="offline-title">Error Loading Status</div>
         <div class="offline-subtitle">${escapeHtml(error.message)}</div>
         <button type="button" class="btn btn-secondary" id="retryLiveStatusBtn">Retry</button>
@@ -583,7 +592,7 @@ async function loadLiveStatus(forceRefresh = false) {
   } finally {
     if (forceRefresh) {
       refreshLiveBtn.disabled = false;
-      refreshLiveBtn.textContent = '🔄 Refresh';
+      refreshLiveBtn.textContent = 'Refresh';
     }
   }
 }
@@ -599,10 +608,10 @@ function renderLiveStatus(data) {
   if (channels.length === 0 && !data.channelUrl && !data.channelId) {
     liveStatusContainer.innerHTML = `
       <div class="offline-card">
-        <div class="offline-icon">👥</div>
+        <span class="buddy sleepy offline-buddy" aria-hidden="true"></span>
         <div class="offline-title">No Channels Monitored</div>
-        <div class="offline-subtitle">Add your favorite streamer handles or import your YouTube subscriptions!</div>
-        <button type="button" class="btn btn-primary" id="goToChannelsBtn">➕ Add Channels</button>
+        <div class="offline-subtitle">Add a channel by its handle, or import your YouTube subscriptions.</div>
+        <button type="button" class="btn btn-primary" id="goToChannelsBtn">Add channels</button>
       </div>
     `;
     const goToChannelsBtn = document.getElementById('goToChannelsBtn');
@@ -625,25 +634,25 @@ function renderLiveStatus(data) {
           const startTimeStr = stream.publishedAt ? formatTime(new Date(stream.publishedAt).getTime()) : 'Recently';
           return `
             <div class="live-card is-live">
-              <div class="live-header-badge live">Streaming Now</div>
+              <div class="live-header-badge live">LIVE</div>
               
               ${stream.thumbnail ? `
                 <div class="live-thumbnail-wrapper" data-video-id="${escapeHtml(stream.videoId)}">
                   <img src="${escapeHtml(stream.thumbnail)}" alt="${escapeHtml(stream.title)}">
                   <div class="live-play-overlay">
-                    <div class="live-play-icon">▶</div>
+                    <div class="live-play-icon">${icon('E768')}</div>
                   </div>
                 </div>
               ` : ''}
               
               <div class="live-stream-title">${escapeHtml(stream.title)}</div>
               <div class="live-channel-info">
-                <span class="live-channel-name">👾 ${escapeHtml(stream.channelTitle || 'Streamer')}</span>
+                <span class="live-channel-name">${escapeHtml(stream.channelTitle || 'Streamer')}</span>
                 <span class="live-time-meta">Started: ${startTimeStr}</span>
               </div>
               
-              <button type="button" class="btn btn-primary live-action-btn" data-video-id="${escapeHtml(stream.videoId)}">
-                ▶ Watch Live Stream
+              <button type="button" class="btn btn-secondary live-action-btn" data-video-id="${escapeHtml(stream.videoId)}">
+                Watch stream
               </button>
             </div>
           `;
@@ -651,7 +660,7 @@ function renderLiveStatus(data) {
 
         ${offlineChannels.length > 0 ? `
           <div class="offline-streamers-summary">
-            <div class="offline-streamers-title">💤 Offline Channels (${offlineChannels.length})</div>
+            <div class="offline-streamers-title">Offline channels (${offlineChannels.length})</div>
             <div class="offline-streamers-tags">
               ${offlineChannels.map(c => `<span class="streamer-tag">${escapeHtml(c.title || c.handle || c.id)}</span>`).join('')}
             </div>
@@ -676,18 +685,18 @@ function renderLiveStatus(data) {
   
   liveStatusContainer.innerHTML = `
     <div class="offline-card">
-      <div class="offline-icon">💤</div>
-      <div class="offline-title">All Channels are Offline</div>
+      <span class="buddy sleepy offline-buddy" aria-hidden="true"></span>
+      <div class="offline-title">All channels are offline</div>
       <div class="offline-subtitle">
         Monitoring <strong>${totalCount} channel(s)</strong>.<br>
         None of your watched streamers are live right now.
       </div>
-      <div style="font-size: 11px; color: #aaa; margin-bottom: 16px;">
+      <div class="filter-status-text">
         Last checked: ${lastCheckStr}
       </div>
       <div class="offline-actions">
-        <button type="button" class="btn btn-primary" id="offlineRefreshBtn">🔄 Check Status</button>
-        <button type="button" class="btn btn-secondary" id="manageChannelsBtn">👥 Manage Channels</button>
+        <button type="button" class="btn btn-primary" id="offlineRefreshBtn">Check now</button>
+        <button type="button" class="btn btn-secondary" id="manageChannelsBtn">Manage channels</button>
       </div>
 
       ${channels.length > 0 ? `
@@ -719,62 +728,6 @@ if (refreshLiveBtn) {
     loadLiveStatus(true);
   });
 }
-
-function showSaveResult(message, isError = false) {
-  saveResult.textContent = message;
-  saveResult.className = 'save-result ' + (isError ? 'error' : 'success');
-  saveResult.style.display = 'block';
-}
-
-function hideSaveResult() {
-  saveResult.style.display = 'none';
-}
-
-function setLoading(loading) {
-  isLoading = loading;
-  saveBtn.disabled = loading;
-  saveBtn.querySelector('.btn-text').style.display = loading ? 'none' : 'inline';
-  saveBtn.querySelector('.btn-loading').style.display = loading ? 'inline' : 'none';
-}
-
-form.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  
-  const settings = {
-    theme: themeSelect ? themeSelect.value : 'pink',
-    popupCorner: popupCornerSelect.value,
-    autoHideDuration: parseInt(autoHideDurationInput.value) * 1000,
-    controllerImage: controllerImageInput.value.trim(),
-    showNotifications: showNotificationsCheckbox.checked,
-    openInBrowser: openInBrowserCheckbox.checked,
-    launchAtStartup: launchAtStartupCheckbox.checked
-  };
-
-  const footballEnabledCheckbox = document.getElementById('footballEnabled');
-  if (footballEnabledCheckbox) {
-    settings.footballEnabled = footballEnabledCheckbox.checked;
-    if (typeof window.api.setFootballEnabled === 'function') {
-      await window.api.setFootballEnabled(footballEnabledCheckbox.checked);
-      applyFootballVisibility(footballEnabledCheckbox.checked);
-    }
-  }
-  
-  setLoading(true);
-  hideSaveResult();
-  
-  try {
-    await window.api.saveSettings(settings);
-    showSaveResult('✅ Settings saved successfully!', false);
-  } catch (error) {
-    showSaveResult(`❌ Failed to save: ${error.message}`, true);
-  } finally {
-    setLoading(false);
-  }
-});
-
-cancelBtn.addEventListener('click', () => {
-  window.api.closeSettings();
-});
 
 closeBtn.addEventListener('click', () => {
   window.api.closeSettings();
@@ -867,7 +820,7 @@ async function loadHistory() {
 
 function renderHistory(items) {
   if (!items || items.length === 0) {
-    historyList.innerHTML = '<div class="history-empty">No notifications yet</div>';
+    historyList.innerHTML = '<div class="history-empty"><span class="buddy sleepy offline-buddy" aria-hidden="true"></span><br>No notifications yet</div>';
     return;
   }
 
@@ -881,7 +834,7 @@ function renderHistory(items) {
         <div class="history-info">
           <div class="history-title">${escapeHtml(item.title)} ${score ? `<strong>${escapeHtml(score)}</strong>` : ''}</div>
           <div class="history-meta">
-            <span class="history-time">🕐 ${formatTime(item.timestamp)}</span>
+            <span class="history-time">${formatTime(item.timestamp)}</span>
             <span class="history-badge">${SVG_ICONS.football} ${escapeHtml(label)}</span>
           </div>
         </div>
@@ -890,12 +843,12 @@ function renderHistory(items) {
     }
     return `
     <div class="history-item ${item.clicked ? 'clicked' : ''}" data-index="${index}" data-video-id="${escapeHtml(item.videoId)}">
-      ${item.thumbnail ? `<img src="${escapeHtml(item.thumbnail)}" alt="" class="history-thumbnail">` : '<div class="history-thumbnail" style="display:flex;align-items:center;justify-content:center;font-size:18px;">🎮</div>'}
-      <div class="history-info">
+      ${item.thumbnail ? `<img src="${escapeHtml(item.thumbnail)}" alt="" class="history-thumbnail">` : `<div class="history-thumbnail" style="display:flex;align-items:center;justify-content:center;">${icon('E7FC')}</div>`}
+      <div class="history-info" role="button" tabindex="0">
         <div class="history-title">${escapeHtml(item.title)}</div>
         <div class="history-meta">
           <span class="history-badge">${SVG_ICONS.gamepad} Stream</span>
-          <span class="history-time">🕐 ${formatTime(item.timestamp)}</span>
+          <span class="history-time">${formatTime(item.timestamp)}</span>
           <span class="history-channel">${escapeHtml(item.channelTitle)}</span>
         </div>
       </div>
@@ -964,7 +917,17 @@ function escapeHtml(text) {
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    window.api.closeSettings();
+    if (e.target === channelSearchInput && channelSearchInput.value) {
+      clearSearchBtn.click();
+    } else if (e.target.matches('input:not([type="checkbox"]), select')) {
+      // Leaves the field first; a second Esc closes the window.
+      e.target.blur();
+    } else {
+      window.api.closeSettings();
+    }
+  } else if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="button"]')) {
+    e.preventDefault();
+    e.target.click();
   }
 });
 
@@ -1014,7 +977,6 @@ const liveBoostCheckbox = document.getElementById('liveBoostCheckbox');
 const fbDateNav = document.getElementById('fbDateNav');
 const fbPrevDayBtn = document.getElementById('fbPrevDayBtn');
 const fbNextDayBtn = document.getElementById('fbNextDayBtn');
-const fbDateCenter = document.getElementById('fbDateCenter');
 const fbDateTitle = document.getElementById('fbDateTitle');
 const fbDateBadge = document.getElementById('fbDateBadge');
 const fbTodayQuickBtn = document.getElementById('fbTodayQuickBtn');
@@ -1075,7 +1037,7 @@ async function loadFootballTab() {
     };
     reminderMinutesInput.value = footballState.reminderMinutes;
     liveBoostCheckbox.checked = footballState.liveBoost;
-    teamSearchHelpEl.textContent = 'Searching bundled top clubs — fixtures come from ESPN after favoriting.';
+    teamSearchHelpEl.textContent = 'Searches the top clubs of the chosen league.';
 
     const sched = await window.api.getFootballSchedule();
     fixturesCache = (sched && sched.fixtures) || [];
@@ -1173,7 +1135,7 @@ function setFavSearchLeague(code) {
 
 function updateFootballBanner() {
   if (fixturesCache.length === 0) {
-    footballBannerEl.innerHTML = `${SVG_ICONS.key}<span>Fixtures load automatically from ESPN — favorite teams above (⭐ Favorites) and press 🔄 Refresh.</span>`;
+    footballBannerEl.innerHTML = `${SVG_ICONS.key}<span>No fixtures loaded yet. Press Refresh to try again.</span>`;
     footballBannerEl.style.display = 'flex';
   } else {
     footballBannerEl.style.display = 'none';
@@ -1300,7 +1262,7 @@ function renderFixturesInner() {
     fixturesListEl.innerHTML = `
       <div class="fb-empty">
         No matches scheduled for <strong>${escapeHtml(formatDateNavTitle(targetDate, selectedDateOffset))}</strong>.
-        ${selectedDateOffset !== 0 ? '<br><button type="button" class="btn btn-secondary btn-sm" style="margin-top: 10px;" id="jumpTodayEmptyBtn">↺ Jump to Today</button>' : ''}
+        ${selectedDateOffset !== 0 ? '<br><button type="button" class="btn btn-secondary btn-sm" style="margin-top: 10px;" id="jumpTodayEmptyBtn">Jump to today</button>' : ''}
       </div>
     `;
     const jumpBtn = document.getElementById('jumpTodayEmptyBtn');
@@ -1370,7 +1332,7 @@ function renderFixturesInner() {
 
 function renderPinnedFixtures() {
   if (footballState.pinnedFixtures.length === 0) {
-    pinnedFixturesListEl.innerHTML = '<div class="fb-empty">No pinned fixtures yet. Star a match in the 📅 Matches tab!</div>';
+    pinnedFixturesListEl.innerHTML = '<div class="fb-empty">No pinned fixtures yet. Star a match in the Matches tab.</div>';
     return;
   }
   pinnedFixturesListEl.innerHTML = footballState.pinnedFixtures.map(pf => {
@@ -1529,7 +1491,7 @@ function renderFavoriteTeamsMatches() {
 
 function renderFavoriteTeams() {
   if (footballState.favoriteTeams.length === 0) {
-    favoriteTeamsListEl.innerHTML = '<span class="fb-empty" style="padding:6px;">No favorite teams yet — search above!</span>';
+    favoriteTeamsListEl.innerHTML = '<span class="fb-empty" style="padding:6px;">No favorite teams yet. Search above.</span>';
     return;
   }
   favoriteTeamsListEl.innerHTML = footballState.favoriteTeams.map(t => `
@@ -1569,10 +1531,10 @@ async function runTeamSearch() {
       return;
     }
     teamSearchResultsEl.innerHTML = res.teams.map(t => `
-      <div class="team-result" data-team-name="${escapeHtml(t.name)}" data-team-code="${escapeHtml(t.competitionCode)}">
+      <button type="button" class="team-result" data-team-name="${escapeHtml(t.name)}" data-team-code="${escapeHtml(t.competitionCode)}">
         ${crestHtml(t)} ${escapeHtml(t.name)}
-        <span style="margin-left:auto;">${SVG_ICONS.star}</span>
-      </div>
+        <span class="star">${SVG_ICONS.star}</span>
+      </button>
     `).join('');
     wireCrestFallbacks(teamSearchResultsEl);
     teamSearchResultsEl.querySelectorAll('.team-result').forEach(el => {
@@ -1586,7 +1548,7 @@ async function runTeamSearch() {
             renderFavoriteTeams();
     renderFavoriteTeamsMatches();
             renderFixtures();
-            teamSearchResultsEl.innerHTML = `<div class="fb-empty">⭐ ${escapeHtml(el.dataset.teamName)} favorited!</div>`;
+            teamSearchResultsEl.innerHTML = `<div class="fb-empty">${escapeHtml(el.dataset.teamName)} added to favorites</div>`;
           }
         } catch (error) {
           console.error('Failed to add favorite:', error);
@@ -1639,19 +1601,11 @@ document.querySelectorAll('.fixture-pill').forEach(pill => {
 reminderMinutesInput.addEventListener('change', async () => {
   const minutes = Math.min(120, Math.max(5, parseInt(reminderMinutesInput.value) || 15));
   reminderMinutesInput.value = minutes;
-  try {
-    await window.api.saveSettings({ matchReminderMinutes: minutes });
-  } catch (error) {
-    console.error('Failed to save reminder minutes:', error);
-  }
+  await save({ matchReminderMinutes: minutes });
 });
 
 liveBoostCheckbox.addEventListener('change', async () => {
-  try {
-    await window.api.saveSettings({ footballLiveBoost: liveBoostCheckbox.checked });
-  } catch (error) {
-    console.error('Failed to save live boost setting:', error);
-  }
+  await save({ footballLiveBoost: liveBoostCheckbox.checked });
 });
 
 if (typeof window.api.onFootballStatusUpdated === 'function') {
@@ -1672,16 +1626,6 @@ if (fbPrevDayBtn) {
 
 if (fbNextDayBtn) {
   fbNextDayBtn.addEventListener('click', () => changeDateOffset(1));
-}
-
-if (fbDateCenter) {
-  fbDateCenter.addEventListener('click', () => resetToToday());
-  fbDateCenter.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      resetToToday();
-    }
-  });
 }
 
 if (fbTodayQuickBtn) {
@@ -1714,22 +1658,27 @@ document.addEventListener('keydown', (e) => {
 const PLAYER_NAMES = { chrome: 'Chrome', spotify: 'Spotify', apple: 'Apple Music' };
 const musicPopupsCheckbox = document.getElementById('musicPopups');
 const musicPopupDurationInput = document.getElementById('musicPopupDuration');
+const musicTintCheckbox = document.getElementById('musicTint');
+const musicBuddyCheckbox = document.getElementById('musicBuddy');
 const musicChromeCheckbox = document.getElementById('musicChrome');
 const musicSpotifyCheckbox = document.getElementById('musicSpotify');
 const musicAppleCheckbox = document.getElementById('musicApple');
 
 function renderMusicTrack(track) {
+  // Headphones on while a song plays.
+  document.getElementById('headerBuddy').classList.toggle('music', !!(track && track.playing));
   const art = document.getElementById('musicArt');
   document.getElementById('musicTitle').textContent = track ? track.title || 'Unknown song' : 'Nothing playing';
   document.getElementById('musicArtist').textContent = track ? track.artist : '';
   document.getElementById('musicPlayer').textContent = track ? PLAYER_NAMES[track.player] || track.appId : '';
+  // The music symbol stands in when there is no art, or it can't be shown.
+  art.innerHTML = icon('EC4F');
   if (track && track.thumbnail) {
     const img = document.createElement('img');
     img.src = track.thumbnail;
     img.alt = 'Album art';
+    img.addEventListener('error', () => { art.innerHTML = icon('EC4F'); });
     art.replaceChildren(img);
-  } else {
-    art.replaceChildren();
   }
   document.querySelectorAll('.music-ctl').forEach((b) => { b.disabled = !track; });
   // Icon only: the label carries the action for screen readers.
@@ -1750,6 +1699,8 @@ async function loadMusicTab() {
     const [track, settings] = await Promise.all([window.api.musicNow(), window.api.getSettings()]);
     renderMusicTrack(track);
     musicPopupsCheckbox.checked = settings.musicPopups !== false;
+    musicTintCheckbox.checked = settings.musicTint !== false;
+    musicBuddyCheckbox.checked = settings.musicBuddy !== false;
     musicPopupDurationInput.value = settings.musicPopupDuration || 5;
     musicChromeCheckbox.checked = settings.musicPlayers?.chrome !== false;
     musicSpotifyCheckbox.checked = settings.musicPlayers?.spotify !== false;
@@ -1762,15 +1713,13 @@ async function loadMusicTab() {
 async function saveMusicSettings() {
   const seconds = Math.min(60, Math.max(2, parseInt(musicPopupDurationInput.value, 10) || 5));
   musicPopupDurationInput.value = seconds;
-  try {
-    await window.api.saveSettings({
-      musicPopups: musicPopupsCheckbox.checked,
-      musicPopupDuration: seconds,
-      musicPlayers: { chrome: musicChromeCheckbox.checked, spotify: musicSpotifyCheckbox.checked, apple: musicAppleCheckbox.checked },
-    });
-  } catch (error) {
-    console.error('Failed to save music settings:', error);
-  }
+  await save({
+    musicPopups: musicPopupsCheckbox.checked,
+    musicTint: musicTintCheckbox.checked,
+    musicBuddy: musicBuddyCheckbox.checked,
+    musicPopupDuration: seconds,
+    musicPlayers: { chrome: musicChromeCheckbox.checked, spotify: musicSpotifyCheckbox.checked, apple: musicAppleCheckbox.checked },
+  });
 }
 
 if (window.api) {
@@ -1779,10 +1728,26 @@ if (window.api) {
       window.api.musicControl(btn.dataset.action).catch((error) => console.error(`Music ${btn.dataset.action} failed:`, error));
     });
   });
-  [musicPopupsCheckbox, musicPopupDurationInput, musicChromeCheckbox, musicSpotifyCheckbox, musicAppleCheckbox].forEach((input) => {
+  // The current song, or a made-up one when nothing plays.
+  document.getElementById('testSongPopupBtn').addEventListener('click', async () => {
+    try {
+      const track = await window.api.musicNow();
+      await window.api.testNotification({
+        type: 'music',
+        title: (track && track.title) || 'Slow Morning',
+        channelTitle: track ? track.artist : 'The Paper Boats',
+        thumbnail: track ? track.thumbnail : '',
+        controllerImage: '',
+      });
+    } catch (error) {
+      console.error('Failed to test the song popup:', error);
+    }
+  });
+  [musicPopupsCheckbox, musicTintCheckbox, musicBuddyCheckbox, musicPopupDurationInput, musicChromeCheckbox, musicSpotifyCheckbox, musicAppleCheckbox].forEach((input) => {
     input.addEventListener('change', saveMusicSettings);
   });
   window.api.onMusicTrack(renderMusicTrack);
+  window.api.musicNow().then(renderMusicTrack).catch((error) => console.error('Failed to load the current song:', error));
 }
 
 // New Videos sub-tab and its Behavior settings.
@@ -1810,9 +1775,9 @@ function renderNewVideos(view) {
   if (shown.length === 0) {
     newVideosList.innerHTML = `
       <div class="offline-card" style="grid-column: 1 / -1;">
-        <div class="offline-icon">🎬</div>
+        <span class="buddy sleepy offline-buddy" aria-hidden="true"></span>
         <div class="offline-title">No new videos</div>
-        <div class="offline-subtitle">Turn on 🎬 for a channel in Monitored Channels to get its new uploads here.</div>
+        <div class="offline-subtitle">Turn on new videos for a channel in Monitored Channels to get its uploads here.</div>
       </div>`;
     return;
   }
@@ -1820,14 +1785,14 @@ function renderNewVideos(view) {
     <div class="live-card">
       <div class="live-thumbnail-wrapper" data-video-id="${escapeHtml(v.videoId)}">
         <img src="${escapeHtml(v.thumbnail)}" alt="${escapeHtml(v.title)}">
-        <div class="live-play-overlay"><div class="live-play-icon">▶</div></div>
+        <div class="live-play-overlay"><div class="live-play-icon">${icon('E768')}</div></div>
       </div>
       <div class="live-stream-title">${escapeHtml(v.title)}</div>
       <div class="live-channel-info">
-        <span class="live-channel-name">👾 ${escapeHtml(v.channelTitle)}</span>
+        <span class="live-channel-name">${escapeHtml(v.channelTitle)}</span>
         <span class="live-time-meta">Published: ${formatTime(new Date(v.publishedAt).getTime())}</span>
       </div>
-      <button type="button" class="btn btn-primary live-action-btn" data-video-id="${escapeHtml(v.videoId)}">▶ Watch Video</button>
+      <button type="button" class="btn btn-secondary live-action-btn" data-video-id="${escapeHtml(v.videoId)}">Watch video</button>
     </div>`).join('');
   newVideosList.querySelectorAll('[data-video-id]').forEach(el => {
     el.addEventListener('click', () => window.api.openStreamUrl(el.dataset.videoId));
@@ -1854,20 +1819,17 @@ async function openNewVideos() {
 async function saveVideoSettings() {
   const minutes = Math.min(180, Math.max(20, parseInt(videoCheckMinutesInput.value, 10) || 60));
   videoCheckMinutesInput.value = minutes;
-  try {
-    await window.api.saveSettings({
-      videoPopups: videoPopupsCheckbox.checked,
-      newChannelVideos: newChannelVideosCheckbox.checked,
-      videoCheckMinutes: minutes,
-    });
-  } catch (error) {
-    console.error('Failed to save new video settings:', error);
-  }
+  await save({
+    videoPopups: videoPopupsCheckbox.checked,
+    newChannelVideos: newChannelVideosCheckbox.checked,
+    videoCheckMinutes: minutes,
+  });
 }
 
 if (window.api) {
   newVideoChannelFilter.addEventListener('change', () => renderNewVideos({ videos: newVideos, unseen: newVideoCount.textContent }));
   document.getElementById('clearNewVideosBtn').addEventListener('click', async () => {
+    if (!confirm('Clear all new videos?')) return;
     try {
       renderNewVideos(await window.api.clearNewVideos());
     } catch (error) {
@@ -1894,14 +1856,10 @@ const batteryDisplaySelect = document.getElementById('batteryDisplay');
 const batteryPopupCheckbox = document.getElementById('batteryPopup');
 
 async function saveBatterySettings() {
-  try {
-    await window.api.saveSettings({
-      batteryDisplay: batteryDisplaySelect.value,
-      batteryPopup: batteryPopupCheckbox.checked,
-    });
-  } catch (error) {
-    console.error('Failed to save battery settings:', error);
-  }
+  await save({
+    batteryDisplay: batteryDisplaySelect.value,
+    batteryPopup: batteryPopupCheckbox.checked,
+  });
 }
 
 if (window.api) {

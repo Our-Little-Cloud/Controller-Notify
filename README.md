@@ -63,9 +63,9 @@ A charming, ultra-lightweight Windows desktop companion that quietly sits in you
 - Pin alerts to any desktop corner: **Bottom-Right**, **Bottom-Left**, **Top-Right**, or **Top-Left**.
 - Features silky-smooth bounce-in sliding physics and configurable display timers (5s to 60s).
 
-### 🔴 Live Now Hub & Smart Watchlist Search
+### 🔴 Live Now & Smart Watchlist Search
 - Dedicated dashboard showing all currently live channels in real time.
-- Instant search filter by channel name, handle, or ID, plus one-click status filters (`All`, `🔴 Live`, `💤 Offline`, `🔔 Enabled`, `🔕 Muted`).
+- Instant search filter by channel name, handle, or ID, plus one-click status filters (`All`, `Live`, `Offline`, `Enabled`, `Muted`, `Videos`).
 
 ### 🪶 Ultra-Lightweight & Battery Friendly
 - Rebuilt in Rust and Tauri for 2.0: about **5 MB of RAM** idle in the tray, a **2 MB installer**, and **0% GPU background load**, keeping your games smooth and battery intact.
@@ -106,23 +106,23 @@ You can add channels individually or import your whole YouTube watchlist at once
 #### 💡 Option A: 1-Click Google Takeout Import (Recommended)
 1. Go to [Google Takeout](https://takeout.google.com).
 2. Deselect all, check **YouTube and YouTube Music**, click *All YouTube data included*, select **subscriptions**, and export.
-3. Open Controller Notify settings, go to **👥 Channels > ➕ Add & Import**.
+3. Open Controller Notify settings, go to **Channels > Add & Import**.
 4. Drag & drop your exported `subscriptions.csv` file into the box. *Done! All your favorite streamers are now monitored!*
 
 #### 💡 Option B: Add Individual Channels
-1. Go to **👥 Channels > ➕ Add & Import**.
+1. Go to **Channels > Add & Import**.
 2. Type or paste any creator's `@handle` (e.g., `@VanTung` or `@tarik`) or channel URL.
 3. Click **Add**.
 
 ---
 
 ### Step 3: Customize Popup Position & Retro Themes
-1. Open the **⚙️ General** settings tab.
-2. Select your favorite theme from the **App Color Theme** dropdown (e.g., *💜 Atomic Purple* or *📟 Game Boy Classic*).
-3. Select your preferred desktop corner from **Popup Corner** (*Bottom Right*, *Bottom Left*, *Top Right*, or *Top Left*).
-4. Enter an image URL or local file path under **Custom Controller Image** if you'd like a personalized mascot!
-5. Click **🧪 Test Notification** to preview your popup sliding onto your screen.
-6. Click **💾 Save Settings**.
+1. Open the **General** settings tab.
+2. Select your favorite theme under **Theme** (e.g., *Atomic Purple* or *Game Boy Classic*).
+3. Select your preferred desktop corner from **Popup corner** (*Bottom Right*, *Bottom Left*, *Top Right*, or *Top Left*).
+4. Enter an image URL or local file path under **Custom controller image** if you'd like a personalized mascot!
+5. Click **Test popup** to preview your popup sliding onto your screen.
+6. That is all: every setting saves as soon as you change it.
 
 > [!TIP]
 > **Stream Playback Option:** You can choose whether clicking a live popup opens the stream in your default browser or directly in Controller Notify's built-in mini player window!
@@ -152,7 +152,7 @@ Nope! Controller Notify works 100% out of the box with zero setup required using
 <details>
 <summary><strong>How do I mute alerts for a specific streamer without removing them?</strong></summary>
 <br>
-Go to <strong>👥 Channels > 📋 Monitored Channels</strong> and click the 🔔 icon next to the channel to toggle it to 🔕 (Muted). You will still see their live status in the 🔴 <strong>Live Now Hub</strong>, but popups won't disturb you!
+Go to <strong>Channels > Monitored Channels</strong> and click the bell next to the channel to mute it. You still see its live status in <strong>Live Now</strong>, without popups.
 </details>
 
 <details>
@@ -164,7 +164,7 @@ Not at all! Controller Notify uses under 50MB RAM when minimized to tray and 0% 
 <details>
 <summary><strong>Why is my battery number missing?</strong></summary>
 <br>
-It hides during fullscreen games and videos, when the taskbar has no free space, and when no supported device is on. The levels are still listed when you right-click the tray icon. For Flydigi controllers, install Flydigi Space Station and close its window, which blocks other apps while it is open. To turn the number on or off, go to <strong>⚙️ General > 🔋 Battery</strong>.
+It hides during fullscreen games and videos, when the taskbar has no free space, and when no supported device is on. The levels are still listed when you right-click the tray icon. For Flydigi controllers, install Flydigi Space Station and close its window, which blocks other apps while it is open. To turn the number on or off, go to <strong>General > Battery</strong>.
 </details>
 
 <details>

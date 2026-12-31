@@ -340,7 +340,7 @@ fn read_headphones() -> Vec<Device> {
         let first_byte = |key| property(node, key).and_then(|v| v.first().copied());
         let facts = if main {
             let name = property(node, &DEVPKEY_NAME).unwrap_or_default();
-            let name: Vec<u16> = name.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).take_while(|c| *c != 0).collect();
+            let name: Vec<u16> = name.as_chunks::<2>().0.iter().map(|c| u16::from_le_bytes(*c)).take_while(|c| *c != 0).collect();
             Node::Main { name: String::from_utf16_lossy(&name), connected: first_byte(&BT_CONNECTED).is_some_and(|b| b != 0) }
         } else {
             Node::HandsFree { battery: first_byte(&BT_BATTERY) }

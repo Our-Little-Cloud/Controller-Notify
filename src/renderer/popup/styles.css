@@ -21,29 +21,59 @@ body {
   border: 2px solid var(--popup-border);
   position: relative;
   cursor: pointer;
-  transition: transform 0.2s ease;
 }
 
-.popup-container:hover {
-  transform: scale(1.02);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.1);
+/* A song popup in its cover's colour, strongest beside the cover. */
+.popup-container.tinted {
+  background:
+    linear-gradient(100deg, hsl(var(--tint-hue) 70% var(--tint-light) / 0.6) 0%, hsl(var(--tint-hue) 70% var(--tint-light) / 0.2) 100%),
+    var(--popup-bg);
+}
+
+.popup-buddy {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 44px;
+  height: 44px;
+}
+
+[data-motion="on"] .popup-buddy {
+  animation: bop 0.6s ease-in-out infinite alternate;
+}
+
+.popup-buddy[hidden] {
+  display: none;
+}
+
+@keyframes bop {
+  from { transform: rotate(-5deg); }
+  to { transform: rotate(5deg) translateY(-2px); }
+}
+
+@keyframes hop {
+  from { transform: translateY(3px); }
+  to { transform: translateY(-4px); }
 }
 
 .live-badge {
-  position: absolute;
-  top: 10px;
-  right: 38px;
+  /* In the text column, so it never covers the title. */
+  width: fit-content;
+  margin-bottom: 6px;
   background: var(--popup-badge-bg);
-  color: white;
-  padding: 4px 10px;
-  border-radius: 12px;
+  color: var(--popup-badge-text, #ffffff);
+  padding: 2px 8px;
+  border-radius: 999px;
   font-size: 11px;
+  line-height: 15px;
   font-weight: 700;
   letter-spacing: 0.5px;
   text-transform: uppercase;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-  animation: pulse 1.5s ease-in-out infinite;
-  z-index: 10;
+}
+
+.live-badge.live {
+  background: #d32f2f;
+  color: #ffffff;
 }
 
 .popup-close-btn {
@@ -81,11 +111,6 @@ body {
   transform: scale(0.92);
 }
 
-@keyframes pulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.05); }
-}
-
 .content {
   display: flex;
   align-items: center;
@@ -98,7 +123,7 @@ body {
   width: 70px;
   height: 70px;
   border-radius: 16px;
-  background: var(--popup-border);
+  background: var(--popup-tile, var(--popup-border));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -108,24 +133,55 @@ body {
   overflow: hidden;
 }
 
+/* Windows' own icon font: what shows when there is no picture. */
 .controller-image::before {
-  content: '🎮';
+  content: '\E7FC';
+  font-family: 'Segoe Fluent Icons', 'Segoe MDL2 Assets';
   font-size: 36px;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
-  animation: bounce 2s ease-in-out infinite;
+  color: var(--popup-text);
 }
 
-.controller-image.battery::before {
-  content: '🔋';
+.controller-image[data-kind="music"]::before {
+  content: '\EC4F';
+}
+
+.controller-image[data-kind="video"]::before {
+  content: '\E714';
+}
+
+.controller-image[data-kind="live"]::before,
+.controller-image[data-kind="goal"]::before,
+.controller-image[data-kind="battery"]::before {
+  content: '';
+  width: 60px;
+  height: 60px;
+  background: var(--buddy) center / contain no-repeat;
+}
+
+.controller-image[data-kind="battery"]::before {
+  background-image: var(--buddy-sleepy);
+}
+
+.controller-image[data-kind="goal"]::before {
+  background-image: var(--buddy-cheer);
+}
+
+[data-motion="on"] .controller-image[data-kind="goal"]::before {
+  animation: hop 0.45s ease-in-out 6 alternate;
+}
+
+.controller-image[data-kind="football"]::before {
+  display: none;
+}
+
+.controller-image svg {
+  width: 40px;
+  height: 40px;
+  color: var(--popup-text);
 }
 
 .controller-image.has-img::before {
   display: none;
-}
-
-@keyframes bounce {
-  0%, 100% { transform: translateY(0) rotate(-5deg); }
-  50% { transform: translateY(-4px) rotate(5deg); }
 }
 
 .controller-image img {
@@ -155,14 +211,9 @@ body {
   font-size: 12px;
   color: var(--popup-subtext);
   font-weight: 500;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.channel-name::before {
-  content: '👾';
-  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .progress-bar {
@@ -190,13 +241,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .live-badge,
-  .controller-image::before,
   .progress-fill {
     animation: none;
-  }
-  .popup-container:hover {
-    transform: none;
   }
 }
 /* Football popup variant */

@@ -10,7 +10,7 @@ use super::espn::{EspnApi, LiveState, LEAGUES};
 use super::manager::{fold_name, is_watched_fixture, names_match, Competition, Fixture, Score, Team};
 use super::{text, truthy};
 use crate::events::{Emit, Event};
-use crate::store::{lock, Settings, SharedStore};
+use crate::store::{FootballPopups, lock, Settings, SharedStore};
 use chrono::{DateTime, Duration, Local, Utc};
 use serde_json::{json, Map, Value};
 use std::collections::{HashMap, HashSet};
@@ -51,6 +51,7 @@ struct Config {
     live_boost: bool,
     reminder_minutes: i64,
     popups: bool,
+    football_popups: FootballPopups,
     theme: String,
 }
 
@@ -89,6 +90,7 @@ impl Config {
             live_boost: s.football_live_boost,
             reminder_minutes: s.reminder_minutes(),
             popups: s.show_notifications,
+            football_popups: s.football_popups.clone(),
             theme: s.theme().into(),
         }
     }
@@ -494,7 +496,7 @@ fn fire_events(
                 record(s, t, kind, score, now);
                 logged = true;
             }
-            if cfg.popups {
+            if cfg.popups && cfg.football_popups.wants(kind) {
                 popups.push(popup(t, kind, score, cfg));
             }
         }
@@ -930,6 +932,19 @@ mod tests {
         let history = h.settings().match_history;
         assert_eq!(history.len(), 50);
         assert_eq!((history[0]["type"].as_str(), history[0]["fixtureId"].as_str()), (Some("fulltime"), Some("fx1")));
+    }
+
+    #[test]
+    fn a_muted_event_shows_no_popup_but_is_recorded() {
+        let h = harness(&[fixture("fx1", "Arsenal", "Chelsea", "PL")]);
+        h.set(|s| s.football_popups.kickoff = false);
+        h.live(vec![state("Arsenal", "Chelsea", "in", (Some(0), Some(0)), None)]);
+        h.watch(mins(5));
+        assert!(h.popups().is_empty());
+        assert_eq!(h.settings().match_history.len(), 1);
+        h.live(vec![state("Arsenal", "Chelsea", "in", (Some(1), Some(0)), Some("30'"))]);
+        h.watch(mins(30));
+        assert_eq!(h.kinds(), ["goal"], "the others still show");
     }
 
     #[test]

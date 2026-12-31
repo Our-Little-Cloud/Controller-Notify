@@ -6,14 +6,17 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: http: data: file:; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Controller Notify - Settings</title>
+  <link rel="stylesheet" href="../shared/buddies.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="window-header">
+    <span class="buddy header-buddy" id="headerBuddy" aria-hidden="true"></span>
     <div class="header-content">
-      <span class="app-title">🎮 Controller Notify</span>
+      <span class="app-title">Controller Notify</span>
       <span class="app-subtitle">Settings</span>
     </div>
+    <span class="save-status" id="saveStatus" role="status"></span>
     <div class="window-controls">
       <button class="control-btn minimize-btn" id="minimizeBtn" title="Minimize">−</button>
       <button class="control-btn close-btn" id="closeBtn" title="Close">×</button>
@@ -23,60 +26,60 @@
   <div class="settings-container">
     <div class="tabs-wrapper">
       <div class="tabs" id="tabsBar" role="tablist">
-        <button class="tab-btn active" role="tab" data-tab="general" aria-selected="true">⚙️ General</button>
-        <button class="tab-btn" role="tab" data-tab="channels" aria-selected="false">👥 Channels</button>
-        <button class="tab-btn" role="tab" data-tab="live" aria-selected="false">🔴 Live Now</button>
-        <button class="tab-btn" role="tab" data-tab="football" aria-selected="false">⚽ Football</button>
-        <button class="tab-btn" role="tab" data-tab="music" aria-selected="false">🎵 Music</button>
-        <button class="tab-btn" role="tab" data-tab="history" aria-selected="false">📜 History</button>
-        <button class="tab-btn" role="tab" data-tab="guide" aria-selected="false">📖 Guide</button>
+        <button class="tab-btn active" role="tab" data-tab="general" aria-selected="true"><svg class="tab-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h5M15 8h5M4 16h3M13 16h7"/><circle class="f" cx="12" cy="8" r="3"/><circle class="f" cx="10" cy="16" r="3"/></svg> General</button>
+        <button class="tab-btn" role="tab" data-tab="channels" aria-selected="false"><svg class="tab-svg" viewBox="0 0 24 24" aria-hidden="true"><circle class="f" cx="9" cy="8" r="4"/><path class="f" d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6z"/><path d="M16 4.5a4 4 0 0 1 0 7M18.5 14.5c2 .8 3 2.7 3 5.5"/></svg> Channels</button>
+        <button class="tab-btn" role="tab" data-tab="live" aria-selected="false"><svg class="tab-svg" viewBox="0 0 24 24" aria-hidden="true"><rect class="f" x="3" y="7.5" width="18" height="13" rx="4"/><path d="M8 3l4 4.5L16 3"/><path d="M10.5 11.5v5l4-2.5z"/></svg> Live Now</button>
+        <button class="tab-btn" role="tab" data-tab="football" aria-selected="false"><svg class="tab-svg" viewBox="0 0 24 24" aria-hidden="true"><circle class="f" cx="12" cy="12" r="9.5"/><path d="M12 8l3.8 2.8-1.5 4.4H9.7l-1.5-4.4z"/><path d="M12 2.5V8M20.8 9l-5 1.8M3.2 9l5 1.8M7 20l2.7-4.8M17 20l-2.7-4.8"/></svg> Football</button>
+        <button class="tab-btn" role="tab" data-tab="music" aria-selected="false"><svg class="tab-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6.5l11-2.5v11.5"/><circle class="f" cx="6" cy="18" r="3"/><circle class="f" cx="17" cy="15.5" r="3"/></svg> Music</button>
+        <button class="tab-btn" role="tab" data-tab="history" aria-selected="false"><svg class="tab-svg" viewBox="0 0 24 24" aria-hidden="true"><circle class="f" cx="12" cy="12" r="9.5"/><path d="M12 7v5.5l3.5 2"/></svg> History</button>
+        <button class="tab-btn" role="tab" data-tab="guide" aria-selected="false"><svg class="tab-svg" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M12 6.5C10 4.5 6.5 4 3 4.5v13.5c3.5-.5 7 0 9 2 2-2 5.5-2.5 9-2V4.5C17.5 4 14 4.5 12 6.5z"/><path d="M12 6.5V20"/></svg> Guide</button>
       </div>
     </div>
 
     <div class="tab-panel active" id="tab-general" role="tabpanel">
       <form id="settingsForm" class="settings-form">
         <div class="section">
-          <h2 class="section-title">⚙️ Behavior</h2>
+          <h2 class="section-title">Behavior</h2>
           <div class="form-group checkbox-group">
             <label class="checkbox-label">
-              <input type="checkbox" id="launchAtStartup">
+              <input type="checkbox" role="switch" id="launchAtStartup">
               <span class="checkmark"></span>
               Launch at Windows startup
             </label>
           </div>
           <div class="form-group checkbox-group">
             <label class="checkbox-label">
-              <input type="checkbox" id="openInBrowser">
+              <input type="checkbox" role="switch" id="openInBrowser">
               <span class="checkmark"></span>
               Open stream in browser (uncheck to open in app)
             </label>
           </div>
           <div class="form-group checkbox-group">
             <label class="checkbox-label">
-              <input type="checkbox" id="showNotifications">
+              <input type="checkbox" role="switch" id="showNotifications">
               <span class="checkmark"></span>
               Show popup notification when stream goes live
             </label>
           </div>
           <div class="form-group checkbox-group">
             <label class="checkbox-label">
-              <input type="checkbox" id="footballEnabled">
+              <input type="checkbox" role="switch" id="footballEnabled">
               <span class="checkmark"></span>
               Show Football features (match notifications &amp; schedule)
             </label>
           </div>
           <div class="form-group checkbox-group">
             <label class="checkbox-label">
-              <input type="checkbox" id="videoPopups">
+              <input type="checkbox" role="switch" id="videoPopups">
               <span class="checkmark"></span>
-              Show popup for new videos (channels with 🎬 on, published in the last 24 h)
+              Show popup for new videos (from the last 24 hours, for channels with new videos on)
             </label>
           </div>
           <div class="form-group checkbox-group">
             <label class="checkbox-label">
-              <input type="checkbox" id="newChannelVideos">
+              <input type="checkbox" role="switch" id="newChannelVideos">
               <span class="checkmark"></span>
-              Turn on 🎬 new videos for channels you add
+              Turn on new videos for channels you add
             </label>
           </div>
           <div class="form-group">
@@ -86,7 +89,7 @@
         </div>
 
         <div class="section" id="battery">
-          <h2 class="section-title">🔋 Battery</h2>
+          <h2 class="section-title">Battery</h2>
           <div class="form-group">
             <label for="batteryDisplay">Battery display</label>
             <select id="batteryDisplay">
@@ -98,29 +101,53 @@
           </div>
           <div class="form-group checkbox-group">
             <label class="checkbox-label">
-              <input type="checkbox" id="batteryPopup">
+              <input type="checkbox" role="switch" id="batteryPopup">
               <span class="checkmark"></span>
               Show a popup when a battery is low (20% or less)
             </label>
           </div>
-          <button type="button" class="btn btn-secondary" id="testBatteryPopupBtn">🧪 Test Low Battery Popup</button>
+          <button type="button" class="btn btn-secondary" id="testBatteryPopupBtn">Test low battery popup</button>
         </div>
 
         <div class="section">
-          <h2 class="section-title">🎨 Popup Appearance</h2>
+          <h2 class="section-title">Appearance</h2>
+          <fieldset class="form-group theme-picker" id="themePicker">
+            <legend>Theme: <span id="themeName" aria-hidden="true"></span></legend>
+            <label class="theme-card" data-card="pink" title="Pastel Pink">
+              <input type="radio" name="theme" value="pink">
+              <img src="../shared/buddies/pink.svg" alt="Pastel Pink">
+            </label>
+            <label class="theme-card" data-card="dark" title="Midnight Dark">
+              <input type="radio" name="theme" value="dark">
+              <img src="../shared/buddies/dark.svg" alt="Midnight Dark">
+            </label>
+            <label class="theme-card" data-card="turquoise" title="Turquoise 8BitDo">
+              <input type="radio" name="theme" value="turquoise">
+              <img src="../shared/buddies/turquoise.svg" alt="Turquoise 8BitDo">
+            </label>
+            <label class="theme-card" data-card="gameboy" title="Game Boy Classic">
+              <input type="radio" name="theme" value="gameboy">
+              <img src="../shared/buddies/gameboy.svg" alt="Game Boy Classic">
+            </label>
+            <label class="theme-card" data-card="atomic-purple" title="Atomic Purple">
+              <input type="radio" name="theme" value="atomic-purple">
+              <img src="../shared/buddies/atomic-purple.svg" alt="Atomic Purple">
+            </label>
+            <label class="theme-card" data-card="wuchang" title="G7 Pro Wuchang">
+              <input type="radio" name="theme" value="wuchang">
+              <img src="../shared/buddies/wuchang.svg" alt="G7 Pro Wuchang">
+            </label>
+          </fieldset>
           <div class="form-group">
-            <label for="themeSelect">App Color Theme</label>
-            <select id="themeSelect">
-              <option value="pink">🌸 Pastel Pink (Default)</option>
-              <option value="dark">🌙 Midnight Dark (Black & Neon)</option>
-              <option value="turquoise">🩵 Turquoise 8BitDo (Retro 90s)</option>
-              <option value="gameboy">📟 Game Boy Classic (DMG Gray)</option>
-              <option value="atomic-purple">💜 Atomic Purple (90s Translucent)</option>
-              <option value="wuchang">🪶 G7 Pro Wuchang (Blue &amp; Gold)</option>
+            <label for="buddyMotion">Buddy movement</label>
+            <select id="buddyMotion">
+              <option value="windows">Follow Windows' animation setting</option>
+              <option value="always">Always</option>
+              <option value="off">Off</option>
             </select>
           </div>
           <div class="form-group">
-            <label for="popupCorner">Popup Corner</label>
+            <label for="popupCorner">Popup corner</label>
             <select id="popupCorner">
               <option value="bottom-right">Bottom Right</option>
               <option value="bottom-left">Bottom Left</option>
@@ -129,28 +156,19 @@
             </select>
           </div>
           <div class="form-group">
-            <label for="autoHideDuration">Auto-hide Duration (seconds)</label>
+            <label for="autoHideDuration">Popup length (seconds)</label>
             <input type="number" id="autoHideDuration" min="5" max="60" step="1">
             <span class="help-text">How long the popup stays visible</span>
           </div>
           <div class="form-group">
-            <label for="controllerImage">Custom Controller Image (optional)</label>
+            <label for="controllerImage">Custom controller image (optional)</label>
             <div class="input-with-btn">
               <input type="text" id="controllerImage" placeholder="Path or URL to image">
-              <button type="button" class="btn btn-secondary" id="testPopupBtn" style="white-space: nowrap;">🧪 Test Notification</button>
+              <button type="button" class="btn btn-secondary" id="testPopupBtn" style="white-space: nowrap;">Test popup</button>
             </div>
-            <span class="help-text">Leave empty to use default gamepad emoji</span>
+            <span class="help-text">Leave empty for the default gamepad</span>
           </div>
         </div>
-
-        <div class="form-actions">
-          <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
-          <button type="submit" class="btn btn-primary" id="saveBtn">
-            <span class="btn-text">💾 Save Settings</span>
-            <span class="btn-loading" style="display: none;">Saving...</span>
-          </button>
-        </div>
-        <div id="saveResult" class="save-result" style="display: none;"></div>
       </form>
     </div>
 
@@ -158,13 +176,13 @@
       <!-- Sub-Tabs Bar -->
       <div class="sub-tabs-bar" role="tablist">
         <button type="button" class="sub-tab-btn active" data-subtab="new-videos" role="tab" aria-selected="true">
-          🎬 New Videos (<span id="newVideoCount">0</span>)
+          New Videos (<span id="newVideoCount">0</span>)
         </button>
         <button type="button" class="sub-tab-btn" data-subtab="monitored" role="tab" aria-selected="false">
-          📋 Monitored Channels (<span id="channelCount">0</span>)
+          Monitored Channels (<span id="channelCount">0</span>)
         </button>
         <button type="button" class="sub-tab-btn" data-subtab="add-import" role="tab" aria-selected="false">
-          ➕ Add & Import
+          Add &amp; Import
         </button>
       </div>
 
@@ -173,7 +191,7 @@
         <div class="section">
           <div class="monitored-header">
             <select id="newVideoChannelFilter" aria-label="Filter by channel"></select>
-            <button type="button" class="btn btn-secondary btn-sm" id="clearNewVideosBtn">🗑️ Clear</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="clearNewVideosBtn">Clear</button>
           </div>
           <div id="newVideosList" class="live-grid"></div>
         </div>
@@ -183,23 +201,23 @@
       <div class="sub-tab-panel" id="subtab-monitored" role="tabpanel" style="display: none;">
         <div class="section">
           <div class="monitored-header">
-            <h2 class="section-title" style="margin-bottom: 0;">📋 Monitored Watchlist</h2>
-            <button type="button" class="btn btn-secondary btn-sm" id="refreshChannelsBtn" title="Check live status now">🔄 Refresh Status</button>
+            <h2 class="section-title" style="margin-bottom: 0;">Watchlist</h2>
+            <button type="button" class="btn btn-secondary btn-sm" id="refreshChannelsBtn" title="Check live status now">Refresh status</button>
           </div>
           <!-- Search & Filter Controls -->
           <div class="filter-toolbar">
             <div class="search-input-wrapper">
-              <span class="search-icon">🔍</span>
-              <input type="text" id="channelSearchInput" placeholder="Search channel name, @handle, or ID..." autocomplete="off">
-              <button type="button" id="clearSearchBtn" class="search-clear-btn" style="display: none;" title="Clear search">✕</button>
+              <span class="search-icon icon" aria-hidden="true">&#xE721;</span>
+              <input type="text" id="channelSearchInput" aria-label="Search channels" placeholder="Search channel name, @handle, or ID..." autocomplete="off">
+              <button type="button" id="clearSearchBtn" class="search-clear-btn" style="display: none;" title="Clear search" aria-label="Clear search">✕</button>
             </div>
             <div class="filter-pills" id="filterPills">
               <button type="button" class="filter-pill active" data-filter="all">All</button>
-              <button type="button" class="filter-pill" data-filter="live">🔴 Live</button>
-              <button type="button" class="filter-pill" data-filter="offline">💤 Offline</button>
-              <button type="button" class="filter-pill" data-filter="enabled">🔔 Enabled</button>
-              <button type="button" class="filter-pill" data-filter="muted">🔕 Muted</button>
-              <button type="button" class="filter-pill" data-filter="videos">🎬 Videos</button>
+              <button type="button" class="filter-pill" data-filter="live">Live</button>
+              <button type="button" class="filter-pill" data-filter="offline">Offline</button>
+              <button type="button" class="filter-pill" data-filter="enabled">Enabled</button>
+              <button type="button" class="filter-pill" data-filter="muted">Muted</button>
+              <button type="button" class="filter-pill" data-filter="videos">Videos</button>
             </div>
           </div>
           <div id="filterStatusText" class="filter-status-text" style="display: none;"></div>
@@ -213,25 +231,25 @@
       <!-- Sub-Tab 2: Add & Import Channel -->
       <div class="sub-tab-panel" id="subtab-add-import" role="tabpanel" style="display: none;">
         <div class="section">
-          <h2 class="section-title">➕ Add Channel</h2>
+          <h2 class="section-title">Add Channel</h2>
           <form id="addChannelForm" class="add-channel-form">
             <div class="input-with-btn">
               <input type="text" id="newChannelInput" placeholder="Enter @handle, URL, or Channel ID" autocomplete="off">
               <button type="submit" class="btn btn-primary" id="addChannelBtn">Add</button>
             </div>
-            <span class="help-text">Zero quota used! Monitor as many channels as you want.</span>
+            <span class="help-text">No YouTube account or API key needed.</span>
           </form>
           <div id="addChannelResult" class="test-result" style="display: none;"></div>
         </div>
 
         <div class="section" style="margin-top: 16px;">
           <div class="import-header">
-            <h2 class="section-title" style="margin-bottom: 0;">📁 Import Subscriptions</h2>
+            <h2 class="section-title" style="margin-bottom: 0;">Import Subscriptions</h2>
           </div>
-          <div class="drop-zone" id="csvDropZone">
-            <div class="drop-icon">📥</div>
-            <div class="drop-text">Drag & drop Google Takeout <strong>subscriptions.csv</strong> here</div>
-            <div class="drop-subtext">or click to select file</div>
+          <div class="drop-zone" id="csvDropZone" role="button" tabindex="0">
+            <div class="drop-icon"><span class="icon" aria-hidden="true">&#xE8B5;</span></div>
+            <div class="drop-text">Drop your Google Takeout <strong>subscriptions.csv</strong> here</div>
+            <div class="drop-subtext">or click to choose the file</div>
             <input type="file" id="csvFileInput" accept=".csv" style="display: none;">
           </div>
           <div id="importResult" class="test-result" style="display: none;"></div>
@@ -241,8 +259,8 @@
 
     <div class="tab-panel" id="tab-live" role="tabpanel" aria-hidden="true">
       <div class="live-panel-header">
-        <h2 class="section-title">🔴 Live Now Hub</h2>
-        <button type="button" class="btn btn-secondary" id="refreshLiveBtn">🔄 Refresh</button>
+        <h2 class="section-title">Live Now</h2>
+        <button type="button" class="btn btn-secondary" id="refreshLiveBtn">Refresh</button>
       </div>
       <div id="liveStatusContainer" class="live-status-container">
         <div class="live-status-loading">Loading channel status...</div>
@@ -251,16 +269,16 @@
 
     <div class="tab-panel" id="tab-football" role="tabpanel" aria-hidden="true">
       <div class="sub-tabs-bar" role="tablist">
-        <button type="button" class="sub-tab-btn active" data-subtab="fb-matches" role="tab" aria-selected="true">📅 Matches</button>
-        <button type="button" class="sub-tab-btn" data-subtab="fb-favorites" role="tab" aria-selected="false">⭐ Favorites &amp; Setup</button>
+        <button type="button" class="sub-tab-btn active" data-subtab="fb-matches" role="tab" aria-selected="true">Matches</button>
+        <button type="button" class="sub-tab-btn" data-subtab="fb-favorites" role="tab" aria-selected="false">Favorites &amp; Setup</button>
       </div>
 
       <!-- Sub-Tab 1: Matches -->
       <div class="sub-tab-panel active" id="subtab-fb-matches" role="tabpanel">
         <div class="section">
           <div class="monitored-header">
-            <h2 class="section-title" style="margin-bottom: 0;">📅 Fixture Schedule (Next 7 Days)</h2>
-            <button type="button" class="btn btn-secondary btn-sm" id="refreshFixturesBtn" title="Fetch latest schedule">🔄 Refresh</button>
+            <h2 class="section-title" style="margin-bottom: 0;">Next 7 Days</h2>
+            <button type="button" class="btn btn-secondary btn-sm" id="refreshFixturesBtn" title="Fetch latest schedule">Refresh</button>
           </div>
           <div class="filter-toolbar" style="flex-direction: column; align-items: stretch; gap: 8px;">
             <div class="league-chips" id="leagueChips"></div>
@@ -277,14 +295,13 @@
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
             </button>
             
-            <div class="fb-date-center" id="fbDateCenter" role="button" tabindex="0" title="Click to jump to Today">
+            <div class="fb-date-center">
               <div class="fb-date-primary">
-                <span class="fb-date-icon">📅</span>
                 <span class="fb-date-title" id="fbDateTitle">Today · Sun, Aug 23</span>
                 <span class="fb-date-badge" id="fbDateBadge">0 matches</span>
               </div>
               <button type="button" class="fb-today-quick-btn" id="fbTodayQuickBtn" style="display: none;" title="Jump back to Today">
-                ↺ Today
+                Today
               </button>
             </div>
 
@@ -302,24 +319,24 @@
       <!-- Sub-Tab 2: Favorites & Setup -->
       <div class="sub-tab-panel" id="subtab-fb-favorites" role="tabpanel" style="display: none;">
         <div class="section">
-          <h2 class="section-title">📌 Pinned Fixtures</h2>
+          <h2 class="section-title">Pinned Fixtures</h2>
           <div id="pinnedFixturesList" class="pinned-list">
-            <div class="fb-empty">No pinned fixtures yet. Star a match in the 📅 Matches tab!</div>
+            <div class="fb-empty">No pinned fixtures yet. Star a match in the Matches tab.</div>
           </div>
         </div>
 
         <div class="section" style="margin-top: 16px;">
-          <h2 class="section-title">⭐ Favorite Teams Matches</h2>
+          <h2 class="section-title">Favorite Teams' Matches</h2>
           <div id="favoriteTeamsMatchesList" class="fixtures-list">
             <div class="fb-empty">Add a favorite team below to see their matches here.</div>
           </div>
         </div>
 
         <div class="section" style="margin-top: 16px;">
-          <h2 class="section-title">❤️ Choose Favorite Teams</h2>
+          <h2 class="section-title">Choose Favorite Teams</h2>
           <div class="league-chips" id="favLeagueChips"></div>
           <div class="input-with-btn" style="margin-top: 8px;">
-            <input type="text" id="teamSearchInput" placeholder="Search a team to favorite..." autocomplete="off">
+            <input type="text" id="teamSearchInput" aria-label="Search teams" placeholder="Search a team to favorite..." autocomplete="off">
             <button type="button" class="btn btn-secondary" id="teamSearchBtn">Search</button>
           </div>
           <span class="help-text" id="teamSearchHelp"></span>
@@ -327,31 +344,55 @@
           <div id="favoriteTeamsList" class="favorite-chips" style="margin-top: 10px;"></div>
         </div>
 
-        <div class="section" style="margin-top: 16px; display: none;">
-          <h2 class="section-title">📡 Data Source</h2>
-          <span class="help-text">Football fixtures and live scores come from ESPN automatically — no API key needed. Team search uses the built-in top-clubs list.</span>
-        </div>
-
         <div class="section" style="margin-top: 16px;">
-          <h2 class="section-title">🔔 Notification Preferences</h2>
+          <h2 class="section-title">Notifications</h2>
+          <div class="form-group checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" role="switch" id="fbPopupReminder">
+              <span class="checkmark"></span>
+              Popup before a match
+            </label>
+          </div>
+          <div class="form-group checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" role="switch" id="fbPopupKickoff">
+              <span class="checkmark"></span>
+              Popup at kick-off
+            </label>
+          </div>
+          <div class="form-group checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" role="switch" id="fbPopupGoal">
+              <span class="checkmark"></span>
+              Popup for goals
+            </label>
+          </div>
+          <div class="form-group checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" role="switch" id="fbPopupFulltime">
+              <span class="checkmark"></span>
+              Popup at full-time
+            </label>
+          </div>
           <div class="form-group">
-            <label for="reminderMinutesInput">Pre-match Reminder (minutes before kickoff)</label>
+            <label for="reminderMinutesInput">Reminder (minutes before kick-off)</label>
             <input type="number" id="reminderMinutesInput" min="5" max="120" step="5">
           </div>
           <div class="form-group checkbox-group">
             <label class="checkbox-label">
-              <input type="checkbox" id="liveBoostCheckbox">
+              <input type="checkbox" role="switch" id="liveBoostCheckbox">
               <span class="checkmark"></span>
-              Live Boost — faster live score updates via ESPN (no key needed)
+              Update live scores more often
             </label>
           </div>
+          <button type="button" class="btn btn-secondary" id="testGoalPopupBtn">Test goal popup</button>
         </div>
       </div>
     </div>
 
     <div class="tab-panel" id="tab-music" role="tabpanel" aria-hidden="true">
       <div class="section">
-        <h2 class="section-title">🎵 Now Playing</h2>
+        <h2 class="section-title">Now Playing</h2>
         <div class="music-card">
           <div class="music-art" id="musicArt"></div>
           <div class="music-info">
@@ -367,12 +408,26 @@
         </div>
       </div>
       <div class="section">
-        <h2 class="section-title">🔔 Song Popups</h2>
+        <h2 class="section-title">Song Popups</h2>
         <div class="form-group checkbox-group">
           <label class="checkbox-label">
-            <input type="checkbox" id="musicPopups">
+            <input type="checkbox" role="switch" id="musicPopups">
             <span class="checkmark"></span>
             Show a popup when the song changes
+          </label>
+        </div>
+        <div class="form-group checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" role="switch" id="musicTint">
+            <span class="checkmark"></span>
+            Tint song popups in the album's colour
+          </label>
+        </div>
+        <div class="form-group checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" role="switch" id="musicBuddy">
+            <span class="checkmark"></span>
+            Show the buddy in song popups
           </label>
         </div>
         <div class="form-group">
@@ -381,32 +436,33 @@
         </div>
         <div class="form-group checkbox-group">
           <label class="checkbox-label">
-            <input type="checkbox" id="musicChrome">
+            <input type="checkbox" role="switch" id="musicChrome">
             <span class="checkmark"></span>
             Chrome
           </label>
         </div>
         <div class="form-group checkbox-group">
           <label class="checkbox-label">
-            <input type="checkbox" id="musicSpotify">
+            <input type="checkbox" role="switch" id="musicSpotify">
             <span class="checkmark"></span>
             Spotify
           </label>
         </div>
         <div class="form-group checkbox-group">
           <label class="checkbox-label">
-            <input type="checkbox" id="musicApple">
+            <input type="checkbox" role="switch" id="musicApple">
             <span class="checkmark"></span>
             Apple Music (Windows app)
           </label>
         </div>
+        <button type="button" class="btn btn-secondary" id="testSongPopupBtn">Test song popup</button>
       </div>
     </div>
 
     <div class="tab-panel" id="tab-history" role="tabpanel" aria-hidden="true">
       <div class="history-header">
-        <h2 class="section-title">📜 Notification History</h2>
-        <button type="button" class="btn btn-secondary" id="clearHistoryBtn">🗑️ Clear History</button>
+        <h2 class="section-title">Notification History</h2>
+        <button type="button" class="btn btn-secondary" id="clearHistoryBtn">Clear history</button>
       </div>
       <div id="historyList" class="history-list">
         <div class="history-empty">No notifications yet</div>
@@ -418,12 +474,12 @@
         <!-- Section 1: Google Takeout Subscriptions -->
         <div class="guide-card">
           <div class="guide-card-header">
-            <h2 class="guide-card-title">📥 Import YouTube Subscriptions (Zero Setup)</h2>
+            <h2 class="guide-card-title">Import YouTube Subscriptions</h2>
             <button type="button" class="btn btn-secondary btn-sm external-link-btn" data-url="https://takeout.google.com/">
-              🔗 Open Google Takeout
+              Open Google Takeout
             </button>
           </div>
-          <p class="guide-card-subtitle">Export all your favorite streamers from Google in 1 minute with 0 API key:</p>
+          <p class="guide-card-subtitle">Bring in every channel you subscribe to:</p>
           
           <div class="guide-steps">
             <div class="guide-step">
@@ -440,50 +496,42 @@
             </div>
             <div class="guide-step">
               <div class="step-badge">4</div>
-              <div class="step-desc">Click <strong>"Next step"</strong> ➔ <strong>"Create export"</strong>, download the <code>.zip</code>, and drag <code>subscriptions.csv</code> into the <strong>👥 Channels</strong> tab!</div>
+              <div class="step-desc">Click <strong>"Next step"</strong> then <strong>"Create export"</strong>, download the <code>.zip</code>, and drag <code>subscriptions.csv</code> into the <strong>Channels</strong> tab, under <strong>Add &amp; Import</strong>.</div>
             </div>
           </div>
         </div>
 
         <!-- Section 3: Scan Speed & Rate Limits -->
         <div class="guide-card">
-          <h2 class="guide-card-title" style="margin-bottom: 8px;">⏳ Scan Speed & Channel Limits</h2>
-          <p class="guide-card-subtitle">How background live checking handles large channel lists:</p>
+          <h2 class="guide-card-title" style="margin-bottom: 8px;">How Live Checks Work</h2>
           <div class="guide-tips-list">
             <div class="guide-tip-item">
-              <span class="tip-icon">🛡️</span>
-              <span><strong>Anti-Bot Pacing (300ms):</strong> The app waits 300ms between each channel check to prevent YouTube IP bans and rate-limits.</span>
+              <span><strong>Pacing:</strong> The app waits 300 ms between channels, so YouTube doesn't block it.</span>
             </div>
             <div class="guide-tip-item">
-              <span class="tip-icon">⏱️</span>
-              <span><strong>Estimated Scan Duration:</strong> Scanning 450+ channels takes roughly 4 to 5 minutes per full background sweep.</span>
+              <span><strong>Duration:</strong> A list of about 450 channels takes 4 to 5 minutes.</span>
             </div>
             <div class="guide-tip-item">
-              <span class="tip-icon">🔄</span>
-              <span><strong>Automated Background Sweeps:</strong> Scans run automatically every 20 minutes with zero impact on CPU or RAM.</span>
+              <span><strong>Schedule:</strong> Checks run by themselves every 20 minutes.</span>
             </div>
           </div>
         </div>
 
         <!-- Battery levels -->
         <div class="guide-card">
-          <h2 class="guide-card-title" style="margin-bottom: 8px;">🔋 Battery Levels</h2>
+          <h2 class="guide-card-title" style="margin-bottom: 8px;">Battery Levels</h2>
           <p class="guide-card-subtitle">The number on the taskbar, left of the ^:</p>
           <div class="guide-tips-list">
             <div class="guide-tip-item">
-              <span class="tip-icon">👆</span>
               <span><strong>Use it:</strong> Point at the number to see every device. Left-click opens its settings, right-click the tray menu.</span>
             </div>
             <div class="guide-tip-item">
-              <span class="tip-icon">🎮</span>
               <span><strong>Flydigi controllers:</strong> Install Flydigi Space Station. Levels come in 20% steps, so they show as <code>~80%</code>. Close Space Station's window afterwards: while it is open, no other app can read the level.</span>
             </div>
             <div class="guide-tip-item">
-              <span class="tip-icon">❔</span>
               <span><strong>A question mark:</strong> The device is connected but gives no level. The GameSir G7 Pro always shows it.</span>
             </div>
             <div class="guide-tip-item">
-              <span class="tip-icon">🙈</span>
               <span><strong>Number missing?</strong> It hides during fullscreen games and videos, and when the taskbar is full. Right-click the tray icon to see the levels.</span>
             </div>
           </div>
@@ -491,19 +539,16 @@
 
         <!-- Section 4: Quick Tips -->
         <div class="guide-card">
-          <h2 class="guide-card-title" style="margin-bottom: 8px;">💡 Pro Tips & Shortcuts</h2>
+          <h2 class="guide-card-title" style="margin-bottom: 8px;">Tips</h2>
           <div class="guide-tips-list">
             <div class="guide-tip-item">
-              <span class="tip-icon">👾</span>
-              <span><strong>Instant Add:</strong> You can add any streamer directly by entering their handle (e.g. <code>@VanTung</code> or <code>@tarik</code>) in the <strong>👥 Channels</strong> tab.</span>
+              <span><strong>Add a channel:</strong> Enter its handle (e.g. <code>@VanTung</code> or <code>@tarik</code>) in the <strong>Channels</strong> tab.</span>
             </div>
             <div class="guide-tip-item">
-              <span class="tip-icon">🔕</span>
-              <span><strong>Quick Mute:</strong> Right-click the system tray icon to quickly turn popup notifications on or off without opening settings.</span>
+              <span><strong>Mute:</strong> Right-click the tray icon to turn popups on or off.</span>
             </div>
             <div class="guide-tip-item">
-              <span class="tip-icon">▶️</span>
-              <span><strong>One-Click Watch:</strong> Click anywhere on a live notification popup or Live Now card to instantly jump to the stream.</span>
+              <span><strong>Watch:</strong> Click a live popup to open the stream. Point at a popup to keep it on screen.</span>
             </div>
           </div>
         </div>
@@ -512,6 +557,7 @@
   </div>
 
   <script src="../shared/tauri-bridge.js"></script>
+  <script src="../shared/buddy.js"></script>
   <script src="renderer.js"></script>
 </body>
 </html>
