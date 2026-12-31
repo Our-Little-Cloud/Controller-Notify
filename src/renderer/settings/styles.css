@@ -55,6 +55,53 @@
 }
 
 :root[data-theme="dark"] {
+  --bg-app: #0d0f17;
+  --header-bg: linear-gradient(135deg, #161a29 0%, #0d0f17 100%);
+  --header-border: #2d354d;
+  --title-color: #00f0ff;
+  --subtitle-color: #ffd97a;
+  --section-bg: #161a29;
+  --section-border: #2d354d;
+  --card-live-bg: linear-gradient(180deg, #1c2136 0%, #161a29 100%);
+  --card-live-border: #00f0ff;
+  --card-hover-bg: #22283e;
+  --text-main: #f0f5ff;
+  --text-label: #c0caf5;
+  --text-muted: #8b99ac;
+  --text-accent: #00f0ff;
+  --input-bg: #111422;
+  --input-border: #2d354d;
+  --input-focus-border: #00f0ff;
+  --btn-primary-bg: #ffd97a;
+  --btn-primary-text: #0d0f17;
+  --btn-secondary-bg: #22283e;
+  --btn-secondary-border: #2d354d;
+  --btn-secondary-text: #c0caf5;
+  --control-btn-bg: rgba(0, 240, 255, 0.12);
+  --control-btn-text: #00f0ff;
+  --tab-text: #a0aec0;
+  --tab-active-color: #00f0ff;
+  --tab-border: #2d354d;
+  --tab-underline: #00f0ff;
+  --subtab-bg: #111422;
+  --subtab-active-bg: #22283e;
+  --pill-bg: #161a29;
+  --pill-border: #2d354d;
+  --pill-text: #c0caf5;
+  --pill-active-bg: #00f0ff;
+  --pill-active-text: #0d0f17;
+  --dropzone-bg: #111422;
+  --dropzone-border: #00f0ff;
+  --badge-offline-bg: #22283e;
+  --badge-offline-text: #8b99ac;
+  --fb-live-accent: #ffd97a;
+  --fb-win: #00e676;
+  --fb-loss: #ff5252;
+  --fb-draw: #ffd740;
+  --fb-pitch-soft: rgba(0, 240, 255, 0.06);
+}
+
+:root[data-theme="midnight-black"] {
   --bg-app: #121218;
   --header-bg: linear-gradient(135deg, #1e1e24 0%, #0c0c12 100%);
   --header-border: #4a5cff;
@@ -132,7 +179,7 @@
   --tab-text: #2b5c56;
   --tab-active-color: #004d40;
   --tab-border: #80cbc4;
-  --tab-underline: linear-gradient(90deg, #00796b 70%, #ff8a65 70%);
+  --tab-underline: #00796b;
   --subtab-bg: #b2dfdb;
   --subtab-active-bg: #ffffff;
   --pill-bg: #ffffff;
@@ -571,7 +618,8 @@ body {
 }
 
 .theme-picker [data-card="pink"] { background: #fce4ec; border-color: #f48fb1; }
-.theme-picker [data-card="dark"] { background: #121218; border-color: #3a3a44; }
+.theme-picker [data-card="dark"] { background: #0d0f17; border-color: #2d354d; }
+.theme-picker [data-card="midnight-black"] { background: #121218; border-color: #3a3a44; }
 .theme-picker [data-card="turquoise"] { background: #b2dfdb; border-color: #4db6ac; }
 .theme-picker [data-card="gameboy"] { background: #c5c7bc; border-color: #8b8e7e; }
 .theme-picker [data-card="atomic-purple"] { background: #281d45; border-color: #563d82; }

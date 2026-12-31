@@ -12,6 +12,18 @@
 }
 
 :root[data-theme="dark"] {
+  --popup-bg: linear-gradient(135deg, #161a29 0%, #0d0f17 100%);
+  --popup-border: #2d354d;
+  --popup-badge-bg: #ffd97a;
+  --popup-text: #f0f5ff;
+  --popup-subtext: #00f0ff;
+  --popup-bar: #00f0ff;
+  --music-btn-bg: #2d354d;
+  --tint-light: 22%;
+  --popup-badge-text: #0d0f17;
+}
+
+:root[data-theme="midnight-black"] {
   --popup-bg: linear-gradient(135deg, #1e1e24 0%, #0c0c12 100%);
   --popup-border: #3a3a44;
   --popup-badge-bg: #4a5cff;

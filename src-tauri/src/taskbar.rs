@@ -26,16 +26,18 @@ use windows::Win32::UI::Accessibility::{
 };
 use windows::Win32::UI::HiDpi::{GetDpiForWindow, SetThreadDpiAwarenessContext, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2};
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, DispatchMessageW, FindWindowExW, FindWindowW, GetCursorPos, GetMessageW, GetWindowRect, IsWindow,
-    KillTimer, LoadCursorW, RegisterClassW, SetTimer, ShowWindow, UpdateLayeredWindow, IDC_ARROW, MSG, SW_HIDE, SW_SHOWNOACTIVATE,
+    CreateWindowExW, DefWindowProcW, DispatchMessageW, FindWindowExW, FindWindowW, GetCursorPos, GetForegroundWindow, GetMessageW, GetWindowRect,
+    IsWindow, KillTimer, LoadCursorW, RegisterClassW, SetTimer, ShowWindow, UpdateLayeredWindow, IDC_ARROW, MSG, SW_HIDE, SW_SHOWNOACTIVATE,
     ULW_ALPHA, WM_LBUTTONUP, WM_MOUSEMOVE, WM_RBUTTONUP, WM_TIMER, WNDCLASSW, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
     WS_EX_TOPMOST, WS_POPUP,
 };
 
 /// How often the content, the place and fullscreen apps are checked.
 const TICK_MS: u32 = 500;
-/// Measuring the taskbar's buttons asks Explorer, so it is rarer.
+/// Measuring the taskbar's buttons makes Explorer work, so it is rarer. A new button nearly always
+/// comes with another window in front; the idle check catches the rest.
 const MEASURE_EVERY: Duration = Duration::from_secs(5);
+const MEASURE_IDLE: Duration = Duration::from_secs(30);
 /// Runs only while the pointer is on the number or the dashboard.
 const HOVER_MS: u32 = 50;
 /// Passing over the number does nothing.
@@ -403,8 +405,8 @@ struct Widget {
     /// What `canvas` shows, and at which DPI.
     drawn: (Vec<Number>, u32),
     canvas: Option<Canvas>,
-    /// The last button's right edge, for this taskbar and tray position.
-    measured: Option<(Instant, Rect, i32, Option<i32>)>,
+    /// The last button's right edge, for this taskbar, tray position and window in front.
+    measured: Option<(Instant, Rect, i32, HWND, Option<i32>)>,
     shown: Option<Anchor>,
     hover: Hover,
     /// The open dashboard, and its number of rows.
@@ -515,8 +517,10 @@ impl Widget {
     }
 
     fn last_button(&mut self, bar: &Taskbar) -> Option<i32> {
-        if let Some((at, rect, tray_left, last)) = self.measured {
-            if at.elapsed() < MEASURE_EVERY && rect == bar.rect && tray_left == bar.tray_left {
+        let front = unsafe { GetForegroundWindow() };
+        if let Some((at, rect, tray_left, old_front, last)) = self.measured {
+            let every = if front == old_front { MEASURE_IDLE } else { MEASURE_EVERY };
+            if at.elapsed() < every && rect == bar.rect && tray_left == bar.tray_left {
                 return last;
             }
         }
@@ -524,7 +528,7 @@ impl Widget {
             eprintln!("[taskbar] failed to measure the buttons: {e:?}");
             None
         });
-        self.measured = Some((Instant::now(), bar.rect, bar.tray_left, last));
+        self.measured = Some((Instant::now(), bar.rect, bar.tray_left, front, last));
         last
     }
 

@@ -17,6 +17,14 @@
   --buddy-cheer: url('../shared/buddies/dark-cheer.svg');
 }
 
+:root[data-theme="midnight-black"] {
+  --buddy: url('../shared/buddies/midnight-black.svg');
+  --buddy-sleepy: url('../shared/buddies/midnight-black-sleepy.svg');
+  --buddy-blink: url('../shared/buddies/midnight-black-blink.svg');
+  --buddy-music: url('../shared/buddies/midnight-black-music.svg');
+  --buddy-cheer: url('../shared/buddies/midnight-black-cheer.svg');
+}
+
 :root[data-theme="turquoise"] {
   --buddy: url('../shared/buddies/turquoise.svg');
   --buddy-sleepy: url('../shared/buddies/turquoise-sleepy.svg');
