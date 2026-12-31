@@ -8,6 +8,7 @@ All notable changes to Controller Notify are documented here.
 - **Midnight Black** theme: DualSense black, grey and blue, with a DualSense buddy.
 
 ### Changed
+- New license: PolyForm Noncommercial 1.0.0 instead of MIT. Free to use, change and share, but not commercially.
 - Themes: softer outlines in Pastel Pink, moon yellow buttons in Midnight Dark, screen green in Game Boy, a pink accent in Atomic Purple, blue and gold buttons in Wuchang.
 - New tab icons, filled in on the open tab, and switches instead of checkboxes.
 - A gamepad buddy for each theme (an Xbox style pad in Pastel Pink, a moonlit gamepad in Midnight Dark, an 8BitDo Zero 2 in Turquoise, a Nintendo 64 pad in Atomic Purple), in the header, theme picker and popups without a picture. It naps on empty screens and when a battery is low.

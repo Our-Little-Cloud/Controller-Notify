@@ -60,6 +60,8 @@ Your settings and channel list stay on your PC.
 <img src="src/renderer/shared/buddies/atomic-purple.svg" width="56" alt="">
 <img src="src/renderer/shared/buddies/wuchang.svg" width="56" alt="">
 
-**Pick your player two.** · MIT License
+**Pick your player two.**
+
+Free for personal and other noncommercial use. Selling it or using it commercially is not allowed: see the [license](LICENSE.md).
 
 </div>
